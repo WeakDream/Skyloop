@@ -6,3 +6,4 @@ for name in ('package/build/three.min.js','world.js','game.js'):
  s=s.replace('<script src="'+name+'"></script>','<script>'+src.replace('</script>',r'<\/script>')+'</script>')
 s=s.replace('<html lang','<!-- Three.js license\n'+Path('Skyloop/package/LICENSE').read_text()+'-->\n<html lang')
 Path('Skyloop.html').write_text(s,encoding='utf8')
+Path('index.html').write_text(s,encoding='utf8')

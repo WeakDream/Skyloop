@@ -21,6 +21,23 @@ dialog{color:white;text-align:center;width:min(420px,92vw);padding:24px!importan
 #meter:not([hidden]){display:flex;gap:4px;margin-top:4px}
 #meter i{flex:1;height:5px;background:#091c35;transform:skew(-14deg);border-radius:1px}
 #meter .full{background:#ffe652;box-shadow:0 0 5px #ffb835}
+#modes{display:flex;padding:4px;gap:3px;margin:auto;width:max-content;border-radius:18px}
+#modes button{font-size:14px;border:none;box-shadow:none;border-radius:12px;padding:10px 13px;background:transparent;color:#c6d8e7}
+#modes button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#put{position:fixed;left:50%;top:53%;translate:-50% -50%;padding:6px 14px;font-size:16px;gap:6px;z-index:2}
+#put svg{width:28px}#put[hidden]{display:none}#toast{top:33%}
+#menu{max-height:90vh;overflow:auto;touch-action:pan-y}#menu *{touch-action:pan-y}
+@media(max-height:610px){
+ #modes{padding:2px;border-width:2px;border-radius:12px}
+ #modes button{font-size:12px;padding:8px 10px;border-radius:9px}
+ footer{bottom:1.6%}header{top:2%}.tip{font-size:11px;padding:3px 9px;margin-bottom:4px}
+ #put{padding:5px 10px;font-size:14px;top:54%}#put svg{width:23px}kbd{display:none}
+ .boss{padding:3px 8px}#hits{margin-top:2px}#toast{font-size:15px}
+}
+@media(max-width:620px){#modes button{font-size:12px;padding:9px}#put{top:54%}.speed,.supply{bottom:80px}}
+@media(max-height:420px) and (min-width:621px){.stage{width:180px}.stage strong,#score{font-size:12px}.stage #track{margin-top:3px;height:6px}.speed,.supply{min-width:110px}.speed b{font-size:19px}.boss svg{height:30px}.tip{margin-bottom:1px}}
+@media(pointer:coarse){kbd{display:none}#modes button{min-width:58px}}
+@media(orientation:landscape) and (max-height:500px){#modes button{min-width:62px}#combo b{font-size:37px}#combo{font-size:16px}.boss small{font-size:11px}}
 </style>
 <canvas id="game"></canvas><canvas id="fx"></canvas><div class="hud">
 <header><div class="panel stage"><div class="row spread"><strong><span class="num" id="level">01</span>　<span id="isle">风车岛</span></strong><span id="score"></span></div><div id="track"><div id="fill"></div></div></div>
@@ -28,9 +45,9 @@ dialog{color:white;text-align:center;width:min(420px,92vw);padding:24px!importan
 <div class="row tools"><button id="audio" title="音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
 <div id="combo"></div><div id="toast" class="middle"></div>
 <footer><div class="panel speed row"><svg viewBox="0 0 32 36"><path fill="#ffdb54" d="M15 1H29L19 14H30L6 36 12 21H2Z"/></svg><div><b id="speed"></b><br><small id="base"></small></div></div>
-<div class="middle"><div class="tip" id="tip">点击跑道放怪 · 手动连踩解锁空格</div><button id="put"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span><span id="action">开始奔跑</span><span id="meter" hidden><i></i><i></i><i></i><i></i><i></i></span></span><kbd>SPACE</kbd></button></div>
-<div class="panel supply row"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><div><strong id="supply"></strong><br><small id="buff"></small></div></div></footer></div>
+<div class="middle"><div class="tip" id="tip">点击跑道放怪 · 手动连踩解锁空格</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="D">D 分段</button><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></div>
+<div class="panel supply row"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><div><strong id="supply"></strong><br><small id="buff"></small></div></div></footer><button id="put"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span><span id="action">开始奔跑</span><span id="meter" hidden><i></i><i></i><i></i><i></i><i></i></span></span><kbd>SPACE</kbd></button></div>
 <dialog class="panel" id="loss"><h2>被魔王追上了</h2><p id="result" style="text-align:center"></p><p>魔王吃掉的怪越多，跑得越快。提前在金色落点放怪，靠连续踩头加速拉开距离。</p><button id="retry" style="background:#ffdb54;color:#172e49">再来一局　SPACE</button></dialog>
-<dialog class="panel" id="menu"><h2>跃环疾驰</h2><p>小兔自动顺时针奔跑。点击跑道放怪，瞄准金色落点。连续跳跃中踩中 5 只手动放置或选中的怪，获得一次爆种。落空会恢复基础速度，清空未满的进度。</p><p>蓄满后按空格或点爆种按钮。原地爆发后获得临时提速，连按空格精准放怪，直到追上一次魔王。</p><p>魔王每吞一只怪，速度增加本圈初速的 5%。魔王从后方追上你就会失败，跳跃中也一样。踩中魔王会清空它的吞怪加速，并提升你的基础速度。魔王未被击败时，史莱姆会回到开局的 7 个固定位置。慢动作弹跳时，点击金色落点放怪接跳。追至同速即秒杀，触发 7 秒狂热。</p><p>积分达标且魔王被击败后进入外圈。每座补给岛持续增加 15% 得分和落点容错。</p><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
+<dialog class="panel" id="menu"><h2>跃环疾驰</h2><p>D 分段旋转，E 弹性跟随，A 固定全景。可随时切换。点击跑道放怪，瞄准金色落点。连续跳跃中踩中 5 只手动放置或选中的怪，获得一次爆种。落空会恢复基础速度，清空未满的进度。</p><p>蓄满后按空格或点中央家园。原地爆发后获得临时提速，连点家园或连按空格精准放怪，直到追上一次魔王。</p><p>魔王每吞一只怪，速度增加本圈初速的 5%。魔王从后方追上你就会失败，跳跃中也一样。踩中魔王会清空它的吞怪加速，并提升你的基础速度。魔王未被击败时，史莱姆会回到开局的 7 个固定位置。慢动作弹跳时，点击金色落点放怪接跳。追至同速即秒杀，触发 7 秒狂热。</p><p>积分达标且魔王被击败后进入外圈。每座补给岛持续增加 15% 得分和落点容错。</p><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
 <script src="package/build/three.min.js"></script><script src="world.js"></script><script src="game.js"></script></html>
 

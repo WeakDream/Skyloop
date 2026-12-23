@@ -54,10 +54,12 @@ function island(l,old){
  for(let [r,y,c] of [[11,-1.31,0x40dace],[10.55,-1.25,0xb5ffee],[10.23,-1.17,0xffda83],[9.99,-.96,0x9b5838],[9.96,-.62,0xc87b42],[10,-.29,0x669631],[10,-.17,grass]])
  cyl(g,c,0,y,0,r,r,.31,80)
  ring(g,0xae763d,8,2.47,.008);ring(g,0xffe59b,8,2.36,.018);ring(g,0xb88b5b,8,1.99,.029)
+ const track=group(p),tiles=group(track);p.userData.track=track
  for(let i=0;i<80;i++){
- let a=i*tau/80,m=at(box(g,pick([0xf6cf8c,0xffdf9e,0xfad596,0xffda92]),0,0,0,1.93,.065,.62),a,8,.046);m.rotation.y=-a
- if(i%5===0)for(let j of [-1,1]){let b=at(box(g,0xfff9db,0,0,0,.39,.022,.13),a,8+j*.13,.087);b.rotation.y=-a+j*.68}
+ let a=i*tau/80,m=at(box(tiles,pick([0xf6cf8c,0xffdf9e,0xfad596,0xffda92]),0,0,0,1.93,.065,.62),a,8,.046);m.rotation.y=-a
+ if(i%5===0)for(let j of [-1,1]){let b=at(box(tiles,0xfff9db,0,0,0,.39,.022,.13),a,8+j*.13,.087);b.rotation.y=-a+j*.68}
  }
+ batch(tiles)
  for(let i=0;i<105;i++){
  let a=i*2.4,r=i%2?9.52:6.45,x=r*cos(a),z=r*sin(a)
  if(i%6===0&&z<4)tree(g,x,z,.48+rnd()*.53,t)

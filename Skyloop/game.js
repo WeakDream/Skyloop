@@ -1,11 +1,82 @@
 const ctx=$('fx').getContext('2d'),pool=[],effects=[],trail=[],keys=['风车岛','枫糖湾','薄荷礁']
 let W,H,zoom=1,world,stage,score,goal,hero,boss,base,enemy,combo,hits,needed,air,duration,landing,eaten,boostStacks,initialEnemy,frenzy,phase,time=0,notice=0,spawn,paused=false,muted=false,ac,transition=0,nextWorld,shake=0,flash=0,active=false
 const wrap=a=>(a%tau+tau)%tau,diff=(a,b)=>wrap(a-b+pi)-pi
+// Simulation angles never depend on the camera. D and E run left to right.
+let mode='E',turn=0,segment=null,lead=0,spring=0,pulse=0,links=[]
+const viewAngle=a=>mode==='A'?a:pi-a+turn
+const trackAngle=viewAngle // reflection is its own inverse
+function centerView(){
+ segment=null;lead=spring=0;turn=mode==='A'?0:hero-(mode==='D'?1.01:1.19)
+ trail.length=0
+}
+function chooseMode(m){
+ mode=m;centerView()
+ if(strike&&mode!=='A'){turn=strike.origin-.84;strike.startTurn=turn}
+ for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===m))
+ try{localStorage.setItem('skyloop-camera',m)}catch{}
+ draw(0)
+}
+function advanceView(dt){
+ if(mode!=='A'&&phase==='move'){turn+=(hero-1.19-turn)*(1-Math.exp(-dt*5));return}
+ if(mode==='A'||strike||ignition||phase==='ready'||phase==='lost'||phase==='move')return
+ if(mode==='D'){
+  // Start each pan at the edge of the play area. Shorten it at high speed.
+  if(!segment&&hero-turn>=1.85){
+   const length=Math.min(.46,.75/velocity(),air>0?air+.08:.46)
+   segment={start:turn,delta:hero-turn-1.01+length*velocity(),length,t:0}
+  }
+  if(segment){
+   segment.t+=dt
+   turn=segment.start+segment.delta*smooth(segment.t/segment.length)
+   if(segment.t>=segment.length){segment=null}
+  }
+ }else{
+  const goal=.63*Math.tanh((velocity()-base)*.58)
+  spring+=((goal-lead)*66-14*spring)*dt
+  lead+=spring*dt
+  turn=hero-1.19-lead
+ }
+}
+function sendPower(from,to){
+ links.push({from,to,t:0});pulse=1
+ if(links.length>12)links.shift()
+}
+function homeFX(){
+ if(strike||phase==='move'||phase==='lost')return
+ let [x,y]=point(0,0,0),r=H/(cam.top-cam.bottom)
+ ctx.save()
+ if(charge||rush||ignition||pulse){
+  const hot=rush||ignition||charge===cost
+  ctx.lineWidth=hot?3:1.6
+  ctx.strokeStyle=hot?'#fff479':'#ffeb91a6'
+  ctx.beginPath();ctx.ellipse(x,y,r*4.65,r*3.52,0,0,tau);ctx.stroke()
+  for(let i=0;i<5;i++){
+   let a=pi/2+(i-2)*.26
+   ctx.beginPath();ctx.arc(x+r*4.65*cos(a),y+r*3.52*sin(a),Math.max(4,r*.17),0,tau)
+   ctx.fillStyle=hot||i<charge?'#ffdf34':'#28435b';ctx.fill()
+   ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()
+  }
+  if(pulse){
+   ctx.globalAlpha=pulse;ctx.strokeStyle='#fffda8';ctx.lineWidth=3;ctx.beginPath()
+   ctx.ellipse(x,y,r*(5-4*pulse),r*(3.8-3*pulse),0,0,tau);ctx.stroke();ctx.globalAlpha=1
+  }
+ }
+ for(const l of links){
+  const pos=a=>a===null?[x,y-r]:point(a,.55)
+  const [ax,ay]=pos(l.from),[bx,by]=pos(l.to)
+  for(let i=0;i<10;i++){
+   let t=unit(l.t-i*.024)
+   ctx.fillStyle=i?'#ffd532':'#fffde3';ctx.beginPath()
+   ctx.arc(ax+(bx-ax)*t,ay+(by-ay)*t-r*1.6*sin(pi*t),(10-i)*.56,0,tau);ctx.fill()
+  }
+ }
+ ctx.restore()
+}
 function resize(){
  W=innerWidth;H=innerHeight;let d=Math.min(devicePixelRatio,2);render.setPixelRatio(d);render.setSize(W,H,false);$('fx').width=W*d;$('fx').height=H*d;ctx.setTransform(d,0,0,d,0,0);projection()
 }
 function projection(){let h=Math.max(22*H/W,H<610?24:22.4)*zoom;cam.top=h/2;cam.bottom=-h/2;cam.left=-h*W/H/2;cam.right=-cam.left;cam.updateProjectionMatrix()}
-function point(a,y=.12,r=R){let v=new T.Vector3(r*cos(a),y,r*sin(a)).project(cam);return [(v.x+1)*W/2,(1-v.y)*H/2]}
+function point(a,y=.12,r=R){a=viewAngle(a);let v=new T.Vector3(r*cos(a),y,r*sin(a)).project(cam);return [(v.x+1)*W/2,(1-v.y)*H/2]}
 function sound(){active=true;if(!ac&&window.AudioContext)ac=new AudioContext();if(ac?.state==='suspended')ac.resume()}
 function tone(freq,len=.14,type='sine',delay=0){
  if(!ac||muted)return;let o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=freq;o.connect(v);v.connect(ac.destination);v.gain.setValueAtTime(.08,t);v.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len)
@@ -32,13 +103,13 @@ function skill(){
  if(paused||ignition)return
  if(phase==='ready'){begin();return}
  if(phase!=='run')return
- if(rush){place(aim(),false);return}
+ if(rush){sendPower(null,aim());place(aim(),false);return}
  if(charge<cost)return
- sound();charge=0;ignition=windup;effects.length=0;shake=0;notice=0;trail.length=0
+ sound();sendPower(null,hero);charge=0;ignition=windup;effects.length=0;shake=0;notice=0;trail.length=0
  tone(130,.42,'triangle');tone(260,.3,'triangle',.14)
 }
 function startLevel(){
- strike=null;openingAngle=hero;clearSkill()
+ strike=null;openingAngle=hero;clearSkill();centerView();links=[];pulse=0
  score=hits=combo=air=eaten=boostStacks=frenzy=transition=0;phase='run';base=startSpeed+Math.min(stage,6)*.023;enemy=initialEnemy=base*2.2;needed=3+Math.min(3,stage);goal=10500+stage*1575;boss=hero+1.63
  restoreSlimes()
  $('level').textContent=String(stage+1).padStart(2,'0');$('isle').textContent=keys[stage%3];$('supply').textContent='补给岛 × '+stage;$('buff').textContent=stage?'积分 +'+stage*15+'%':'通关后持续增益'
@@ -64,8 +135,8 @@ function place(a,manual=true){
 function plan(){flightSpeed=pace();landing=hero+air*flightSpeed}
 function bounce(m){
  if(m.manual&&phase==='run'&&!rush&&charge<cost){
-  charge++
-  if(charge===cost){toast('爆种就绪！按空格发动',1.1);tone(988,.35,'triangle',.13)}
+  charge++;sendPower(m.a,null)
+  if(charge===cost){toast('蓄满了！点击家园',1.1);tone(988,.35,'triangle',.13)}
  }
  remove(m);combo++;
  let pts=Math.round((50+pointGain*Math.min(combo,20))*(1+.15*stage));score+=pts
@@ -88,7 +159,7 @@ function catchBoss(){
  const final=hits+1>=needed
  if(rush||final)clearSkill()
  const height=air?1.64*sin(pi*air/duration):0
- strike={t:0,origin:hero,enemyOrigin:boss,height,hit:false,final}
+ strike={startTurn:turn,t:0,origin:hero,enemyOrigin:boss,height,hit:false,final}
  phase='strike';notice=flash=shake=0;effects.length=trail.length=0
  landing=hero+1.04;air=duration=finish
  tone(392,.28,'triangle');tone(588,.32,'triangle',.12)
@@ -104,6 +175,7 @@ function strikeHeight(a){
 }
 function advanceStrike(dt){
  const a=strike
+ if(mode!=="A")turn=a.startTurn+(a.origin-.84-a.startTurn)*smooth(a.t/contact)
  a.t=Math.min(finish,a.t+dt);air=finish-a.t
  const t=unit(a.t/contact),v=unit((a.t-lift)/(finish-lift))
  hero=a.origin+.14*t+.90*v
@@ -115,7 +187,7 @@ function advanceStrike(dt){
   tone(86,.42,'triangle');tone(156,.18,'sawtooth');tone(784,.27,'sine',.1)
  }
  if(a.t<finish)return
- hero=landing;strike=null;air=0;trail.length=0
+ hero=landing;strike=null;segment=null;lead=hero-turn-1.19;spring=0;air=0;trail.length=0
  if(a.final){
   phase='super';frenzy=7;score+=500;toast('魔王击破！  7 秒狂热',1.9)
   ;[392,494,587,784,988].forEach((n,i)=>tone(n,.45,'triangle',i*.09))
@@ -139,6 +211,13 @@ function lose(){
  ;[330,247,165,110].forEach((n,i)=>tone(n,.42,'triangle',.12*i))
 }
 function step(dt){
+ updateGame(dt)
+ advanceView(dt)
+ pulse=Math.max(0,pulse-dt*2.2)
+ for(const l of links)l.t+=dt*2.7
+ links=links.filter(l=>l.t<1)
+}
+function updateGame(dt){
  if(phase==='lost'||phase==='ready')return
  if(ignition>0){
   let prev=ignition;ignition=Math.max(0,prev-dt)
@@ -221,16 +300,21 @@ function aura(x,y,u){
  ctx.restore()
 }
 function draw(dt){
+ const track=world.userData.track
+ track.scale.x=mode==='A'?1:-1
+ track.children[0].rotation.y=turn
+ const runner=viewAngle(hero),foe=viewAngle(boss)
+
  const u=ignition?1-ignition/windup:0, squash=u<.4?-sin(u*pi*1.25)*.4:.32*sin((u-.4)*pi/.6)
 
  const moving=phase==='move',superMode=phase==='super',p=moving?Math.min(1,transition):0,r=R*zoom,jump=strike?strikeHeight(strike):moving?3*sin(p*pi):air?sin(pi*(1-air/duration))*1.64:0
  if(world.userData.rotor)world.userData.rotor.rotation.z=time*.65
  if(!world.userData.rotor)world.traverse(m=>{if(m.userData.rotor)m.userData.rotor.rotation.z=time*.65})
  waves.position.x=sin(time*.57)*.45
- at(bunny,hero,r,.12+jump+.045*Math.abs(sin(time*14)));bunny.rotation.y=-hero;bunny.scale.set(zoom*(1-squash*.45),zoom*(1+squash),zoom*(1-squash*.45))
+ at(bunny,runner,r,.12+jump+.045*Math.abs(sin(time*14)));bunny.rotation.y=-runner+(mode==="A"?0:pi);bunny.scale.set(zoom*(1-squash*.45),zoom*(1+squash),zoom*(1-squash*.45))
  body.rotation.x=air?.28:.14;scarf.rotation.x=.22+.14*sin(time*16);feet.forEach((f,i)=>f.position.z=(i?1:-1)*(air?.19:.2*sin(time*18)))
- at(hs,hero,r,.105);hs.scale.x=.55*zoom/(1+jump*.3)
- demon.visible=bs.visible=!!strike||['run','ready','lost'].includes(phase);at(demon,boss,R,.27+.14*sin(time*7));at(bs,boss,R,.108);demon.rotation.y=-.28*sin(boss)
+ at(hs,runner,r,.105);hs.scale.x=.55*zoom/(1+jump*.3)
+ demon.visible=bs.visible=!!strike||['run','ready','lost'].includes(phase);at(demon,foe,R,.27+.14*sin(time*7));at(bs,foe,R,.108);demon.rotation.y=-.28*sin(foe)
  const elapsed=strike?strike.t-contact:-1
  const crush=elapsed<0?0:smooth(elapsed/.16)*(1-smooth((elapsed-.18)/.55))
  const shrink=strike?.final?1-smooth((elapsed-.12)/.58):1
@@ -244,18 +328,18 @@ function draw(dt){
   feet.forEach((foot,i)=>foot.position.z=(i?1:-1)*(.07+.24*sin(pi*f)))
   demon.visible=bs.visible=shrink>0
  }else bunny.rotation.x=0
- for(let m of pool)if(m.on){m.age+=dt;at(m.g,m.a,R,.13);at(m.s,m.a,R,.104);m.g.scale.set(1,1+.09*sin(time*5+m.a)+.25*Math.max(0,1-m.age*4),1)}
- target.visible=!moving&&!superMode&&(!strike||strike.hit&&!strike.final);at(target,aim(),R,.14);target.rotation.y=time*2;target.scale.setScalar(1+.075*sin(time*9))
+ for(let m of pool)if(m.on){m.age+=dt;at(m.g,viewAngle(m.a),R,.13);at(m.s,viewAngle(m.a),R,.104);m.g.scale.set(1,1+.09*sin(time*5+m.a)+.25*Math.max(0,1-m.age*4),1)}
+ target.visible=!moving&&!superMode&&(!strike||strike.hit&&!strike.final);at(target,viewAngle(aim()),R,.14);target.rotation.y=time*2;target.scale.setScalar(1+.075*sin(time*9))
  // Keep the landing marker stationary while easing out of the close-up.
  const focus=strike?smooth(strike.t/.68)*(1-smooth((strike.t-1.05)/1.72)):0
- const anchor=strike?strike.origin+.14+.9*smooth((strike.t-.8)/.55):0
+ const anchor=strike?viewAngle(strike.origin+.14+.9*smooth((strike.t-.8)/.55)):0
  cam.zoom=1+.46*focus;cam.updateProjectionMatrix()
  const offset=R*(1-1/cam.zoom)
  // Leave headroom below the HUD on the far side of the track.
- const headroom=strike?2.65*unit((-sin(hero)-.42)/.58)*smooth(strike.t/.39)*(1-smooth((strike.t-1.98)/1.19)):0
+ const headroom=strike?2.65*unit((-sin(runner)-.42)/.58)*smooth(strike.t/.39)*(1-smooth((strike.t-1.98)/1.19)):0
  cam.position.z=31+offset*sin(anchor)-headroom
  cam.position.x=ignition?.13*sin(109*u)*sin(pi*u):offset*cos(anchor)+shake*sin(time*98)+(elapsed>0?.15*(1-unit(elapsed/.32))*sin(82*elapsed):0);cam.updateMatrixWorld();render.render(scene,cam)
- ctx.clearRect(0,0,W,H)
+ ctx.clearRect(0,0,W,H);homeFX()
  if(strike){
   const [x,y]=point(strike.origin+.14,1.48)
   const k=unit(elapsed/.8),size=H/(cam.top-cam.bottom)*cam.zoom
@@ -296,10 +380,12 @@ function draw(dt){
  $('count').textContent=superMode?frenzy.toFixed(1)+' s':hits+' / '+needed
  let html=Array.from({length:needed},(_,i)=>'<i class="'+(i<hits?'on':'')+'"></i>').join('');if($('hits').innerHTML!==html)$('hits').innerHTML=html
  const ready=charge===cost,locked=phase!=='ready'&&(!ready&&!rush||phase!=='run')
- $('put').disabled=locked
+ $('put').disabled=locked;$('put').hidden=locked
  $('put').className=ignition||rush?'rush':ready?'armed':''
  $('action').textContent=strike?(!strike.hit?'凌空踩击':strike.final?'魔王击破':'接跳 '+(finish-strike.t).toFixed(1)+' 秒'):phase==='ready'?'开始奔跑':moving?'前往外圈':superMode?'狂热连跳':phase==='clear'?'继续得分':ignition?'爆种！':rush?'连按追击':ready?'发动爆种':'爆种 '+charge+'/5'
- $('tip').textContent=strike?(!strike.hit?'追上魔王！':strike.final?'落地后开启 7 秒狂热':pool.some(m=>m.on&&Math.abs(diff(m.a,landing))<.17)?'落点已有史莱姆 · 准备接跳':'点击金色落点放怪，继续连跳'):phase==='ready'?'点跑道放怪 · 手动连踩 5 次解锁爆种':superMode?'自动踩头 · 持续加速':moving?'旧圈转化为补给岛':phase==='clear'?'手动放怪，攒满积分':ignition?'准备连按空格':rush?'连按空格放怪 · 追上魔王后结束':ready?'已蓄满 · 按空格爆种':'点击金色落点 · 连踩 5 次解锁空格'
+ $('tip').textContent=strike?(!strike.hit?'追上魔王！':strike.final?'落地后开启 7 秒狂热':pool.some(m=>m.on&&Math.abs(diff(m.a,landing))<.17)?'落点已有史莱姆 · 准备接跳':'点击金色落点放怪，继续连跳'):phase==='ready'?'点跑道放怪 · 连踩 5 次点家园爆气':superMode?'自动踩头 · 持续加速':moving?'旧圈转化为补给岛':phase==='clear'?'手动放怪，攒满积分':ignition?'准备连点家园':rush?'连点家园或空格 · 追上魔王后结束':ready?'点家园或按空格爆气':'点击金色落点 · 连踩 5 次蓄能'
+ if(strike)$('tip').textContent+=' · '+(finish-strike.t).toFixed(1)+'s'
+ if(!locked&&phase!=='ready')$('action').textContent=rush?'连点家园':'点击爆气'
  $('meter').hidden=phase!=='run'||!!ignition||rush
  for(let i=0;i<cost;i++)$('meter').children[i].classList.toggle('full',i<charge)
 
@@ -318,13 +404,20 @@ function icon(){$('audio').innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9H6L1
 $('put').onclick=skill
 $('fx').style.pointerEvents='auto'
 function pointer(e){
+ if(e.pointerType==='touch'&&target.visible){
+  const [x,y]=point(aim())
+  if(Math.hypot(x-e.clientX,y-e.clientY)<22)return aim()
+ }
  let ray=new T.Raycaster();ray.setFromCamera({x:e.clientX/W*2-1,y:1-e.clientY/H*2},cam)
  let v=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.12),new T.Vector3())
- if(v&&Math.abs(Math.hypot(v.x,v.z)-8)<1.65)return Math.atan2(v.z,v.x)
+ if(v&&Math.abs(Math.hypot(v.x,v.z)-8)<1.65)return trackAngle(Math.atan2(v.z,v.x))
 }
 $('fx').onpointermove=e=>$('fx').style.cursor=pointer(e)!=null?'crosshair':'default'
-$('fx').onpointerdown=e=>{let a=pointer(e);if(a!=null)place(a);else sound()}
-onkeydown=e=>{if(phase==='lost'){if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}return}if(e.code==='Space'&&!paused){e.preventDefault();if(!e.repeat)skill()}if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();if(!e.repeat)toggle()}}
+$('fx').onpointerdown=e=>{let a=pointer(e);if(a!=null)place(a);else{
+ const [x,y]=point(0,0,0),r=H/(cam.top-cam.bottom)
+ if(Math.hypot(e.clientX-x,(e.clientY-y)/.76)<5.7*r)skill()
+}}
+onkeydown=e=>{if(!paused&&phase!=='lost'&&['KeyD','KeyE','KeyA'].includes(e.code)){chooseMode(e.code.slice(3));return}if(phase==='lost'){if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}return}if(e.code==='Space'&&!paused){e.preventDefault();if(!e.repeat)skill()}if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();if(!e.repeat)toggle()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&active&&phase!=='ready')toggle()})
 let last=performance.now()
 function frame(now){
@@ -332,6 +425,9 @@ function frame(now){
  if(!paused&&phase!=='lost'){for(let left=dt;left>0;left-=1/120)step(Math.min(left,1/120));draw(dt)}
  requestAnimationFrame(frame)
 }
-onresize=resize;resize();reset();phase='ready';icon();requestAnimationFrame(frame)
+onresize=resize;resize();reset();phase='ready';icon()
+for(const b of $('modes').children)b.onclick=()=>chooseMode(b.dataset.mode)
+try{const saved=localStorage.getItem('skyloop-camera');if(['A','D','E'].includes(saved))mode=saved}catch{}
+chooseMode(mode);requestAnimationFrame(frame)
 
 
