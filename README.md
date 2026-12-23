@@ -4,6 +4,10 @@
 
 基于 [three.js](https://github.com/mrdoob/three.js)(r160,MIT 协议)与 Web Audio API 构建,零依赖、纯静态,克隆即玩。
 
+## 🎮 在线游玩
+
+**无需下载,点开即玩 → <https://weakdream.github.io/Skyloop/>**
+
 ## 特性
 
 - 🌀 环形跑道 3D 跑酷,三个风格各异的世界(风车岛 / 枫糖湾 / 薄荷礁)
@@ -26,11 +30,15 @@
 
 ## 快速开始
 
-**方式一:直接游玩(最简单)**
+**方式一:在线游玩(最简单)**
+
+直接访问 **<https://weakdream.github.io/Skyloop/>**(GitHub Pages,手机浏览器同样支持触屏操作)。
+
+**方式二:本地游玩**
 
 下载仓库中的 [`Skyloop.html`](./Skyloop.html),双击用浏览器打开即可。
 
-**方式二:本地服务**
+**方式三:本地服务**
 
 ```bash
 git clone https://github.com/WeakDream/Skyloop.git
@@ -40,7 +48,7 @@ python -m http.server 8000
 # 浏览器访问 http://localhost:8000/Skyloop/
 ```
 
-**方式三:桌面版**
+**方式四:桌面版**
 
 在 [Releases](../../releases) 页面下载对应平台的打包版本:
 
