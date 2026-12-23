@@ -103,7 +103,7 @@ function resetPressure(){
  enemy=initialEnemy
 }
 function pressure(dt){
- chase+=dt
+ if(!rush)chase+=dt
  chainLeft=Math.max(0,chainLeft-dt)
  if(!chainLeft)boostStacks=0
  bite=Math.max(0,bite-dt)
@@ -212,7 +212,19 @@ function reset(){
  if(world||nextWorld){let root=nextWorld||world;scene.remove(root);root.traverse(m=>{if(m.isMesh&&m.material.vertexColors){m.geometry.dispose();m.material.dispose()}})}nextWorld=null;pool.forEach(remove);effects.length=trail.length=0;zoom=1;projection();stage=0;hero=2.17;world=island(0);notice=0;startLevel()
 }
 let flightSpeed=0
-function pace(){return (rush?Math.max(base,enemy*.85):base)+Math.min(combo,10)*jumpGain+Math.max(0,combo-10)*.05+(phase==='super'?.7+(7-frenzy)*.31:0)}
+function pace(){
+ const speed=(rush?Math.max(base,enemy*.85):base)+Math.min(combo,10)*jumpGain+Math.max(0,combo-10)*.05+(phase==='super'?.7+(7-frenzy)*.31:0)
+ return rush?Math.max(speed,enemy+.32):speed
+}
+function launchRush(){
+ rush=true;shake=.16;tauntLeft=0
+ // Shorten the remaining flight without moving the marked landing spot.
+ if(air>0&&flightSpeed<enemy+.32){
+  const ratio=flightSpeed/(enemy+.32)
+  air*=ratio;duration*=ratio;flightSpeed=enemy+.32
+ }
+ place(aim(),false);burst(hero,'爆种！','#ffda38')
+}
 function velocity(){return air>0?flightSpeed:pace()}
 function aim(){return air>0?landing:hero+.24}
 function place(a,manual=true){
@@ -334,7 +346,7 @@ function updateGame(dt){
   if(prev>windup*.6&&ignition<=windup*.6){
    tone(196,.32,'sawtooth');tone(784,.46,'triangle');tone(1175,.3,'triangle',.08)
   }
-  if(!ignition){rush=true;shake=.16;place(aim(),false);burst(hero,'爆种！','#ffda38')}
+  if(!ignition)launchRush()
   return
  }
  if(strike){
@@ -356,7 +368,7 @@ function updateGame(dt){
  let before=hero-boss,dist=velocity()*dt;hero+=dist;boss+=enemy*dt
  if(phase==='run'){
  // Only collect monsters crossed during this substep, including the track seam.
- for(let m of pool)if(m.on&&wrap(boss-m.a)<=bossStep)eat(m)
+ if(!rush)for(let m of pool)if(m.on&&wrap(boss-m.a)<=bossStep)eat(m)
  let d=Math.floor((hero-boss)/tau)-Math.floor(before/tau)
  if(d>0){catchBoss();return}
  // Once normal racing resumes, even an airborne runner can be caught.
@@ -546,7 +558,7 @@ function draw(dt){
  $('startRun').hidden=phase!=='ready'
  $('tip').hidden=phase==='ready'
  $('tip').classList.toggle('hot',phase==='run'&&(ready||rush||!!ignition))
- $('tip').textContent=strike?(!strike.hit?'追上魔王！':strike.final?'落地后开启 7 秒狂热':pool.some(m=>m.on&&Math.abs(diff(m.a,landing))<.17)?'落点已有史莱姆 · 准备接跳':'点击金色落点放怪，继续连跳'):phase==='ready'?'点跑道放怪 · 连踩 5 次点家园爆气':superMode?'自动踩头 · 持续加速':moving?'旧圈转化为补给岛':phase==='clear'?'手动放怪，攒满积分':ignition?'准备连点家园':rush?'连点家园 · 追击魔王':ready?'能量已满 · 点击家园爆气':'点击金色落点 · 连踩 5 次蓄能'
+ $('tip').textContent=strike?(!strike.hit?'追上魔王！':strike.final?'落地后开启 7 秒狂热':pool.some(m=>m.on&&Math.abs(diff(m.a,landing))<.17)?'落点已有史莱姆 · 准备接跳':'点击金色落点放怪，继续连跳'):phase==='ready'?'点跑道放怪 · 连踩 5 次点家园爆气':superMode?'自动踩头 · 持续加速':moving?'旧圈转化为补给岛':phase==='clear'?'手动放怪，攒满积分':ignition?'准备连点家园':rush?'连点家园 · 魔王停止吞噬':ready?'能量已满 · 点击家园爆气':'点击金色落点 · 连踩 5 次蓄能'
  if(strike)$('tip').textContent+=' · '+(finish-strike.t).toFixed(1)+'s'
  $('modes').style.visibility=defeat?'hidden':'visible'
  if(defeat)$('tip').textContent='被魔王追上了！'
