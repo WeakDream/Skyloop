@@ -1,5 +1,5 @@
 const ctx=$('fx').getContext('2d'),pool=[],effects=[],trail=[],keys=['风车岛','枫糖湾','薄荷礁']
-let W,H,zoom=1,world,stage,score,goal,hero,boss,base,enemy,combo,hits,needed,air,duration,landing,eaten,boostStacks,initialEnemy,frenzy,phase,time=0,notice=0,spawn,paused=false,muted=false,ac,transition=0,nextWorld,shake=0,flash=0,active=false
+let W,H,zoom=1,world,stage,score,goal,hero,boss,base,enemy,combo,hits,needed,air,duration,landing,boostStacks,initialEnemy,frenzy,phase,time=0,notice=0,spawn,paused=false,muted=false,ac,transition=0,nextWorld,shake=0,flash=0,active=false
 const wrap=a=>(a%tau+tau)%tau,diff=(a,b)=>wrap(a-b+pi)-pi
 // Simulation angles never depend on the camera. E runs left to right.
 let mode='E',turn=0,lead=0,spring=0,pulse=0,links=[]
@@ -44,8 +44,12 @@ function homeFX(){
    ctx.beginPath();ctx.ellipse(x,y+.14*r,radius,radius*.758,0,start,end);ctx.stroke()
   }
   ctx.lineCap='round'
-  for(let i=0;i<cost;i++){
-   const a=pi/2+tau*i/cost+.039,b=a+tau/cost-.078
+  const segments=rush?rushLimit:cost
+  for(let i=0;i<segments;i++){
+   const a=pi/2+tau*i/segments+.039,b=a+tau/segments-.078
+   if(rush&&i>=jumpsLeft){
+    ctx.shadowBlur=0;arc(a,b,Math.max(2,r*.18),'#12305266');continue
+   }
    if(!hot&&i>=charge)continue
    ctx.shadowColor=color;ctx.shadowBlur=hot?9:3
    arc(a,b,r*(hot?.32+.08*sin(time*6):.22),'#f39e24')
@@ -54,6 +58,7 @@ function homeFX(){
   if(hot){
    for(let i=0;i<10;i++){
     const a=(rush?time*2:performance.now()*.00065)+i*tau/10
+    if(rush&&wrap(a-pi/2)>=tau*jumpsLeft/segments)continue
     const w=r*(.13+.07*sin(a*4+i))
     ctx.save();ctx.translate(x+radius*cos(a),y+.14*r+radius*.758*sin(a))
     ctx.fillStyle='#fffde1';ctx.beginPath()
@@ -143,7 +148,7 @@ function eat(m){
   taunt=['多谢投喂！','你放的？真香！','再送我一只？','这口归我啦！'][stolen++%4]
   tauntLeft=1.32
  }else{tauntLeft=0;taunt=""}
- remove(m);eaten++;boostStacks++;chainLeft=chainWindow;bite=.28;pressure(0)
+ remove(m);boostStacks++;chainLeft=chainWindow;bite=.28;pressure(0)
  burst(boss,'','#ff9058')
  tone(115+Math.min(boostStacks,8)*25,.15,'triangle')
  if(boostStacks>=3)tone(185+boostStacks*8,.13,'triangle',.07)
@@ -166,12 +171,14 @@ function randomMob(){
 }
 const cost=5, windup=.88, startSpeed=.42, jumpGain=.24, pointGain=20
 let openingAngle=0,charge=0, ignition=0, rush=false
-function clearSkill(){charge=ignition=0;rush=false}
+const rushLimit=5
+let jumpsLeft=0
+function clearSkill(){charge=ignition=jumpsLeft=0;rush=false}
 function skill(){
  if(paused||ignition)return
  if(phase==='ready'){begin();return}
  if(phase!=='run')return
- if(rush){soundtrack?.cue("tap");if(place(aim(),false))sendPower(null,aim());return}
+ if(rush){if(!jumpsLeft)return;soundtrack?.cue("tap");if(place(aim(),false))sendPower(null,aim());return}
  if(charge<cost)return
  sound();sendPower(null,hero);charge=0;ignition=windup;effects.length=0;shake=0;notice=0;trail.length=0
  tone(130,.42,'triangle');tone(260,.3,'triangle',.14)
@@ -234,26 +241,28 @@ function startLevel(){
  lesson=stage===0&&!taught;focusClock=returnClock=0
  introClock=stockCount=0;openingTap=null;effects.length=0;notice=0
  defeat=null;order=stolen=0;strike=null;openingAngle=hero;clearSkill();centerView();links=[];pulse=0
- score=hits=combo=air=eaten=boostStacks=frenzy=transition=0;phase='gather';base=startSpeed+Math.min(stage,6)*.023;levelBase=base;enemy=initialEnemy=base*(stage===0?1.35:2.2);needed=3+Math.min(3,stage);goal=10500+stage*1575;boss=hero-1.20;resetPressure()
+ score=hits=combo=air=boostStacks=frenzy=transition=0;phase='gather';base=startSpeed+Math.min(stage,6)*.023;levelBase=base;enemy=initialEnemy=base*(stage===0?1.35:2.2);needed=3+Math.min(3,stage);goal=10500+stage*1575;boss=hero-1.20;resetPressure()
  restoreSlimes()
  $('level').textContent=String(stage+1).padStart(2,'0');$('isle').textContent=keys[stage%3];$('supply').textContent=stage
 }
+let banked=0,bestChain=0,lastEntry=null
 function reset(){
+ banked=bestChain=0;lastEntry=null
  if(world||nextWorld){let root=nextWorld||world;scene.remove(root);root.traverse(m=>{if(m.isMesh&&m.material.vertexColors){m.geometry.dispose();m.material.dispose()}})}nextWorld=null;pool.forEach(remove);effects.length=trail.length=0;zoom=1;projection();stage=0;hero=2.17;world=island(0);notice=0;startLevel()
 }
 let flightSpeed=0
-function pace(){
- const speed=(rush?Math.max(base,enemy*.85):base)+Math.min(combo,10)*jumpGain+Math.max(0,combo-10)*.05+(phase==='super'?.7+(7-frenzy)*.31:0)
- return rush?Math.max(speed,enemy+.32):speed
+function pace(chain=combo,boosted=rush){
+ const speed=(boosted?Math.max(base,enemy*.85):base)+Math.min(chain,10)*jumpGain+Math.max(0,chain-10)*.05+(phase==='super'?.7+(7-frenzy)*.31:0)
+ return boosted?Math.max(speed,enemy+.32):speed
 }
 function launchRush(){
- rush=true;shake=.16;tauntLeft=0
+ rush=true;jumpsLeft=stage===0?Infinity:rushLimit;emptyTime=0;shake=.16;tauntLeft=0
  // Shorten the remaining flight without moving the marked landing spot.
  if(air>0&&flightSpeed<enemy+.32){
   const ratio=flightSpeed/(enemy+.32)
   air*=ratio;duration*=ratio;flightSpeed=enemy+.32
  }
- place(aim(),false);burst(hero,'爆种！','#ffda38')
+ place(aim(),false);burst(hero,'爆气！','#ffda38')
 }
 function velocity(){return air>0?flightSpeed:pace()}
 function aim(){return air>0?landing:hero+.24}
@@ -272,9 +281,9 @@ function place(a,manual=true){
  if(Math.abs(diff(a,aim()))<.17)a=aim()
  let found=pool.find(m=>m.on&&Math.abs(diff(m.a,a))<.125)
  if(found){if(manual)found.manual=true;if(Math.abs(diff(found.a,aim()))<.19)found.a=wrap(aim());return}
- if(add(a,manual,true)){tone(275,.09);burst(a,'','#bdfcff');return true}
+ if(add(a,manual)){tone(275,.09);burst(a,'','#bdfcff');return true}
 }
-function plan(){flightSpeed=pace();landing=hero+air*flightSpeed}
+function plan(){bestChain=Math.max(bestChain,combo);flightSpeed=pace();landing=hero+air*flightSpeed}
 function bounce(m){
  if(m.manual&&phase==='run'&&!rush&&charge<cost){
   charge++;sendPower(m.a,null)
@@ -283,6 +292,7 @@ function bounce(m){
  remove(m);combo++;
  let pts=Math.round((50+pointGain*Math.min(combo,20))*(1+.15*stage));score+=pts
  duration=air=phase==='super'?.32:jumpTime(combo);plan()
+ if(rush&&stage>0)jumpsLeft--
  if(lesson&&combo===2){focusClock=.001;effects.length=0}
  burst(hero,'+'+pts);shake=Math.min(.095,.023*combo);flash=.15
  soundtrack?.stomp(combo)
@@ -340,6 +350,7 @@ function advanceStrike(dt){
  }
 }
 function upgrade(){
+ banked+=score
  phase='move';transition=0;pool.forEach(remove);effects.length=0;trail.length=0;combo=air=0
  let deep=world
  for(let i=0;i<5&&deep;i++)deep=deep.userData.inner
@@ -361,7 +372,8 @@ function advanceDefeat(dt){
  if(d.t<defeatDuration)return
  phase='lost'
 
- $('result').textContent='第 '+(stage+1)+' 圈 · '+score+' 分 · 魔王吞噬 '+eaten+' 只 · 抢走 '+stolen+' 只'
+ recordRun()
+ $('result').textContent=lastEntry.total.toLocaleString('zh-CN')
  $('loss').showModal()
 
 }
@@ -433,6 +445,8 @@ function updateGame(dt){
  if(phase==='clear'&&score>=goal)upgrade()
 }
 function land(){
+ // Keep the fifth flight protected, then resolve its landing as a normal stomp.
+ if(rush&&!jumpsLeft)clearSkill()
  let m=pool.filter(m=>m.on).sort((a,b)=>Math.abs(diff(a.a,hero))-Math.abs(diff(b.a,hero)))[0]
  if(m&&Math.abs(diff(m.a,hero))<.17+Math.min(.09,stage*.018))bounce(m)
  else if(phase==='super'){add(hero);let n=pool.find(m=>m.on&&Math.abs(diff(m.a,hero))<.13);if(n)bounce(n)}
@@ -502,6 +516,31 @@ function guideFX(){
  ctx.fillText('点金色圆环放史莱姆',bx,by+5)
  ctx.restore()
 }
+// Project the same chain as plan() onto the nested tracks, oldest first.
+function echoLandings(){
+ if(!stage||air<=0||!['run','clear','super'].includes(phase))return
+ let angle=landing,elapsed=air
+ ctx.save()
+ for(let i=1;i<=stage;i++){
+  const chain=combo+i,superJump=phase==='super'
+  if(superJump&&elapsed>=frenzy)break
+  const span=superJump?.32:jumpTime(chain)
+  angle+=span*(pace(chain,rush&&i<=jumpsLeft)+(superJump?elapsed*.31:0))
+  elapsed+=span
+  const depth=stage-i+1,scale=homeScale**depth
+  if(depth>6||R*scale*cam.zoom*H/(cam.top-cam.bottom)<7)continue
+  const [x,y]=point(angle,.07*(1-scale)/(1-homeScale)+.12*scale,R*scale)
+  const radius=Math.min(10,5+scale*10)
+  ctx.globalAlpha=.82+.15*sin(time*5+i)
+  ctx.strokeStyle='#17304b';ctx.lineWidth=2
+  ctx.fillStyle=i===1?'#ffe26a':'#82ffe2'
+  ctx.beginPath();ctx.arc(x,y,radius,0,tau);ctx.fill();ctx.stroke()
+  ctx.fillStyle='#132943';ctx.textAlign='center';ctx.textBaseline='middle'
+  ctx.font='900 '+Math.round(radius*1.4)+'px Arial'
+  ctx.fillText(i+1,x,y+.5)
+ }
+ ctx.restore()
+}
 function draw(dt){
  const track=world.userData.track
  track.scale.x=mode==='A'?1:-1
@@ -563,7 +602,7 @@ function draw(dt){
  const headroom=strike?2.65*unit((-sin(runner)-.42)/.58)*smooth(strike.t/.39)*(1-smooth((strike.t-1.98)/1.19)):0
  cam.position.z=31+offset*sin(anchor)-headroom+(defeat?2.3*sin(anchor)*smooth(defeat.t/.52):0)
  cam.position.x=ignition?.13*sin(109*u)*sin(pi*u):offset*cos(anchor)+shake*sin(time*98)+(elapsed>0?.15*(1-unit(elapsed/.32))*sin(82*elapsed):0);cam.updateMatrixWorld();render.render(scene,cam)
- ctx.clearRect(0,0,W,H);homeFX()
+ ctx.clearRect(0,0,W,H);homeFX();echoLandings()
  if(phase==='gather')pickupFX()
  if(defeat)caughtFX()
  for(const m of placed()){
@@ -600,7 +639,7 @@ function draw(dt){
  if(!superMode)for(let i=1;i<13;i++){let u=i/13;ctx.beginPath();ctx.arc(...point(hero+(landing-hero)*u,.25+1.64*sin(pi*(1-air/duration*(1-u)))),2.6,0,tau);ctx.fillStyle='#fffadb';ctx.fill()}
  }else trail.length=0
  function marker(a,y,s,c,radius=R){let [x,b]=point(a,y,radius);label(s,x,b-11,c,13);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-6,b-6);ctx.lineTo(x+6,b-6);ctx.lineTo(x,b+1);ctx.fill()}
- if(!strike&&!defeat&&!focusClock&&phase!=='gather')marker(hero,jump+2.06*zoom,ignition?'爆种！':rush?'RUSH':'YOU','#fff36f',r);if(!strike&&!defeat&&demon.visible){
+ if(!strike&&!defeat&&!focusClock&&phase!=='gather')marker(hero,jump+2.06*zoom,ignition?'爆气！':rush?'RUSH':'YOU','#fff36f',r);if(!strike&&!defeat&&demon.visible){
   marker(boss,2.26,boostStacks?'连吃 ×'+boostStacks:'BOSS','#ff7278')
   if(tauntLeft>0){
    const [x,y]=point(boss,2.26),size=H<500?13:16
@@ -617,14 +656,17 @@ function draw(dt){
  $('count').textContent=superMode?frenzy.toFixed(1)+' s':hits+' / '+needed
  let html=Array.from({length:needed},(_,i)=>'<i class="'+(i<hits?'on':'')+'"></i>').join('');if($('hits').innerHTML!==html)$('hits').innerHTML=html
  const ready=charge===cost
+ $('openBoard').hidden=phase!=='ready'
+ $('stock').hidden=phase==='ready'
  $('startRun').hidden=phase!=='ready'
  $('tip').hidden=phase==='ready'
  $('tip').classList.toggle('hot',phase==='run'&&(ready||rush||!!ignition))
- $('tip').textContent=strike?(!strike.hit?'追上魔王！':strike.final?'落地后开启 7 秒狂热':pool.some(m=>m.on&&Math.abs(diff(m.a,landing))<.17)?'落点已有史莱姆 · 准备接跳':'点击金色落点放怪，继续连跳'):phase==='ready'?'点跑道放怪 · 连踩 5 次点家园爆气':superMode?'自动踩头 · 持续加速':moving?'旧圈转化为补给岛':phase==='clear'?'手动放怪，攒满积分':ignition?'准备连点家园':rush?'连点家园 · 魔王停止吞噬':ready?'能量已满 · 点击家园爆气':'点击金色落点 · 连踩 5 次蓄能'
+ $('tip').textContent=strike?(!strike.hit?'追上魔王！':strike.final?'落地后开启 7 秒狂热':pool.some(m=>m.on&&Math.abs(diff(m.a,landing))<.17)?'准备接跳':'点金环接跳'):phase==='ready'?'点跑道放怪 · 连踩 5 次点家园爆气':superMode?'自动踩头 · 持续加速':moving?'旧圈转化为补给岛':phase==='clear'?'手动放怪，攒满积分':ignition?'准备连点家园':rush?'连点家园加速':ready?'能量已满 · 点击家园爆气':'点击金色落点 · 连踩 5 次蓄能'
+ if(rush&&stage>0)$('tip').textContent=jumpsLeft?'连点家园 · 剩余 '+jumpsLeft+' / '+rushLimit+' 跳':'最后一跳 · 点击金环手动接跳'
  if(strike)$('tip').textContent+=' · '+(finish-strike.t).toFixed(1)+'s'
  $('modes').style.visibility=defeat?'hidden':'visible'
  if(defeat)$('tip').textContent='被魔王追上了！'
- else if(phase==='run'&&!rush&&!ignition&&!ready)$('tip').textContent='点击金色落点 · 手动连踩 '+charge+'/5'
+ else if(phase==='run'&&!rush&&!ignition&&!ready)$('tip').textContent='点金环 · 手动连踩 '+charge+'/5'
  if(phase==='gather')$('tip').textContent=stockCount===3?'收集完毕 · 出发！':'收集史莱姆  '+stockCount+' / 3'
  const left=['ready','gather'].includes(phase)?stockCount:placementLimit-placed().length
  $('left').textContent=left+'/3'
@@ -632,12 +674,54 @@ function draw(dt){
  const blocked=emptyTime>0&&!left&&!defeat
  $('tip').classList.toggle('warn',blocked)
  if(lesson&&phase==='run'){
-  $('tip').textContent=focusClock?'点中后继续连跳 · 魔王同步减速':'先看兔子自动连跳两次'
+  $('tip').textContent=focusClock?'点金环接跳':'先看兔子自动连跳两次'
   if(focusClock)guideFX()
  }
- if(blocked)$('tip').textContent='没怪了！踩掉或等魔王吃掉一只'
+ if(blocked)$('tip').textContent='没怪了！等空出名额'
 
 }
+const boardKey='skyloop-runs-v1'
+let runs=[],runnerName='小兔',temporary=false
+try{
+ const saved=JSON.parse(localStorage.getItem(boardKey)||'{}')
+ if(Array.isArray(saved.runs))runs=saved.runs.filter(r=>r&&typeof r.name==='string'&&[r.total,r.level,r.chain].every(Number.isSafeInteger)).slice(0,10)
+ if(typeof saved.name==='string'&&saved.name)runnerName=saved.name.slice(0,10)
+}catch{temporary=true}
+function saveBoard(){
+ try{localStorage.setItem(boardKey,JSON.stringify({name:runnerName,runs}));temporary=false}
+ catch{temporary=true}
+}
+function compareScores(a,b){return b.total-a.total||b.level-a.level||b.chain-a.chain}
+function recordRun(){
+ lastEntry={name:runnerName,total:banked+score,level:stage+1,chain:bestChain}
+ runs.push(lastEntry)
+ runs.sort(compareScores)
+ runs.length=Math.min(10,runs.length)
+ saveBoard()
+}
+function renderBoard(){
+ const list=$('runList')
+ list.replaceChildren()
+ runs.forEach((run,i)=>{
+  const row=list.insertRow()
+  if(run===lastEntry)row.className='current'
+  for(const value of [i+1,run.name,run.level,run.chain,run.total.toLocaleString()])row.insertCell().textContent=value
+ })
+ $('noRuns').hidden=!!runs.length
+ $('boardNote').textContent=temporary?'无法保存，仅本次打开有效':'保存在当前浏览器 · 按累计积分取前 10 名'
+}
+for(const trigger of document.querySelectorAll('[data-board]'))trigger.onclick=()=>{
+ $('nickname').value=runnerName
+ $('nameLabel').textContent=lastEntry?'本局及下局昵称':'参赛昵称'
+ renderBoard()
+ $('board').showModal()
+}
+$('nickname').oninput=()=>{
+ runnerName=$('nickname').value.trim()||'小兔'
+ if(lastEntry)lastEntry.name=runnerName
+ saveBoard();renderBoard()
+}
+$('closeBoard').onclick=()=>$('board').close()
 function begin(){
  if(phase==='lost'){$('loss').close();reset()}
  if(phase==='ready')phase='gather'
@@ -675,7 +759,7 @@ function inHome(e){
 }
 $('fx').onpointermove=e=>$('fx').style.cursor=pointer(e)!=null?'crosshair':inHome(e)&&(phase==='ready'||charge===cost||rush)?'pointer':'default'
 $('fx').onpointerdown=e=>{let a=pointer(e);if(a!=null)place(a);else if(inHome(e))skill()}
-onkeydown=e=>{if(!paused&&!defeat&&['KeyE','KeyA'].includes(e.code)){chooseMode(e.code.slice(3));return}if(phase==='lost'){if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}return}if(e.code==='Space'&&!paused){e.preventDefault();if(!e.repeat)skill()}if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();if(!e.repeat)toggle()}}
+onkeydown=e=>{if($("board").open)return;if(!paused&&!defeat&&['KeyE','KeyA'].includes(e.code)){chooseMode(e.code.slice(3));return}if(phase==='lost'){if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}return}if(e.code==='Space'&&!paused){e.preventDefault();if(!e.repeat)skill()}if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();if(!e.repeat)toggle()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&active&&phase!=='ready')toggle()})
 let last=performance.now()
 function frame(now){
