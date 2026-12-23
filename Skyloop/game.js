@@ -131,7 +131,7 @@ function skill(){
 }
 function startLevel(){
  defeat=null;order=stolen=0;strike=null;openingAngle=hero;clearSkill();centerView();links=[];pulse=0
- score=hits=combo=air=eaten=boostStacks=frenzy=transition=0;phase='run';base=startSpeed+Math.min(stage,6)*.023;enemy=initialEnemy=base*2.2;needed=3+Math.min(3,stage);goal=10500+stage*1575;boss=hero+1.63;resetPressure()
+ score=hits=combo=air=eaten=boostStacks=frenzy=transition=0;phase='run';base=startSpeed+Math.min(stage,6)*.023;enemy=initialEnemy=base*2.2;needed=3+Math.min(3,stage);goal=10500+stage*1575;boss=hero-1.20;resetPressure()
  restoreSlimes()
  $('level').textContent=String(stage+1).padStart(2,'0');$('isle').textContent=keys[stage%3];$('supply').textContent=stage
 }
@@ -518,5 +518,3 @@ onresize=resize;resize();reset();phase='ready';icon()
 for(const b of $('modes').children)b.onclick=()=>chooseMode(b.dataset.mode)
 try{const saved=localStorage.getItem('skyloop-camera');if(['A','E'].includes(saved))mode=saved}catch{}
 chooseMode(mode);requestAnimationFrame(frame)
-
-
