@@ -76,7 +76,7 @@ function burst(a,s,c='#fff38c'){
 }
 const placementLimit=3, growth=.05, chainWindow=1.25
 const bonuses=[0,.03,.07,.12,.18,.25]
-let order=0,chase=0,chainLeft=0,taunt='',tauntLeft=0,bite=0,defeat=null,stolen=0
+let emptyTime=0,order=0,chase=0,chainLeft=0,taunt='',tauntLeft=0,bite=0,defeat=null,stolen=0
 function placed(){return pool.filter(m=>m.on&&m.order)}
 function resetPressure(){
  chase=chainLeft=boostStacks=tauntLeft=bite=0
@@ -103,18 +103,16 @@ function eat(m){
 }
 function add(a,manual=false,player=manual){
  if(pool.some(m=>m.on&&Math.abs(diff(m.a,a))<.125))return false
- if(player){
-  const owned=placed()
-  if(owned.length>=placementLimit){
-   const oldest=owned.reduce((a,b)=>a.order<b.order?a:b)
-   burst(oldest.a,'','#8fffee');remove(oldest)
-  }
+ if(player&&placed().length>=placementLimit){
+  if(emptyTime<=0)tone(155,.16,'triangle')
+  emptyTime=1.25
+  return false
  }
  let m=pool.find(m=>!m.on)
  if(!m){m={g:slime(),s:shadow(.51)};pool.push(m)}
  m.on=m.g.visible=m.s.visible=true;m.a=wrap(a);m.manual=manual;m.order=player?++order:0;m.age=0;at(m.g,a,R,.11);at(m.s,a,R,.107);return true
 }
-function remove(m){m.on=m.g.visible=m.s.visible=false}
+function remove(m){if(m.order)emptyTime=0;m.on=m.g.visible=m.s.visible=false}
 function randomMob(){
  if(pool.filter(m=>m.on).length>=11)return
  for(let i=0;i<12;i++){let a=hero+.62+rnd()*5;if(pool.every(m=>!m.on||Math.abs(diff(m.a,a))>.4)&&add(a))break}
@@ -126,7 +124,7 @@ function skill(){
  if(paused||ignition)return
  if(phase==='ready'){begin();return}
  if(phase!=='run')return
- if(rush){sendPower(null,aim());place(aim(),false);return}
+ if(rush){if(place(aim(),false))sendPower(null,aim());return}
  if(charge<cost)return
  sound();sendPower(null,hero);charge=0;ignition=windup;effects.length=0;shake=0;notice=0;trail.length=0
  tone(130,.42,'triangle');tone(260,.3,'triangle',.14)
@@ -135,7 +133,7 @@ function startLevel(){
  defeat=null;order=stolen=0;strike=null;openingAngle=hero;clearSkill();centerView();links=[];pulse=0
  score=hits=combo=air=eaten=boostStacks=frenzy=transition=0;phase='run';base=startSpeed+Math.min(stage,6)*.023;enemy=initialEnemy=base*2.2;needed=3+Math.min(3,stage);goal=10500+stage*1575;boss=hero+1.63;resetPressure()
  restoreSlimes()
- $('level').textContent=String(stage+1).padStart(2,'0');$('isle').textContent=keys[stage%3];$('supply').textContent='补给岛 × '+stage;$('buff').textContent=stage?'积分 +'+stage*15+'%':'通关后持续增益'
+ $('level').textContent=String(stage+1).padStart(2,'0');$('isle').textContent=keys[stage%3];$('supply').textContent=stage
 }
 function reset(){
  if(world||nextWorld){let root=nextWorld||world;scene.remove(root);root.traverse(m=>{if(m.isMesh&&m.material.vertexColors){m.geometry.dispose();m.material.dispose()}})}nextWorld=null;pool.forEach(remove);effects.length=trail.length=0;zoom=1;projection();stage=0;hero=2.17;world=island(0);notice=0;startLevel()
@@ -153,7 +151,7 @@ function place(a,manual=true){
  if(Math.abs(diff(a,aim()))<.17)a=aim()
  let found=pool.find(m=>m.on&&Math.abs(diff(m.a,a))<.125)
  if(found){if(manual)found.manual=true;if(Math.abs(diff(found.a,aim()))<.19)found.a=wrap(aim());return}
- if(add(a,manual,true)){tone(275,.09);burst(a,'','#bdfcff')}
+ if(add(a,manual,true)){tone(275,.09);burst(a,'','#bdfcff');return true}
 }
 function plan(){flightSpeed=pace();landing=hero+air*flightSpeed}
 function bounce(m){
@@ -246,6 +244,7 @@ function advanceDefeat(dt){
  ;[330,247,165,110].forEach((n,i)=>tone(n,.42,'triangle',.12*i))
 }
 function step(dt){
+ emptyTime=Math.max(0,emptyTime-dt)
  updateGame(dt)
  if(!defeat)advanceView(dt)
  pulse=Math.max(0,pulse-dt*2.2)
@@ -455,9 +454,9 @@ function draw(dt){
  let a=i*2.4,b=e.t*92;ctx.fillStyle=e.c;ctx.fillRect(x+b*cos(a),y+b*sin(a)+b*e.t*.5,5,5)}
  if(e.s)label(e.s,x,y-e.t*99,e.c,20);ctx.globalAlpha=1}
  $('score').innerHTML=score+'<small> / '+goal+'</small>';$('fill').style.width=Math.min(100,score/goal*100)+'%'
- $('speed').textContent='×'+(velocity()/startSpeed).toFixed(1);$('base').textContent='基础速度 ×'+(base/startSpeed).toFixed(2)
+ $('speed').textContent='×'+(velocity()/startSpeed).toFixed(2);$('base').textContent='基础 ×'+(base/startSpeed).toFixed(2)
  $('combo').innerHTML=combo>1?'<b>'+combo+'</b>COMBO':'';$('combo').style.scale=1+Math.max(0,flash)
- $('toast').style.opacity=Math.min(1,Math.max(0,notice*4));$('bossName').textContent=superMode?'狂热爆发':demon.visible?'魔王 ×'+(enemy/startSpeed).toFixed(2):'魔王已击破'
+ $('toast').style.opacity=Math.min(1,Math.max(0,notice*4));$('bossName').textContent=superMode?'狂热爆发':demon.visible?'×'+(enemy/startSpeed).toFixed(2):'魔王已击破'
  $('count').textContent=superMode?frenzy.toFixed(1)+' s':hits+' / '+needed
  let html=Array.from({length:needed},(_,i)=>'<i class="'+(i<hits?'on':'')+'"></i>').join('');if($('hits').innerHTML!==html)$('hits').innerHTML=html
  const ready=charge===cost,locked=phase!=='ready'&&(!ready&&!rush||phase!=='run')
@@ -469,7 +468,13 @@ function draw(dt){
  if(!locked&&phase!=='ready')$('action').textContent=rush?'连点家园':'点击爆气'
  $('modes').style.visibility=defeat?'hidden':'visible'
  if(defeat)$('tip').textContent='被魔王追上了！'
- else if(phase==='run'&&!rush&&!ignition&&!ready)$('tip').textContent='已放 '+placed().length+'/3 · 手动连踩 '+charge+'/5'+(placed().length===3?' · 再放替换最早一只':'')
+ else if(phase==='run'&&!rush&&!ignition&&!ready)$('tip').textContent='点击金色落点 · 手动连踩 '+charge+'/5'
+ const left=placementLimit-placed().length
+ $('left').textContent=left+'/3'
+ $('stock').classList.toggle('empty',!left)
+ const blocked=emptyTime>0&&!left&&!defeat
+ $('tip').classList.toggle('warn',blocked)
+ if(blocked)$('tip').textContent='没怪了！踩掉或等魔王吃掉一只'
  $('meter').hidden=phase!=='run'||!!ignition||rush
  for(let i=0;i<cost;i++)$('meter').children[i].classList.toggle('full',i<charge)
 
