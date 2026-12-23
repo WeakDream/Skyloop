@@ -27,39 +27,39 @@ THE SOFTWARE.
 canvas,#fx{position:absolute;inset:0;width:100%;height:100%}#fx{pointer-events:none}
 .hud{position:absolute;inset:0;pointer-events:none}button{cursor:pointer;pointer-events:auto;font:inherit;color:inherit;outline-offset:5px}button:hover{filter:brightness(1.1)}button:active{transform:translateY(3px)}
 .panel,button{background:var(--ink);border:3px solid #fff;border-radius:20px;box-shadow:0 5px 0 #132e4990,0 9px 20px #00476730}header,footer{position:absolute;left:2.2%;right:2.2%;display:flex;align-items:flex-start;justify-content:space-between}header{top:3%}footer{bottom:3.6%;align-items:flex-end}.panel{padding:12px 18px}.row{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.stage{width:260px}.num{font:1000 italic 22px Arial;color:var(--gold)}small{font-size:12px;color:#bed5eb}strong{font-size:19px}#track{background:#081d33;border-radius:12px;height:10px;margin-top:9px;overflow:hidden}#fill{background:linear-gradient(#fff68b,#ffbd26);width:0;height:100%}.middle{position:absolute;left:50%;translate:-50% 0;text-align:center;white-space:nowrap}.boss{padding:8px 16px 9px 10px;gap:12px}.boss svg{width:42px;height:40px}#hits{display:flex;gap:4px;margin-top:5px}#hits i{height:7px;background:#435775;border-radius:3px;flex:1;transform:skew(-15deg)}#hits i.on{background:#ff6771}.tools button{border-radius:50%;width:48px;height:48px;display:grid;place-items:center}.tools svg{width:23px;fill:white}
-#put{display:flex;align-items:center;justify-content:center;gap:12px;color:#432b20;border:3px solid #fff;border-radius:24px;background:linear-gradient(#ffe86a,#ffb324);box-shadow:0 5px 0 #bc5a18,0 8px 0 #172e49,0 12px 20px #00395a50;padding:9px 20px;font-size:21px;margin:auto}#put svg{width:42px}kbd{font:900 13px Arial;background:#fff5cb;border:2px solid #64351c;border-bottom-width:4px;padding:4px 8px;border-radius:7px}.tip{display:inline-block;background:#102943dc;padding:5px 13px;border-radius:20px;font-size:13px;margin-bottom:9px}
+.tip{display:inline-block;background:#102943dc;padding:5px 13px;border-radius:20px;font-size:13px;margin-bottom:9px}
 #combo{position:absolute;left:3%;top:40%;transform:rotate(-8deg);text-shadow:0 4px var(--ink);font:1000 italic 22px Arial;color:white;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}#combo b{display:block;font-size:68px;color:var(--gold);line-height:1}
 #toast{top:19%;font-size:24px;color:#fff;paint-order:stroke fill;-webkit-text-stroke:6px var(--ink);text-shadow:0 5px var(--ink)}
 dialog{color:white;text-align:center;width:min(420px,92vw);padding:24px!important}dialog::backdrop{background:#10243988;backdrop-filter:blur(5px)}dialog p{font-size:15px;line-height:1.8;text-align:left;color:#d4edff}dialog button{padding:10px 18px;margin:6px;background:#35516e}#resume{background:var(--gold);color:var(--ink)}h2{margin:4px;color:var(--gold)}
-@media(max-width:850px),(max-height:610px){.panel{padding:7px 10px;border-width:2px;border-radius:14px}.stage{width:200px}.tools button{width:38px;height:38px;border-width:2px}.row{gap:5px}strong,.num{font-size:15px}#put{font-size:17px;padding:4px 14px}#put svg{width:30px}.tip{font-size:11px}.boss svg{width:28px}#combo b{font-size:42px}}
-@media(max-width:620px){.boss{top:65px}#combo{top:25%}#toast{top:28%;font-size:18px}kbd{display:none}}
+@media(max-width:850px),(max-height:610px){.panel{padding:7px 10px;border-width:2px;border-radius:14px}.stage{width:200px}.tools button{width:38px;height:38px;border-width:2px}.row{gap:5px}strong,.num{font-size:15px}.tip{font-size:11px}.boss svg{width:28px}#combo b{font-size:42px}}
+@media(max-width:620px){.boss{top:65px}#combo{top:25%}#toast{top:28%;font-size:18px}}
 #toast{top:47%;font-size:clamp(16px,2.2vw,26px);pointer-events:none}
 .stage strong,#score{white-space:nowrap}
 @media(max-width:850px){.stage{width:217px}#score{font-size:13px}}
 @media(max-width:360px){.stage{width:197px}.stage strong{font-size:13px}}
-#put:disabled:not(.rush){cursor:default;background:#253d59;color:#d2e4f7;box-shadow:0 5px #132943;filter:none;transform:none}
-#put:disabled kbd{background:#415877;border-color:#142841;color:#9cb7d1}
-#put.armed{box-shadow:0 4px #a75210,0 0 24px #fffa72}
-#put.rush{background:linear-gradient(#ff9944,#f43a22);color:white}
-#meter:not([hidden]){display:flex;gap:4px;margin-top:4px}
-#meter i{flex:1;height:5px;background:#091c35;transform:skew(-14deg);border-radius:1px}
-#meter .full{background:#ffe652;box-shadow:0 0 5px #ffb835}
+
+
+
+
+
+
+
 #modes{display:flex;padding:4px;gap:3px;margin:auto;width:max-content;border-radius:18px}
 #modes button{font-size:14px;border:none;box-shadow:none;border-radius:12px;padding:10px 13px;background:transparent;color:#c6d8e7}
 #modes button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
-#put{position:fixed;left:50%;top:53%;translate:-50% -50%;padding:6px 14px;font-size:16px;gap:6px;z-index:2}
-#put svg{width:28px}#put[hidden]{display:none}#toast{top:33%}
+
+#toast{top:33%}
 #menu{max-height:90vh;overflow:auto;touch-action:pan-y}#menu *{touch-action:pan-y}
 @media(max-height:610px){
  #modes{padding:2px;border-width:2px;border-radius:12px}
  #modes button{font-size:12px;padding:8px 10px;border-radius:9px}
  footer{bottom:1.6%}header{top:2%}.tip{font-size:11px;padding:3px 9px;margin-bottom:4px}
- #put{padding:5px 10px;font-size:14px;top:54%}#put svg{width:23px}kbd{display:none}
+
  .boss{padding:3px 8px}#hits{margin-top:2px}#toast{font-size:15px}
 }
-@media(max-width:620px){#modes button{font-size:12px;padding:9px}#put{top:54%}}
+@media(max-width:620px){#modes button{font-size:12px;padding:9px}}
 @media(max-height:420px) and (min-width:621px){.stage{width:180px}.stage strong,#score{font-size:12px}.stage #track{margin-top:3px;height:6px}.boss svg{height:30px}.tip{margin-bottom:1px}}
-@media(pointer:coarse){kbd{display:none}#modes button{min-width:58px}}
+@media(pointer:coarse){#modes button{min-width:58px}}
 @media(orientation:landscape) and (max-height:500px){#modes button{min-width:62px}#combo b{font-size:37px}#combo{font-size:16px}.boss small{font-size:11px}}
 header,footer{left:max(2.2%,env(safe-area-inset-left));right:max(2.2%,env(safe-area-inset-right))}
 header{top:max(2%,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area-inset-bottom));align-items:center}
@@ -87,13 +87,19 @@ header{top:max(2%,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area
 }
 @media(max-width:360px){#isle{display:none}.stage{width:132px}}
 @media(max-height:350px){footer{bottom:8px}#modes button{padding-block:6px}}
+#startRun{position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;gap:14px;padding:6px 18px 6px 7px;background:linear-gradient(#b4ffe0,#57eabf);color:#122d42;font-size:18px;letter-spacing:2px;border-radius:32px;border:3px solid #15334a;box-shadow:inset 0 2px #deffed,0 3px #15334a,0 6px 12px #11476244}
+#startRun svg{width:32px}#startRun svg:last-child{width:24px}
+#startRun[hidden],#tip[hidden]{display:none}
+#tip.hot{color:#ffe580;box-shadow:inset 0 0 0 1.5px #ffde78}
+@media(max-height:540px){#startRun{font-size:15px;padding:4px 12px 4px 5px;gap:10px}#startRun svg{width:26px}}
+@media(orientation:portrait),(max-width:525px){#startRun{bottom:calc(100% + 15px);white-space:nowrap;font-size:16px}}
 </style>
 <canvas id="game"></canvas><canvas id="fx"></canvas><div class="hud">
 <header><div class="panel stage"><div class="row spread"><strong><span class="num" id="level">01</span>　<span id="isle">风车岛</span></strong><span id="score"></span></div><div id="track"><div id="fill"></div></div></div>
 <div class="panel middle boss row"><div class="runner row"><svg viewBox="0 0 48 44" role="img" aria-label="兔子"><g fill="#fff6e5"><ellipse cx="15" cy="13" rx="6" ry="13" transform="rotate(-14 15 13)"/><ellipse cx="33" cy="13" rx="6" ry="13" transform="rotate(14 33 13)"/></g><path d="M13 6L16 17M35 6L32 17" stroke="#ff9990" stroke-width="4" stroke-linecap="round"/><rect x="11" y="36" width="26" height="8" rx="4" fill="#fa5839"/><ellipse cx="24" cy="27" rx="19" ry="14" fill="#fff9ed"/><path d="M16 25v4M32 25v4" stroke="#291f3d" stroke-width="4" stroke-linecap="round"/><ellipse cx="24" cy="31" rx="3" ry="2" fill="#ff7770"/></svg><div><b id="speed"></b><br><small id="base"></small></div></div><svg viewBox="0 0 48 44"><path fill="#ffcd78" d="M14 24Q0 20 2 1L18 15M34 24Q48 20 46 1L30 15"/><path fill="#8564bc" d="M6 27Q6 8 24 8T42 27L36 40H12Z"/><path fill="#301f49" d="M8 21L24 26 40 21 37 35H11Z"/><path fill="#ff5960" d="M12 25L21 28 20 32 14 31M36 25L27 28 28 32 34 31"/></svg><div><div class="row"><b id="bossName"></b></div><div class="row"><div id="hits"></div><small id="count"></small></div></div></div>
 <div class="row tools"><span class="panel row" id="islands" title="补给岛数量"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><b id="supply"></b></span><button id="audio" title="音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
 <div id="combo"></div><div id="toast" class="middle"></div>
-<footer><div id="stock" class="panel row"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span>剩余 <b id="left">3/3</b></span></div><div id="tip" class="tip">点击跑道放怪</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></footer><button id="put"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span><span id="action">开始奔跑</span><span id="meter" hidden><i></i><i></i><i></i><i></i><i></i></span></span><kbd>SPACE</kbd></button></div>
+<footer><div id="stock" class="panel row"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span>剩余 <b id="left">3/3</b></span></div><button id="startRun"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#17324a"/><path d="M13 9L24 16 13 23Z" fill="#94ffdc"/></svg>开始奔跑<svg viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="#164654" stroke-width="3"><path d="M3 3l6 7-6 7" opacity=".32"/><path d="M11 3l6 7-6 7" opacity=".65"/><path d="M19 3l6 7-6 7"/></svg></button><div id="tip" class="tip">点击跑道放怪</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></footer></div>
 <dialog class="panel" id="loss"><h2>被魔王追上了</h2><p id="result" style="text-align:center"></p><p>魔王吃掉的怪越多，跑得越快。提前在金色落点放怪，靠连续踩头加速拉开距离。</p><button id="retry" style="background:#ffdb54;color:#172e49">再来一局　SPACE</button></dialog>
 <dialog class="panel" id="menu"><h2>跃环疾驰</h2><p>E 弹性跟随，A 固定全景。可随时切换。点击跑道放怪，瞄准金色落点。连续跳跃中踩中 5 只手动放置或选中的怪，获得一次爆种。落空会恢复基础速度，清空未满的进度。</p><p>蓄满后按空格或点中央家园。原地爆发后获得临时提速，连点家园或连按空格精准放怪，直到追上一次魔王。</p><p>场上最多保留 3 只自己放的怪，满额后不能再放，自己踩掉或魔王吃掉一只就会补回一个名额。魔王每秒增加本圈初速的 5%，1.25 秒内连吃会叠加临时加速，最高 25%。魔王从后方追上你就会失败，跳跃中也一样。踩中魔王会重置它的速度和连吃加成，并提升你的基础速度。魔王未被击败时，史莱姆会回到开局的 7 个固定位置。慢动作弹跳时，点击金色落点放怪接跳。追至同速即秒杀，触发 7 秒狂热。</p><p>积分达标且魔王被击败后进入外圈。每座补给岛持续增加 15% 得分和落点容错。</p><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
@@ -279,19 +285,39 @@ function homeFX(){
  let [x,y]=point(0,0,0),r=H/(cam.top-cam.bottom)
  ctx.save()
  if(charge||rush||ignition||pulse){
+  // Charge follows the water channel, leaving the buildings unobstructed.
   const hot=rush||ignition||charge===cost
-  ctx.lineWidth=hot?3:1.6
-  ctx.strokeStyle=hot?'#fff479':'#ffeb91a6'
-  ctx.beginPath();ctx.ellipse(x,y,r*4.65,r*3.52,0,0,tau);ctx.stroke()
-  for(let i=0;i<5;i++){
-   let a=pi/2+(i-2)*.26
-   ctx.beginPath();ctx.arc(x+r*4.65*cos(a),y+r*3.52*sin(a),Math.max(4,r*.17),0,tau)
-   ctx.fillStyle=hot||i<charge?'#ffdf34':'#28435b';ctx.fill()
-   ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()
+  const color=rush?'#ff8b38':'#ffdb4d'
+  const radius=6.03*r
+  const arc=(start,end,width,ink)=>{
+   ctx.lineWidth=width;ctx.strokeStyle=ink
+   ctx.beginPath();ctx.ellipse(x,y+.14*r,radius,radius*.758,0,start,end);ctx.stroke()
   }
+  ctx.lineCap='round'
+  for(let i=0;i<cost;i++){
+   const a=pi/2+tau*i/cost+.039,b=a+tau/cost-.078
+   if(!hot&&i>=charge)continue
+   ctx.shadowColor=color;ctx.shadowBlur=hot?9:3
+   arc(a,b,r*(hot?.32+.08*sin(time*6):.22),'#f39e24')
+   arc(a,b,Math.max(1.6,r*.14),hot?'#fff9ad':'#fff5c0')
+  }
+  if(hot){
+   for(let i=0;i<10;i++){
+    const a=(rush?time*2:performance.now()*.00065)+i*tau/10
+    const w=r*(.13+.07*sin(a*4+i))
+    ctx.save();ctx.translate(x+radius*cos(a),y+.14*r+radius*.758*sin(a))
+    ctx.fillStyle='#fffde1';ctx.beginPath()
+    for(let n=0;n<8;n++){
+     const d=n%2?w*.32:w*1.65
+     ctx.lineTo(d*cos(n*pi/4),d*sin(n*pi/4))
+    }
+    ctx.closePath();ctx.fill();ctx.restore()
+   }
+  }
+  ctx.shadowBlur=0
   if(pulse){
-   ctx.globalAlpha=pulse;ctx.strokeStyle='#fffda8';ctx.lineWidth=3;ctx.beginPath()
-   ctx.ellipse(x,y,r*(5-4*pulse),r*(3.8-3*pulse),0,0,tau);ctx.stroke();ctx.globalAlpha=1
+   ctx.globalAlpha=pulse;ctx.strokeStyle='#fffda8';ctx.lineWidth=2
+   ctx.beginPath();ctx.ellipse(x,y,r*(6.45-pulse),r*(6.45-pulse)*.758,0,0,tau);ctx.stroke();ctx.globalAlpha=1
   }
  }
  for(const l of links){
@@ -401,7 +427,7 @@ function plan(){flightSpeed=pace();landing=hero+air*flightSpeed}
 function bounce(m){
  if(m.manual&&phase==='run'&&!rush&&charge<cost){
   charge++;sendPower(m.a,null)
-  if(charge===cost){toast('蓄满了！点击家园',1.1);tone(988,.35,'triangle',.13)}
+  if(charge===cost){tone(988,.35,'triangle',.13)}
  }
  remove(m);combo++;
  let pts=Math.round((50+pointGain*Math.min(combo,20))*(1+.15*stage));score+=pts
@@ -703,13 +729,12 @@ function draw(dt){
  $('toast').style.opacity=Math.min(1,Math.max(0,notice*4));$('bossName').textContent=superMode?'狂热爆发':demon.visible?'×'+(enemy/startSpeed).toFixed(2):'魔王已击破'
  $('count').textContent=superMode?frenzy.toFixed(1)+' s':hits+' / '+needed
  let html=Array.from({length:needed},(_,i)=>'<i class="'+(i<hits?'on':'')+'"></i>').join('');if($('hits').innerHTML!==html)$('hits').innerHTML=html
- const ready=charge===cost,locked=phase!=='ready'&&(!ready&&!rush||phase!=='run')
- $('put').disabled=locked;$('put').hidden=locked
- $('put').className=ignition||rush?'rush':ready?'armed':''
- $('action').textContent=strike?(!strike.hit?'凌空踩击':strike.final?'魔王击破':'接跳 '+(finish-strike.t).toFixed(1)+' 秒'):phase==='ready'?'开始奔跑':moving?'前往外圈':superMode?'狂热连跳':phase==='clear'?'继续得分':ignition?'爆种！':rush?'连按追击':ready?'发动爆种':'爆种 '+charge+'/5'
- $('tip').textContent=strike?(!strike.hit?'追上魔王！':strike.final?'落地后开启 7 秒狂热':pool.some(m=>m.on&&Math.abs(diff(m.a,landing))<.17)?'落点已有史莱姆 · 准备接跳':'点击金色落点放怪，继续连跳'):phase==='ready'?'点跑道放怪 · 连踩 5 次点家园爆气':superMode?'自动踩头 · 持续加速':moving?'旧圈转化为补给岛':phase==='clear'?'手动放怪，攒满积分':ignition?'准备连点家园':rush?'连点家园或空格 · 追上魔王后结束':ready?'点家园或按空格爆气':'点击金色落点 · 连踩 5 次蓄能'
+ const ready=charge===cost
+ $('startRun').hidden=phase!=='ready'
+ $('tip').hidden=phase==='ready'
+ $('tip').classList.toggle('hot',phase==='run'&&(ready||rush||!!ignition))
+ $('tip').textContent=strike?(!strike.hit?'追上魔王！':strike.final?'落地后开启 7 秒狂热':pool.some(m=>m.on&&Math.abs(diff(m.a,landing))<.17)?'落点已有史莱姆 · 准备接跳':'点击金色落点放怪，继续连跳'):phase==='ready'?'点跑道放怪 · 连踩 5 次点家园爆气':superMode?'自动踩头 · 持续加速':moving?'旧圈转化为补给岛':phase==='clear'?'手动放怪，攒满积分':ignition?'准备连点家园':rush?'连点家园 · 追击魔王':ready?'能量已满 · 点击家园爆气':'点击金色落点 · 连踩 5 次蓄能'
  if(strike)$('tip').textContent+=' · '+(finish-strike.t).toFixed(1)+'s'
- if(!locked&&phase!=='ready')$('action').textContent=rush?'连点家园':'点击爆气'
  $('modes').style.visibility=defeat?'hidden':'visible'
  if(defeat)$('tip').textContent='被魔王追上了！'
  else if(phase==='run'&&!rush&&!ignition&&!ready)$('tip').textContent='点击金色落点 · 手动连踩 '+charge+'/5'
@@ -719,8 +744,6 @@ function draw(dt){
  const blocked=emptyTime>0&&!left&&!defeat
  $('tip').classList.toggle('warn',blocked)
  if(blocked)$('tip').textContent='没怪了！踩掉或等魔王吃掉一只'
- $('meter').hidden=phase!=='run'||!!ignition||rush
- for(let i=0;i<cost;i++)$('meter').children[i].classList.toggle('full',i<charge)
 
 }
 function begin(){
@@ -734,7 +757,7 @@ function toggle(){if(phase==='lost')return;paused=!paused;if(paused)$('menu').sh
 $('pause').onclick=toggle;$('resume').onclick=toggle;$('menu').oncancel=e=>{e.preventDefault();toggle()};$('reset').onclick=()=>{reset();toggle()}
 $('audio').onclick=()=>{sound();muted=!muted;icon();tone(550)}
 function icon(){$('audio').innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9H6L13 3V21L6 15H2Z"/><path stroke="white" stroke-width="2" fill="none" d="'+(muted?'M16 9L23 16M23 9L16 16':'M16 8Q20 12 16 16M19 5Q26 12 19 19')+'"/></svg>'}
-$('put').onclick=skill
+$('startRun').onclick=skill
 $('fx').style.pointerEvents='auto'
 function pointer(e){
  if(e.pointerType==='touch'&&target.visible){
@@ -745,11 +768,12 @@ function pointer(e){
  let v=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.12),new T.Vector3())
  if(v&&Math.abs(Math.hypot(v.x,v.z)-8)<1.65)return trackAngle(Math.atan2(v.z,v.x))
 }
-$('fx').onpointermove=e=>$('fx').style.cursor=pointer(e)!=null?'crosshair':'default'
-$('fx').onpointerdown=e=>{let a=pointer(e);if(a!=null)place(a);else{
+function inHome(e){
  const [x,y]=point(0,0,0),r=H/(cam.top-cam.bottom)
- if(Math.hypot(e.clientX-x,(e.clientY-y)/.76)<5.7*r)skill()
-}}
+ return Math.hypot(e.clientX-x,(e.clientY-y)/.76)<6.32*r
+}
+$('fx').onpointermove=e=>$('fx').style.cursor=pointer(e)!=null?'crosshair':inHome(e)&&(phase==='ready'||charge===cost||rush)?'pointer':'default'
+$('fx').onpointerdown=e=>{let a=pointer(e);if(a!=null)place(a);else if(inHome(e))skill()}
 onkeydown=e=>{if(!paused&&!defeat&&['KeyE','KeyA'].includes(e.code)){chooseMode(e.code.slice(3));return}if(phase==='lost'){if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}return}if(e.code==='Space'&&!paused){e.preventDefault();if(!e.repeat)skill()}if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();if(!e.repeat)toggle()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&active&&phase!=='ready')toggle()})
 let last=performance.now()
