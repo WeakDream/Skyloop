@@ -1,12 +1,13 @@
 const ctx=$('fx').getContext('2d'),pool=[],effects=[],trail=[],keys=['风车岛','枫糖湾','薄荷礁']
 let W,H,zoom=1,world,stage,score,goal,hero,boss,base,enemy,combo,hits,needed,air,duration,landing,eaten,boostStacks,initialEnemy,frenzy,phase,time=0,notice=0,spawn,paused=false,muted=false,ac,transition=0,nextWorld,shake=0,flash=0,active=false
 const wrap=a=>(a%tau+tau)%tau,diff=(a,b)=>wrap(a-b+pi)-pi
-// Simulation angles never depend on the camera. D and E run left to right.
-let mode='E',turn=0,segment=null,lead=0,spring=0,pulse=0,links=[]
+// Simulation angles never depend on the camera. E runs left to right.
+let mode='E',turn=0,lead=0,spring=0,pulse=0,links=[]
 const viewAngle=a=>mode==='A'?a:pi-a+turn
+const heading=a=>(mode==="A"?0:pi)-a
 const trackAngle=viewAngle // reflection is its own inverse
 function centerView(){
- segment=null;lead=spring=0;turn=mode==='A'?0:hero-(mode==='D'?1.01:1.19)
+ lead=spring=0;turn=mode==='A'?0:hero-1.19
  trail.length=0
 }
 function chooseMode(m){
@@ -19,23 +20,10 @@ function chooseMode(m){
 function advanceView(dt){
  if(mode!=='A'&&phase==='move'){turn+=(hero-1.19-turn)*(1-Math.exp(-dt*5));return}
  if(mode==='A'||strike||ignition||phase==='ready'||phase==='lost'||phase==='move')return
- if(mode==='D'){
-  // Start each pan at the edge of the play area. Shorten it at high speed.
-  if(!segment&&hero-turn>=1.85){
-   const length=Math.min(.46,.75/velocity(),air>0?air+.08:.46)
-   segment={start:turn,delta:hero-turn-1.01+length*velocity(),length,t:0}
-  }
-  if(segment){
-   segment.t+=dt
-   turn=segment.start+segment.delta*smooth(segment.t/segment.length)
-   if(segment.t>=segment.length){segment=null}
-  }
- }else{
   const goal=.63*Math.tanh((velocity()-base)*.58)
   spring+=((goal-lead)*66-14*spring)*dt
   lead+=spring*dt
   turn=hero-1.19-lead
- }
 }
 function sendPower(from,to){
  links.push({from,to,t:0});pulse=1
@@ -187,7 +175,7 @@ function advanceStrike(dt){
   tone(86,.42,'triangle');tone(156,.18,'sawtooth');tone(784,.27,'sine',.1)
  }
  if(a.t<finish)return
- hero=landing;strike=null;segment=null;lead=hero-turn-1.19;spring=0;air=0;trail.length=0
+ hero=landing;strike=null;lead=hero-turn-1.19;spring=0;air=0;trail.length=0
  if(a.final){
   phase='super';frenzy=7;score+=500;toast('魔王击破！  7 秒狂热',1.9)
   ;[392,494,587,784,988].forEach((n,i)=>tone(n,.45,'triangle',i*.09))
@@ -201,7 +189,7 @@ function upgrade(){
  let deep=world
  for(let i=0;i<5&&deep;i++)deep=deep.userData.inner
  if(deep?.userData.inner){let cut=deep.userData.inner;deep.remove(cut);delete deep.userData.inner;cut.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}})}
- nextWorld=island(stage+1,world);nextWorld.userData.inner=world;nextWorld.scale.setScalar(1/.6);nextWorld.position.y=-.07/.6
+ nextWorld=island(stage+1,world);nextWorld.userData.inner=world;nextWorld.scale.setScalar(1/homeScale);nextWorld.position.y=-.07/homeScale
  toast('补给岛激活  ·  积分 +'+(stage+1)*15+'%',2.2)
 }
 function lose(){
@@ -236,7 +224,7 @@ function updateGame(dt){
  time+=dt;notice-=dt;flash-=dt;shake*=Math.exp(-dt*12)
  for(let e of effects)e.t+=dt;while(effects[0]?.t>.68)effects.shift()
  if(phase==='move'){
- transition+=dt/2.45;let u=Math.min(1,transition),k=u*u*(3-2*u);zoom=1+k*2/3;projection();hero+=dt*.88
+ transition+=dt/2.45;let u=Math.min(1,transition),k=u*u*(3-2*u);zoom=1+k*(1/homeScale-1);projection();hero+=dt*.88
  if(u===1){world=nextWorld;nextWorld=null;world.scale.setScalar(1);world.position.y=0;zoom=1;projection();stage++;startLevel();toast('第 '+(stage+1)+' 圈  ·  '+keys[stage%3])}return
  }
  spawn-=dt
@@ -311,14 +299,15 @@ function draw(dt){
  if(world.userData.rotor)world.userData.rotor.rotation.z=time*.65
  if(!world.userData.rotor)world.traverse(m=>{if(m.userData.rotor)m.userData.rotor.rotation.z=time*.65})
  waves.position.x=sin(time*.57)*.45
- at(bunny,runner,r,.12+jump+.045*Math.abs(sin(time*14)));bunny.rotation.y=-runner+(mode==="A"?0:pi);bunny.scale.set(zoom*(1-squash*.45),zoom*(1+squash),zoom*(1-squash*.45))
+ at(bunny,runner,r,.12+jump+.045*Math.abs(sin(time*14)));bunny.rotation.y=heading(runner);bunny.scale.set(zoom*(1-squash*.45),zoom*(1+squash),zoom*(1-squash*.45))
  body.rotation.x=air?.28:.14;scarf.rotation.x=.22+.14*sin(time*16);feet.forEach((f,i)=>f.position.z=(i?1:-1)*(air?.19:.2*sin(time*18)))
  at(hs,runner,r,.105);hs.scale.x=.55*zoom/(1+jump*.3)
- demon.visible=bs.visible=!!strike||['run','ready','lost'].includes(phase);at(demon,foe,R,.27+.14*sin(time*7));at(bs,foe,R,.108);demon.rotation.y=-.28*sin(foe)
+ demon.visible=bs.visible=!!strike||['run','ready','lost'].includes(phase);at(demon,foe,R,.27+.14*sin(time*7));at(bs,foe,R,.108);demon.rotation.y=heading(foe)
  const elapsed=strike?strike.t-contact:-1
  const crush=elapsed<0?0:smooth(elapsed/.16)*(1-smooth((elapsed-.18)/.55))
  const shrink=strike?.final?1-smooth((elapsed-.12)/.58):1
  demon.scale.set((1+.33*crush)*shrink,(1-.53*crush)*shrink,shrink)
+ plume.scale.z=(1-crush)*(.9+.12*sin(time*20))
  demon.rotation.z=crush*.31
  if(strike){
   const f=unit(strike.t/contact)
@@ -417,7 +406,7 @@ $('fx').onpointerdown=e=>{let a=pointer(e);if(a!=null)place(a);else{
  const [x,y]=point(0,0,0),r=H/(cam.top-cam.bottom)
  if(Math.hypot(e.clientX-x,(e.clientY-y)/.76)<5.7*r)skill()
 }}
-onkeydown=e=>{if(!paused&&phase!=='lost'&&['KeyD','KeyE','KeyA'].includes(e.code)){chooseMode(e.code.slice(3));return}if(phase==='lost'){if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}return}if(e.code==='Space'&&!paused){e.preventDefault();if(!e.repeat)skill()}if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();if(!e.repeat)toggle()}}
+onkeydown=e=>{if(!paused&&phase!=='lost'&&['KeyE','KeyA'].includes(e.code)){chooseMode(e.code.slice(3));return}if(phase==='lost'){if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}return}if(e.code==='Space'&&!paused){e.preventDefault();if(!e.repeat)skill()}if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();if(!e.repeat)toggle()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&active&&phase!=='ready')toggle()})
 let last=performance.now()
 function frame(now){
@@ -427,7 +416,7 @@ function frame(now){
 }
 onresize=resize;resize();reset();phase='ready';icon()
 for(const b of $('modes').children)b.onclick=()=>chooseMode(b.dataset.mode)
-try{const saved=localStorage.getItem('skyloop-camera');if(['A','D','E'].includes(saved))mode=saved}catch{}
+try{const saved=localStorage.getItem('skyloop-camera');if(['A','E'].includes(saved))mode=saved}catch{}
 chooseMode(mode);requestAnimationFrame(frame)
 
 
