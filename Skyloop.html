@@ -654,6 +654,33 @@ const pickups=Array.from({length:Math.max(...stockByTier)},(_,i)=>({
  model:slime(),shade:shadow(.48),offset:.31+i*.29,delay:.12+i*.25
 }))
 const pullTime=.62
+const entranceDuration=1.62
+let entrance=0
+function popSlime(model,shade,start){
+ const p=unit((entrance-start)/.32)
+ const size=smooth(p/.52)
+ model.position.y+=.46*4*p*(1-p)
+ model.scale.multiplyScalar(size)
+ model.scale.y*=1+.25*sin(tau*p)
+ shade.scale.multiplyScalar(size)
+}
+function drawEntrance(runner){
+ const hop=unit(entrance/.69),land=sin(pi*unit((entrance-.69)/.19))
+ const size=smooth(entrance/.23)
+ at(bunny,runner,R*hop,bunny.position.y+3.7*4*hop*(1-hop))
+ bunny.scale.multiplyScalar(size)
+ bunny.scale.y*=1+.16*sin(pi*hop)-.24*land
+ bunny.scale.x*=1+.16*land
+ bunny.rotation.x=-.34*sin(tau*hop)
+ hs.scale.x*=smooth((hop-.64)/.36)
+ const drop=unit((entrance-.99)/.41)
+ const impact=sin(pi*unit((entrance-1.4)/.22))
+ demon.position.y+=5*(1-drop*drop)
+ demon.scale.multiplyScalar(smooth(drop/.55))
+ demon.scale.y*=1-.28*impact
+ demon.scale.x*=1+.2*impact
+ bs.scale.setScalar(smooth(drop))
+}
 let introTime=0
 let introClock=0,stockCount=0,openingTap=null
 function gather(dt){
@@ -679,6 +706,7 @@ function drawPickups(){
   const scale=1-smooth((u-.66)/.34)
   model.scale.set(scale,scale*(1+.22*sin(pi*u)),scale)
   shade.scale.setScalar(.47*scale/(1+h*.5))
+  if(entrance<entranceDuration)popSlime(model,shade,.66+i*.11)
  }
 }
 function pickupFX(){
@@ -711,7 +739,7 @@ const bossRatios=[1.35,1.44,1.50,1.56,1.62]
 let landingTolerance=.17
 function startLevel(){
  lesson=stage===0&&!taught;focusClock=returnClock=0
- introClock=stockCount=0;openingTap=null;effects.length=0;notice=0
+ entrance=introClock=stockCount=0;openingTap=null;effects.length=0;notice=0
  defeat=null;order=stolen=0;strike=null;openingAngle=hero;clearSkill();centerView();links=[];pulse=0
  score=hits=combo=air=boostStacks=frenzy=transition=0;phase='gather'
  const tier=Math.min(stage,bossRatios.length-1)
@@ -898,6 +926,10 @@ function step(dt){
  links=links.filter(l=>l.t<1)
 }
 function updateGame(dt){
+ if((phase==='ready'||phase==='gather')&&entrance<entranceDuration){
+  entrance=Math.min(entranceDuration,entrance+dt)
+  return
+ }
  if(phase==='lost'||phase==='ready')return
  if(phase==='gather'){gather(dt);return}
  if(defeat){advanceDefeat(dt);return}
@@ -1171,8 +1203,17 @@ function draw(dt){
   hs.scale.x=.58/(1+bunny.position.y*.3)
  }
 
- for(let m of pool)if(m.on){m.age+=dt;at(m.g,viewAngle(m.a),R,.13);at(m.s,viewAngle(m.a),R,.104);m.g.scale.set(1,1+.09*sin(time*5+m.a)+.25*Math.max(0,1-m.age*4),1)}
+ for(let m of pool)if(m.on){m.age+=dt;at(m.g,viewAngle(m.a),R,.13);at(m.s,viewAngle(m.a),R,.104);m.s.scale.setScalar(1);m.g.scale.set(1,1+.09*sin(time*5+m.a)+.25*Math.max(0,1-m.age*4),1)}
  drawPickups()
+ bs.scale.setScalar(1)
+ if(entrance<entranceDuration){
+  drawEntrance(runner)
+  pool.forEach((m,i)=>{
+   if(m.on){
+    popSlime(m.g,m.s,.56+.08*i)
+   }
+  })
+ }
  if(phase==='gather'){
   const pull=sin(pi*unit(introClock/introTime))
   bunny.rotation.y+=pi*pull
@@ -1227,7 +1268,7 @@ function draw(dt){
  if(!superMode)for(let i=1;i<13;i++){let u=i/13;ctx.beginPath();ctx.arc(...point(hero+(landing-hero)*u,.25+1.64*sin(pi*(1-air/duration*(1-u)))),2.6,0,tau);ctx.fillStyle='#fffadb';ctx.fill()}
  }else trail.length=0
  function marker(a,y,s,c,radius=R){let [x,b]=point(a,y,radius);label(s,x,b-11,c,13);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-6,b-6);ctx.lineTo(x+6,b-6);ctx.lineTo(x,b+1);ctx.fill()}
- if(!strike&&!defeat&&!focusClock&&phase!=='gather')marker(hero,jump+2.06*zoom,ignition?'爆气！':rush?'RUSH':'YOU','#fff36f',r);if(!strike&&!defeat&&demon.visible){
+ if(entrance>=.88&&!strike&&!defeat&&!focusClock&&phase!=='gather')marker(hero,jump+2.06*zoom,ignition?'爆气！':rush?'RUSH':'YOU','#fff36f',r);if(entrance>=1.4&&!strike&&!defeat&&demon.visible){
   marker(boss,2.26,boostStacks?'连吃 ×'+boostStacks:'BOSS','#ff7278')
   if(tauntLeft>0){
    const [x,y]=point(boss,2.26),size=H<500?13:16
@@ -1255,7 +1296,7 @@ function draw(dt){
  $('modes').style.visibility=defeat?'hidden':'visible'
  if(defeat)$('tip').textContent='被魔王追上了！'
  else if(phase==='run'&&!rush&&!ignition&&!ready)$('tip').textContent='点金环 · 手动连踩 '+charge+'/5'
- if(phase==='gather')$('tip').textContent=stockCount===placementLimit?'收集完毕 · 出发！':'收集史莱姆  '+stockCount+' / '+placementLimit
+ if(phase==='gather')$('tip').textContent=entrance<entranceDuration?'准备就位…':stockCount===placementLimit?'收集完毕 · 出发！':'收集史莱姆  '+stockCount+' / '+placementLimit
  const left=['ready','gather'].includes(phase)?stockCount:placementLimit-placed().length
  $('left').textContent=left+'/'+placementLimit
  $('stock').classList.toggle('empty',!left&&phase==='run')
