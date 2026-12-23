@@ -86,9 +86,36 @@ function resize(){
 }
 function projection(){let h=Math.max(22*H/W,H<610?24:22.4)*zoom;cam.top=h/2;cam.bottom=-h/2;cam.left=-h*W/H/2;cam.right=-cam.left;cam.updateProjectionMatrix()}
 function point(a,y=.12,r=R){a=viewAngle(a);let v=new T.Vector3(r*cos(a),y,r*sin(a)).project(cam);return [(v.x+1)*W/2,(1-v.y)*H/2]}
-function sound(){active=true;if(!ac&&window.AudioContext)ac=new AudioContext();if(ac?.state==='suspended')ac.resume()}
+let soundtrack
+const levelControl=$('musicLevel')
+try{levelControl.value=localStorage.getItem('skyloop-volume')??'65'}catch{}
+function musicVolume(){
+ $('musicPercent').textContent=levelControl.value+'%'
+ soundtrack?.volume(+levelControl.value/100)
+}
+levelControl.oninput=()=>{
+ musicVolume()
+ try{localStorage.setItem('skyloop-volume',levelControl.value)}catch{}
+}
+musicVolume()
+function updateMusic(){
+ if(!soundtrack||paused||document.hidden)return
+ const closing=enemy-velocity()
+ const seconds=closing>0?wrap(hero-boss)/closing:Infinity
+ const danger=phase==='run'&&!rush?unit((5-seconds)/4):0
+ soundtrack.schedule({mode:ignition?'ignite':focusClock?'guide':rush?'rush':phase,combo,danger})
+}
+function sound(){
+ active=true
+ const Audio=window.AudioContext||window.webkitAudioContext
+ if(!ac&&Audio){
+  ac=new Audio();soundtrack=windmillScore(ac);musicVolume()
+  setInterval(updateMusic,38)
+ }
+ if(ac?.state==='suspended'&&!paused)ac.resume()
+}
 function tone(freq,len=.14,type='sine',delay=0){
- if(!ac||muted)return;let o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=freq;o.connect(v);v.connect(ac.destination);v.gain.setValueAtTime(.08,t);v.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len)
+ if(!ac||muted)return;let o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=freq;o.connect(v);v.connect(soundtrack.fx);v.gain.setValueAtTime(.058,t);v.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len)
 }
 function toast(s,t=1.45){notice=t;$('toast').textContent=s}
 function burst(a,s,c='#fff38c'){
@@ -144,7 +171,7 @@ function skill(){
  if(paused||ignition)return
  if(phase==='ready'){begin();return}
  if(phase!=='run')return
- if(rush){if(place(aim(),false))sendPower(null,aim());return}
+ if(rush){soundtrack?.cue("tap");if(place(aim(),false))sendPower(null,aim());return}
  if(charge<cost)return
  sound();sendPower(null,hero);charge=0;ignition=windup;effects.length=0;shake=0;notice=0;trail.length=0
  tone(130,.42,'triangle');tone(260,.3,'triangle',.14)
@@ -159,8 +186,8 @@ function gather(dt){
  time+=dt;introClock+=dt
  for(let i=stockCount;i<pickups.length;i++){
   if(introClock<pickups[i].delay+pullTime)break
-  stockCount++;tone([523,659,784][i],.26,'triangle')
-  if(stockCount===placementLimit)tone(1047,.3,'sine',.09)
+  stockCount++;tone([587.33,739.99,880][i],.26,'triangle')
+  if(stockCount===placementLimit)tone(1174.66,.3,'sine',.09)
  }
  if(introClock<introTime)return
  phase='run'
@@ -258,8 +285,7 @@ function bounce(m){
  duration=air=phase==='super'?.32:jumpTime(combo);plan()
  if(lesson&&combo===2){focusClock=.001;effects.length=0}
  burst(hero,'+'+pts);shake=Math.min(.095,.023*combo);flash=.15
- tone(330*2**(([0,2,4,7,9,12,14,16,19,21,24][Math.min(combo-1,10)])/12),.24,'triangle')
- if(combo%5===0)tone(1320,.27,'sine',.09)
+ soundtrack?.stomp(combo)
 }
 function restoreSlimes(){
  pool.forEach(remove)
@@ -279,7 +305,7 @@ function catchBoss(){
  strike={startTurn:turn,t:0,origin:hero,enemyOrigin:boss,height,hit:false,final}
  phase='strike';notice=flash=shake=0;effects.length=trail.length=0
  landing=hero+1.04;air=duration=finish
- tone(392,.28,'triangle');tone(588,.32,'triangle',.12)
+ tone(440,.28,'triangle');tone(588,.32,'triangle',.12)
 }
 function reboundHeight(v){return (1-v)*(1.13+9.4*v)}
 function strikeHeight(a){
@@ -301,13 +327,13 @@ function advanceStrike(dt){
   a.hit=true;resetPressure()
   hits++;base=levelBase+(initialEnemy-levelBase)*hits/needed
   if(!a.final)restoreSlimes()
-  tone(86,.42,'triangle');tone(156,.18,'sawtooth');tone(784,.27,'sine',.1)
+  soundtrack?.cue("hit");tone(86,.42,'triangle');tone(156,.18,'sawtooth');tone(784,.27,'sine',.1)
  }
  if(a.t<finish)return
  hero=landing;strike=null;lead=hero-turn-1.19;spring=0;air=0;trail.length=0
  if(a.final){
   phase='super';frenzy=7;score+=500;toast('魔王击破！  7 秒狂热',1.9)
-  ;[392,494,587,784,988].forEach((n,i)=>tone(n,.45,'triangle',i*.09))
+  tone(587,.38)
   air=duration=.3;combo++;plan()
  }else{
   phase='run';land()
@@ -337,7 +363,7 @@ function advanceDefeat(dt){
 
  $('result').textContent='第 '+(stage+1)+' 圈 · '+score+' 分 · 魔王吞噬 '+eaten+' 只 · 抢走 '+stolen+' 只'
  $('loss').showModal()
- ;[330,247,165,110].forEach((n,i)=>tone(n,.42,'triangle',.12*i))
+
 }
 function step(dt){
  if(focusClock){
@@ -619,9 +645,14 @@ function begin(){
 }
 $('retry').onclick=begin
 $('loss').oncancel=e=>e.preventDefault()
-function toggle(){if(phase==='lost')return;paused=!paused;if(paused)$('menu').showModal();else $('menu').close()}
+function toggle(){
+ if(phase==='lost')return
+ paused=!paused
+ if(paused){$('menu').showModal();ac?.suspend()}
+ else{$('menu').close();sound();updateMusic()}
+}
 $('pause').onclick=toggle;$('resume').onclick=toggle;$('menu').oncancel=e=>{e.preventDefault();toggle()};$('reset').onclick=()=>{reset();toggle()}
-$('audio').onclick=()=>{sound();muted=!muted;icon();tone(550)}
+$('audio').onclick=()=>{sound();muted=!muted;soundtrack?.mute(muted);icon();tone(550)}
 function icon(){$('audio').innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9H6L13 3V21L6 15H2Z"/><path stroke="white" stroke-width="2" fill="none" d="'+(muted?'M16 9L23 16M23 9L16 16':'M16 8Q20 12 16 16M19 5Q26 12 19 19')+'"/></svg>'}
 $('startRun').onclick=skill
 $('fx').style.pointerEvents='auto'
@@ -649,7 +680,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&a
 let last=performance.now()
 function frame(now){
  let dt=Math.min(.09,(now-last)/1000);last=now
- if(!paused&&phase!=='lost'){for(let left=dt;left>0;left-=1/120)step(Math.min(left,1/120));draw(dt)}
+ if(!paused&&phase!=='lost'){for(let left=dt;left>0;left-=1/120)step(Math.min(left,1/120));updateMusic();draw(dt)}
  requestAnimationFrame(frame)
 }
 onresize=resize;resize();reset();phase='ready';icon()

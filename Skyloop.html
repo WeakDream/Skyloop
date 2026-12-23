@@ -93,15 +93,17 @@ header{top:max(2%,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area
 #tip.hot{color:#ffe580;box-shadow:inset 0 0 0 1.5px #ffde78}
 @media(max-height:540px){#startRun{font-size:15px;padding:4px 12px 4px 5px;gap:10px}#startRun svg{width:26px}}
 @media(orientation:portrait),(max-width:525px){#startRun{bottom:calc(100% + 15px);white-space:nowrap;font-size:16px}}
+.mix{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #38506a;font-size:14px}
+#menu #musicLevel{accent-color:#6affe0;flex:1;min-width:0;touch-action:none;height:26px}.mix output{min-width:42px;color:#6affe0}
 </style>
 <canvas id="game"></canvas><canvas id="fx"></canvas><div class="hud">
 <header><div class="panel stage"><div class="row spread"><strong><span class="num" id="level">01</span>　<span id="isle">风车岛</span></strong><span id="score"></span></div><div id="track"><div id="fill"></div></div></div>
 <div class="panel middle boss row"><div class="runner row"><svg viewBox="0 0 48 44" role="img" aria-label="兔子"><g fill="#fff6e5"><ellipse cx="15" cy="13" rx="6" ry="13" transform="rotate(-14 15 13)"/><ellipse cx="33" cy="13" rx="6" ry="13" transform="rotate(14 33 13)"/></g><path d="M13 6L16 17M35 6L32 17" stroke="#ff9990" stroke-width="4" stroke-linecap="round"/><rect x="11" y="36" width="26" height="8" rx="4" fill="#fa5839"/><ellipse cx="24" cy="27" rx="19" ry="14" fill="#fff9ed"/><path d="M16 25v4M32 25v4" stroke="#291f3d" stroke-width="4" stroke-linecap="round"/><ellipse cx="24" cy="31" rx="3" ry="2" fill="#ff7770"/></svg><div><b id="speed"></b><br><small id="base"></small></div></div><svg viewBox="0 0 48 44"><path fill="#ffcd78" d="M14 24Q0 20 2 1L18 15M34 24Q48 20 46 1L30 15"/><path fill="#8564bc" d="M6 27Q6 8 24 8T42 27L36 40H12Z"/><path fill="#301f49" d="M8 21L24 26 40 21 37 35H11Z"/><path fill="#ff5960" d="M12 25L21 28 20 32 14 31M36 25L27 28 28 32 34 31"/></svg><div><div class="row"><b id="bossName"></b></div><div class="row"><div id="hits"></div><small id="count"></small></div></div></div>
-<div class="row tools"><span class="panel row" id="islands" title="补给岛数量"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><b id="supply"></b></span><button id="audio" title="音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
+<div class="row tools"><span class="panel row" id="islands" title="补给岛数量"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><b id="supply"></b></span><button id="audio" title="音乐与音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
 <div id="combo"></div><div id="toast" class="middle"></div>
 <footer><div id="stock" class="panel row"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span>剩余 <b id="left">3/3</b></span></div><button id="startRun"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#17324a"/><path d="M13 9L24 16 13 23Z" fill="#94ffdc"/></svg>开始奔跑<svg viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="#164654" stroke-width="3"><path d="M3 3l6 7-6 7" opacity=".32"/><path d="M11 3l6 7-6 7" opacity=".65"/><path d="M19 3l6 7-6 7"/></svg></button><div id="tip" class="tip">点击跑道放怪</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></footer></div>
 <dialog class="panel" id="loss"><h2>被魔王追上了</h2><p id="result" style="text-align:center"></p><p>魔王吃掉的怪越多，跑得越快。提前在金色落点放怪，靠连续踩头加速拉开距离。</p><button id="retry" style="background:#ffdb54;color:#172e49">再来一局　SPACE</button></dialog>
-<dialog class="panel" id="menu"><h2>跃环疾驰</h2><p>E 弹性跟随，A 固定全景。可随时切换。首次开局自动连跳两次，点击金色圆环放置下一只史莱姆。之后点击跑道放怪，瞄准金色落点。连续跳跃中踩中 5 只手动放置或选中的怪，获得一次爆种。落空会恢复基础速度，清空未满的进度。</p><p>蓄满后按空格或点中央家园。爆种期间魔王停止吞噬和提速，兔子始终跑得更快。连点家园或连按空格精准放怪，直到追上一次魔王。</p><p>每圈开跑前，兔子会吸走身后 3 只史莱姆。场上最多保留 3 只自己放的怪，满额后不能再放，自己踩掉或魔王吃掉一只就会补回一个名额。魔王每秒增加本圈初速的 5%，1.25 秒内连吃会叠加临时加速，最高 25%。魔王从后方追上你就会失败，跳跃中也一样。踩中魔王会重置它的速度和连吃加成，并提升你的基础速度。魔王未被击败时，史莱姆会回到开局的 7 个固定位置。慢动作弹跳时，点击金色落点放怪接跳。追至同速即秒杀，触发 7 秒狂热。</p><p>积分达标且魔王被击败后进入外圈。每座补给岛持续增加 15% 得分和落点容错。</p><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
+<dialog class="panel" id="menu"><h2>跃环疾驰</h2><label class="mix">背景音乐<input id="musicLevel" type="range" min="0" max="100" value="65"><output id="musicPercent">65%</output></label><p>E 弹性跟随，A 固定全景。可随时切换。首次开局自动连跳两次，点击金色圆环放置下一只史莱姆。之后点击跑道放怪，瞄准金色落点。连续跳跃中踩中 5 只手动放置或选中的怪，获得一次爆种。落空会恢复基础速度，清空未满的进度。</p><p>蓄满后按空格或点中央家园。爆种期间魔王停止吞噬和提速，兔子始终跑得更快。连点家园或连按空格精准放怪，直到追上一次魔王。</p><p>每圈开跑前，兔子会吸走身后 3 只史莱姆。场上最多保留 3 只自己放的怪，满额后不能再放，自己踩掉或魔王吃掉一只就会补回一个名额。魔王每秒增加本圈初速的 5%，1.25 秒内连吃会叠加临时加速，最高 25%。魔王从后方追上你就会失败，跳跃中也一样。踩中魔王会重置它的速度和连吃加成，并提升你的基础速度。魔王未被击败时，史莱姆会回到开局的 7 个固定位置。慢动作弹跳时，点击金色落点放怪接跳。追至同速即秒杀，触发 7 秒狂热。</p><p>积分达标且魔王被击败后进入外圈。每座补给岛持续增加 15% 得分和落点容错。</p><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -248,6 +250,146 @@ const bs=shadow(.84),hs=shadow(.55),target=group(scene)
 ring(target,0xff9715,.69,.19,0);ring(target,0xfffbba,.7,.075,.025)
 for(let i=0;i<4;i++)at(box(target,white,0,0,0,.15,.06,.15),i*pi/2,.91)
 
+</script><script>// 风车岛的一百圈 · D major, 128 BPM. The audio clock owns the beat, not the frame rate.
+function windmillScore(c){
+ const eighth=60/128/2
+ const main=c.createGain(),music=c.createGain(),fx=c.createGain(),echo=c.createDelay()
+ const wet=c.createGain(),limiter=c.createDynamicsCompressor()
+ echo.delayTime.value=eighth*1.5;wet.gain.value=.14
+ echo.connect(wet);wet.connect(music)
+ music.connect(main);fx.connect(main);main.connect(limiter);limiter.connect(c.destination)
+ limiter.threshold.value=-13;limiter.ratio.value=4;limiter.attack.value=.005;limiter.release.value=.16
+ const noise=c.createBuffer(1,Math.ceil(c.sampleRate*.25),c.sampleRate)
+ const samples=noise.getChannelData(0)
+ for(let i=0;i<samples.length;i++)samples[i]=Math.random()*2-1
+ const hz=n=>440*2**((n-69)/12)
+ function voice(t,f,d,v,w='sine',attack=.006,bus=music,end=0,send=false){
+  const osc=c.createOscillator(),amp=c.createGain()
+  osc.type=w;osc.frequency.setValueAtTime(f,t)
+  if(end)osc.frequency.exponentialRampToValueAtTime(end,t+d*.82)
+  amp.gain.setValueAtTime(0,t);amp.gain.linearRampToValueAtTime(v,t+attack)
+  amp.gain.exponentialRampToValueAtTime(.0001,t+d)
+  osc.connect(amp);amp.connect(bus);if(send)amp.connect(echo)
+  osc.start(t);osc.stop(t+d+.004)
+ }
+ function drum(t,f,v,d=.075){
+  const src=c.createBufferSource(),bp=c.createBiquadFilter(),g=c.createGain()
+  src.buffer=noise;bp.type='bandpass';bp.frequency.value=f;bp.Q.value=.65
+  src.connect(bp);bp.connect(g);g.connect(music)
+  g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d)
+  src.start(t);src.stop(t+d)
+ }
+ function bell(t,n,v=.108,d=.52){
+  const f=hz(n)
+  voice(t,f,d,v,'sine',.006,music,0,true)
+  voice(t,f*2,.13,v*.29)
+  voice(t,f*4.01,.065,v*.13)
+ }
+ function strum(t,notes,v){
+  notes.forEach((n,i)=>voice(t+i*.012,hz(n),.27,v,'triangle',.005))
+ }
+ function kick(t,v){voice(t,158,.24,v,'sine',.004,music,44)}
+ // Each bar has its own bass and an inversion to keep the picked strings close.
+ const chords=[
+  [38,62,66,69],[33,61,64,69],[35,62,66,71],[30,61,66,69],
+  [31,59,62,67],[38,57,62,66],[40,59,64,67],[33,61,64,69]
+ ]
+ const phrases=[
+  ['13530650','25032002','35650103','20503200','45640654','31503001','24320604','50205000'],
+  ['13508350','20750200','35608653','50203000','46860654','35031003','24654032','10501000'],
+  ['80650531','70250502','60865306','50230500','48640806','53850503','42640204','52705000'],
+  ['13530568','75020205','65306806','53230500','46806504','35013001','24320507','80531000']
+ ]
+ const scale=[0,62,64,66,67,69,71,73,74]
+ let index=0,next=0,mode='',transitionAt=0,lastTap=-1
+ function play(t,i,s){
+  const bar=Math.floor(i/8)%32,j=i%8,phrase=Math.floor(bar/8)
+  const chord=chords[bar%8],root=chord[0],notes=chord.slice(1)
+  const n=scale[Number(phrases[phrase][bar%8][j])]
+  const danger=s.danger||0,run=s.combo||0,hot=mode==='rush',party=mode==='super'
+  if(mode==='guide'||mode==='strike'){
+   if(!(j%2))bell(t,[74,78,81,86][j/2],.045,1.15)
+   if(!j)strum(t,[50,57,66],.026)
+   return
+  }
+  if(mode==='move'||mode==='gather'||mode==='ignite'||mode==='caught'||mode==='lost'||mode==='ready')return
+  const drive=party||hot||run>=5
+  // Soft reed harmony holds through the gaps in the plucked melody.
+  if(!j){
+   for(const n of notes){
+    voice(t,hz(n-12),1.96,.034,'sine',.19)
+    voice(t,hz(n)*1.0015,1.56,.012,'sine',.23)
+   }
+  }
+  const melody=.102*(1-.5*danger)*(hot?.77:1)
+  if(n){
+   bell(t,n+(party?12:0),melody,j%2?.51:.82)
+   if((phrase===2||party||j===0)&&j%2===0)voice(t,hz(n+12),.68,.033,'sine',.053)
+  }
+  if(j===1||j===5||j===7&&bar%2===0)strum(t,notes,.032)
+  if(j===0||j===4||((drive||run>=3)&&j===6)){
+   const b=root+(j===4?7:j===6?12:0)
+   voice(t,hz(b),.68,run>=3?.16:.125,'triangle',.012)
+  }
+  if(j===0||j===4||drive&&j%2===0)kick(t,drive?.17:.115)
+  if(j===2||j===6)drum(t,1900,drive?.115:.048,.124)
+  if(j%2&&run>=1)drum(t,7200,.05)
+  if(drive)drum(t+eighth*.53,8500,.026,.045)
+  if(hot||party){
+   for(let k=0;k<2;k++)bell(t+k*eighth/2,notes[(j*2+k)%3]+12,.041,.23)
+   if(j===0||j===3||j===6)strum(t,notes.map(x=>x+12),.026)
+  }
+  if(danger>.02){
+   if(j===0||j===3||j===4||j===7)voice(t,hz(root+12),.33,danger*.115,'triangle',.036)
+   if(j===0||j===4||danger>.72&&j===2){
+    kick(t,danger*.18);kick(t+.135,danger*.115)
+   }
+  }
+ }
+ function cue(name,t=c.currentTime){
+  if(name==='ignite'){
+   voice(t,146.83,.84,.085,'triangle',.32,music,587.33)
+   ;[62,66,69,74].forEach((n,i)=>bell(t+.22+i*.145,n,.12))
+  }
+  if(name==='rush'){kick(t,.23);strum(t,[62,66,69,74],.052)}
+  if(name==='strike')voice(t,294,.75,.065,'sine',.1,music,1175)
+  if(name==='hit'){kick(t,.26);drum(t,650,.18,.22);bell(t+.1,81,.08,1.3)}
+  if(name==='caught'){
+   voice(t,490,.77,.098,'triangle',.01,music,82)
+   ;[69,66,64,62,50].forEach((n,i)=>voice(t+.74+i*.19,hz(n),.44,.078,'triangle',.035))
+  }
+  if(name==='move'||name==='super'){
+   const step=name==='move'?.285:.115
+   ;[62,66,69,74,78,81,86].forEach((n,i)=>bell(t+i*step,n,.105,.84))
+  }
+  if(name==='tap'&&t-lastTap>.095){lastTap=t;drum(t,3500,.094,.073);bell(t,[74,78,81,86][index%4],.048,.2)}
+ }
+ function schedule(s,now=c.currentTime){
+  if(mode!==s.mode){
+   mode=s.mode;transitionAt=now
+   next=now+.014;index=0;cue(mode,next)
+  }
+  if(next<now-.03)next=now+.005
+  const beat=mode==='super'?7/32:eighth
+  while(next<now+.115){
+   const delay=index%2&&!['rush','super'].includes(mode)?.019:0
+   play(next+delay,index,s)
+   next=transitionAt+.014+(++index)*beat
+   if(next<now-.05){transitionAt=now-index*beat;next=now+.014}
+  }
+ }
+ return {schedule,cue,fx,
+  volume(v){music.gain.setTargetAtTime(v,c.currentTime,.03)},
+  mute(off){main.gain.setTargetAtTime(off?0:1,c.currentTime,.012)},
+  stomp(k,t=c.currentTime){
+   const steps=[62,64,66,69,71,74,76,78,81,83]
+   const n=steps[k<=10?k-1:5+(k-11)%5]
+   voice(t,hz(n),.35,.113,'sine',.003,fx)
+   voice(t,hz(n)*2,.12,.035,'sine',.003,fx)
+   if(k%5===0)voice(t+.06,hz(n-7),.3,.064,'triangle',.005,fx)
+  }
+ }
+}
 </script><script>const ctx=$('fx').getContext('2d'),pool=[],effects=[],trail=[],keys=['风车岛','枫糖湾','薄荷礁']
 let W,H,zoom=1,world,stage,score,goal,hero,boss,base,enemy,combo,hits,needed,air,duration,landing,eaten,boostStacks,initialEnemy,frenzy,phase,time=0,notice=0,spawn,paused=false,muted=false,ac,transition=0,nextWorld,shake=0,flash=0,active=false
 const wrap=a=>(a%tau+tau)%tau,diff=(a,b)=>wrap(a-b+pi)-pi
@@ -336,9 +478,36 @@ function resize(){
 }
 function projection(){let h=Math.max(22*H/W,H<610?24:22.4)*zoom;cam.top=h/2;cam.bottom=-h/2;cam.left=-h*W/H/2;cam.right=-cam.left;cam.updateProjectionMatrix()}
 function point(a,y=.12,r=R){a=viewAngle(a);let v=new T.Vector3(r*cos(a),y,r*sin(a)).project(cam);return [(v.x+1)*W/2,(1-v.y)*H/2]}
-function sound(){active=true;if(!ac&&window.AudioContext)ac=new AudioContext();if(ac?.state==='suspended')ac.resume()}
+let soundtrack
+const levelControl=$('musicLevel')
+try{levelControl.value=localStorage.getItem('skyloop-volume')??'65'}catch{}
+function musicVolume(){
+ $('musicPercent').textContent=levelControl.value+'%'
+ soundtrack?.volume(+levelControl.value/100)
+}
+levelControl.oninput=()=>{
+ musicVolume()
+ try{localStorage.setItem('skyloop-volume',levelControl.value)}catch{}
+}
+musicVolume()
+function updateMusic(){
+ if(!soundtrack||paused||document.hidden)return
+ const closing=enemy-velocity()
+ const seconds=closing>0?wrap(hero-boss)/closing:Infinity
+ const danger=phase==='run'&&!rush?unit((5-seconds)/4):0
+ soundtrack.schedule({mode:ignition?'ignite':focusClock?'guide':rush?'rush':phase,combo,danger})
+}
+function sound(){
+ active=true
+ const Audio=window.AudioContext||window.webkitAudioContext
+ if(!ac&&Audio){
+  ac=new Audio();soundtrack=windmillScore(ac);musicVolume()
+  setInterval(updateMusic,38)
+ }
+ if(ac?.state==='suspended'&&!paused)ac.resume()
+}
 function tone(freq,len=.14,type='sine',delay=0){
- if(!ac||muted)return;let o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=freq;o.connect(v);v.connect(ac.destination);v.gain.setValueAtTime(.08,t);v.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len)
+ if(!ac||muted)return;let o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+delay;o.type=type;o.frequency.value=freq;o.connect(v);v.connect(soundtrack.fx);v.gain.setValueAtTime(.058,t);v.gain.exponentialRampToValueAtTime(.0001,t+len);o.start(t);o.stop(t+len)
 }
 function toast(s,t=1.45){notice=t;$('toast').textContent=s}
 function burst(a,s,c='#fff38c'){
@@ -394,7 +563,7 @@ function skill(){
  if(paused||ignition)return
  if(phase==='ready'){begin();return}
  if(phase!=='run')return
- if(rush){if(place(aim(),false))sendPower(null,aim());return}
+ if(rush){soundtrack?.cue("tap");if(place(aim(),false))sendPower(null,aim());return}
  if(charge<cost)return
  sound();sendPower(null,hero);charge=0;ignition=windup;effects.length=0;shake=0;notice=0;trail.length=0
  tone(130,.42,'triangle');tone(260,.3,'triangle',.14)
@@ -409,8 +578,8 @@ function gather(dt){
  time+=dt;introClock+=dt
  for(let i=stockCount;i<pickups.length;i++){
   if(introClock<pickups[i].delay+pullTime)break
-  stockCount++;tone([523,659,784][i],.26,'triangle')
-  if(stockCount===placementLimit)tone(1047,.3,'sine',.09)
+  stockCount++;tone([587.33,739.99,880][i],.26,'triangle')
+  if(stockCount===placementLimit)tone(1174.66,.3,'sine',.09)
  }
  if(introClock<introTime)return
  phase='run'
@@ -508,8 +677,7 @@ function bounce(m){
  duration=air=phase==='super'?.32:jumpTime(combo);plan()
  if(lesson&&combo===2){focusClock=.001;effects.length=0}
  burst(hero,'+'+pts);shake=Math.min(.095,.023*combo);flash=.15
- tone(330*2**(([0,2,4,7,9,12,14,16,19,21,24][Math.min(combo-1,10)])/12),.24,'triangle')
- if(combo%5===0)tone(1320,.27,'sine',.09)
+ soundtrack?.stomp(combo)
 }
 function restoreSlimes(){
  pool.forEach(remove)
@@ -529,7 +697,7 @@ function catchBoss(){
  strike={startTurn:turn,t:0,origin:hero,enemyOrigin:boss,height,hit:false,final}
  phase='strike';notice=flash=shake=0;effects.length=trail.length=0
  landing=hero+1.04;air=duration=finish
- tone(392,.28,'triangle');tone(588,.32,'triangle',.12)
+ tone(440,.28,'triangle');tone(588,.32,'triangle',.12)
 }
 function reboundHeight(v){return (1-v)*(1.13+9.4*v)}
 function strikeHeight(a){
@@ -551,13 +719,13 @@ function advanceStrike(dt){
   a.hit=true;resetPressure()
   hits++;base=levelBase+(initialEnemy-levelBase)*hits/needed
   if(!a.final)restoreSlimes()
-  tone(86,.42,'triangle');tone(156,.18,'sawtooth');tone(784,.27,'sine',.1)
+  soundtrack?.cue("hit");tone(86,.42,'triangle');tone(156,.18,'sawtooth');tone(784,.27,'sine',.1)
  }
  if(a.t<finish)return
  hero=landing;strike=null;lead=hero-turn-1.19;spring=0;air=0;trail.length=0
  if(a.final){
   phase='super';frenzy=7;score+=500;toast('魔王击破！  7 秒狂热',1.9)
-  ;[392,494,587,784,988].forEach((n,i)=>tone(n,.45,'triangle',i*.09))
+  tone(587,.38)
   air=duration=.3;combo++;plan()
  }else{
   phase='run';land()
@@ -587,7 +755,7 @@ function advanceDefeat(dt){
 
  $('result').textContent='第 '+(stage+1)+' 圈 · '+score+' 分 · 魔王吞噬 '+eaten+' 只 · 抢走 '+stolen+' 只'
  $('loss').showModal()
- ;[330,247,165,110].forEach((n,i)=>tone(n,.42,'triangle',.12*i))
+
 }
 function step(dt){
  if(focusClock){
@@ -869,9 +1037,14 @@ function begin(){
 }
 $('retry').onclick=begin
 $('loss').oncancel=e=>e.preventDefault()
-function toggle(){if(phase==='lost')return;paused=!paused;if(paused)$('menu').showModal();else $('menu').close()}
+function toggle(){
+ if(phase==='lost')return
+ paused=!paused
+ if(paused){$('menu').showModal();ac?.suspend()}
+ else{$('menu').close();sound();updateMusic()}
+}
 $('pause').onclick=toggle;$('resume').onclick=toggle;$('menu').oncancel=e=>{e.preventDefault();toggle()};$('reset').onclick=()=>{reset();toggle()}
-$('audio').onclick=()=>{sound();muted=!muted;icon();tone(550)}
+$('audio').onclick=()=>{sound();muted=!muted;soundtrack?.mute(muted);icon();tone(550)}
 function icon(){$('audio').innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9H6L13 3V21L6 15H2Z"/><path stroke="white" stroke-width="2" fill="none" d="'+(muted?'M16 9L23 16M23 9L16 16':'M16 8Q20 12 16 16M19 5Q26 12 19 19')+'"/></svg>'}
 $('startRun').onclick=skill
 $('fx').style.pointerEvents='auto'
@@ -899,7 +1072,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&a
 let last=performance.now()
 function frame(now){
  let dt=Math.min(.09,(now-last)/1000);last=now
- if(!paused&&phase!=='lost'){for(let left=dt;left>0;left-=1/120)step(Math.min(left,1/120));draw(dt)}
+ if(!paused&&phase!=='lost'){for(let left=dt;left>0;left-=1/120)step(Math.min(left,1/120));updateMusic();draw(dt)}
  requestAnimationFrame(frame)
 }
 onresize=resize;resize();reset();phase='ready';icon()
