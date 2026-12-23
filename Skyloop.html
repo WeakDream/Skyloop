@@ -119,9 +119,36 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 #retry{background:var(--gold);color:var(--ink)}
 .instructions p{display:flex;gap:12px;margin:12px 0;font-size:14px;line-height:1.6}
 .instructions b{color:var(--mint);flex:none}
+.stage{font-variant-numeric:tabular-nums}
+.totalLine{margin-bottom:4px;white-space:nowrap}
+#totalScore{font:900 23px/1 Arial,sans-serif;color:var(--gold)}
+#isle{margin-left:6px}
+.progressValue{white-space:nowrap;font-family:Arial,sans-serif}
+@media(max-width:850px),(max-height:610px),(orientation:portrait){
+ .stage{padding:4px 8px;border-width:2px}
+ .totalLine{margin-bottom:2px;line-height:16px}
+ .totalLine small,#goalScore{font-size:10px}
+ #totalScore{font-size:16px}
+ .progressLine{line-height:15px;gap:2px}
+ .stage strong,.stage #score{font-size:12px}
+ .stage .num{font-size:13px}
+ .stage #track{margin-top:3px;height:5px}
+ #isle{margin-left:3px}
+}
+@media(max-width:360px){.stage{width:min(46vw,151px)}}
+@media(max-width:340px){.stage{padding-inline:5px}.stage #score{font-size:11px}}
+@media(min-width:526px) and (max-width:620px) and (orientation:landscape){.boss{top:59px}}
+@media(max-width:360px),(max-width:640px) and (orientation:landscape){
+ #totalScore.longTotal{font-size:13px}
+ .stage .longProgress .num,.stage .longProgress #score{font-size:10px}
+ .longProgress #goalScore{font-size:9px}
+}
 </style>
 <canvas id="game"></canvas><canvas id="fx"></canvas><div class="hud">
-<header><div class="panel stage"><div class="row spread"><strong><span class="num" id="level">01</span>　<span id="isle">风车岛</span></strong><span id="score"></span></div><div id="track"><div id="fill"></div></div></div>
+<header><div class="panel stage">
+<div class="row spread totalLine"><small>总分</small><b id="totalScore">0</b></div>
+<div class="row spread progressLine"><strong><span class="num" id="level">01</span><span id="isle">风车岛</span></strong><span class="progressValue" aria-label="本圈积分"><span id="score"></span><small id="goalScore"></small></span></div>
+<div id="track"><div id="fill"></div></div></div>
 <div class="panel middle boss row"><div class="runner row"><svg viewBox="0 0 48 44" role="img" aria-label="兔子"><g fill="#fff6e5"><ellipse cx="15" cy="13" rx="6" ry="13" transform="rotate(-14 15 13)"/><ellipse cx="33" cy="13" rx="6" ry="13" transform="rotate(14 33 13)"/></g><path d="M13 6L16 17M35 6L32 17" stroke="#ff9990" stroke-width="4" stroke-linecap="round"/><rect x="11" y="36" width="26" height="8" rx="4" fill="#fa5839"/><ellipse cx="24" cy="27" rx="19" ry="14" fill="#fff9ed"/><path d="M16 25v4M32 25v4" stroke="#291f3d" stroke-width="4" stroke-linecap="round"/><ellipse cx="24" cy="31" rx="3" ry="2" fill="#ff7770"/></svg><div><b id="speed"></b><br><small id="base"></small></div></div><svg viewBox="0 0 48 44"><path fill="#ffcd78" d="M14 24Q0 20 2 1L18 15M34 24Q48 20 46 1L30 15"/><path fill="#8564bc" d="M6 27Q6 8 24 8T42 27L36 40H12Z"/><path fill="#301f49" d="M8 21L24 26 40 21 37 35H11Z"/><path fill="#ff5960" d="M12 25L21 28 20 32 14 31M36 25L27 28 28 32 34 31"/></svg><div><div class="row"><b id="bossName"></b></div><div class="row"><div id="hits"></div><small id="count"></small></div></div></div>
 <div class="row tools"><span class="panel row" id="islands" title="补给岛数量"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><b id="supply"></b></span><button id="audio" title="音乐与音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
 <div id="combo"></div><div id="toast" class="middle"></div>
@@ -797,7 +824,6 @@ function advanceStrike(dt){
  }
 }
 function upgrade(){
- banked+=score
  phase='move';transition=0;pool.forEach(remove);effects.length=0;trail.length=0;combo=air=0
  let deep=world
  for(let i=0;i<5&&deep;i++)deep=deep.userData.inner
@@ -882,7 +908,7 @@ function updateGame(dt){
  for(let e of effects)e.t+=dt;while(effects[0]?.t>.68)effects.shift()
  if(phase==='move'){
  transition+=dt/2.45;let u=Math.min(1,transition),k=u*u*(3-2*u);zoom=1+k*(1/homeScale-1);projection();hero+=dt*.88
- if(u===1){world=nextWorld;nextWorld=null;world.scale.setScalar(1);world.position.y=0;zoom=1;projection();stage++;startLevel();toast('第 '+(stage+1)+' 圈  ·  '+keys[stage%3])}return
+ if(u===1){world=nextWorld;nextWorld=null;world.scale.setScalar(1);world.position.y=0;zoom=1;projection();banked+=score;stage++;startLevel();toast('第 '+(stage+1)+' 圈  ·  '+keys[stage%3])}return
  }
  spawn-=dt
  if(spawn<=0){randomMob();spawn=phase==='super'?.15:1.65}
@@ -1028,6 +1054,24 @@ function echoLandings(){
  }
  ctx.restore()
 }
+const scoreFormat=new Intl.NumberFormat('zh-CN')
+let shownTotal=-1,shownScore=-1,shownGoal=-1
+function updateScores(){
+ const total=banked+score
+ if(total!==shownTotal){
+  $('totalScore').textContent=scoreFormat.format(total)
+  $('totalScore').classList.toggle('longTotal',total>=100000000)
+  shownTotal=total
+ }
+ if(score===shownScore&&goal===shownGoal)return
+ shownScore=score;shownGoal=goal
+ $('score').textContent=score
+ $('goalScore').textContent=' / '+goal
+ $('fill').style.width=Math.min(100,score/goal*100)+'%'
+ const digits=String(score).length+String(goal).length+String(stage+1).length
+ $('isle').hidden=digits>12
+ $('level').closest('.progressLine').classList.toggle('longProgress',digits>15)
+}
 function draw(dt){
  const track=world.userData.track
  track.scale.x=mode==='A'?1:-1
@@ -1136,7 +1180,7 @@ function draw(dt){
  if(!ignition&&!focusClock)for(let e of effects){let [x,y]=point(e.a,.55);ctx.globalAlpha=Math.min(1,(.68-e.t)*3);for(let i=0;i<9;i++){
  let a=i*2.4,b=e.t*92;ctx.fillStyle=e.c;ctx.fillRect(x+b*cos(a),y+b*sin(a)+b*e.t*.5,5,5)}
  if(e.s)label(e.s,x,y-e.t*99,e.c,20);ctx.globalAlpha=1}
- $('score').innerHTML=score+'<small> / '+goal+'</small>';$('fill').style.width=Math.min(100,score/goal*100)+'%'
+ updateScores()
  $('speed').textContent='×'+(velocity()/startSpeed).toFixed(2);$('base').textContent='基础 ×'+(base/startSpeed).toFixed(2)
  $('combo').innerHTML=combo>1?'<b>'+combo+'</b>COMBO':'';$('combo').style.scale=1+Math.max(0,flash)
  $('toast').style.opacity=Math.min(1,Math.max(0,notice*4));$('bossName').textContent=superMode?'狂热爆发':demon.visible?'×'+(enemy/startSpeed).toFixed(2):'魔王已击破'

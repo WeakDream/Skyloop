@@ -366,7 +366,6 @@ function advanceStrike(dt){
  }
 }
 function upgrade(){
- banked+=score
  phase='move';transition=0;pool.forEach(remove);effects.length=0;trail.length=0;combo=air=0
  let deep=world
  for(let i=0;i<5&&deep;i++)deep=deep.userData.inner
@@ -451,7 +450,7 @@ function updateGame(dt){
  for(let e of effects)e.t+=dt;while(effects[0]?.t>.68)effects.shift()
  if(phase==='move'){
  transition+=dt/2.45;let u=Math.min(1,transition),k=u*u*(3-2*u);zoom=1+k*(1/homeScale-1);projection();hero+=dt*.88
- if(u===1){world=nextWorld;nextWorld=null;world.scale.setScalar(1);world.position.y=0;zoom=1;projection();stage++;startLevel();toast('第 '+(stage+1)+' 圈  ·  '+keys[stage%3])}return
+ if(u===1){world=nextWorld;nextWorld=null;world.scale.setScalar(1);world.position.y=0;zoom=1;projection();banked+=score;stage++;startLevel();toast('第 '+(stage+1)+' 圈  ·  '+keys[stage%3])}return
  }
  spawn-=dt
  if(spawn<=0){randomMob();spawn=phase==='super'?.15:1.65}
@@ -597,6 +596,24 @@ function echoLandings(){
  }
  ctx.restore()
 }
+const scoreFormat=new Intl.NumberFormat('zh-CN')
+let shownTotal=-1,shownScore=-1,shownGoal=-1
+function updateScores(){
+ const total=banked+score
+ if(total!==shownTotal){
+  $('totalScore').textContent=scoreFormat.format(total)
+  $('totalScore').classList.toggle('longTotal',total>=100000000)
+  shownTotal=total
+ }
+ if(score===shownScore&&goal===shownGoal)return
+ shownScore=score;shownGoal=goal
+ $('score').textContent=score
+ $('goalScore').textContent=' / '+goal
+ $('fill').style.width=Math.min(100,score/goal*100)+'%'
+ const digits=String(score).length+String(goal).length+String(stage+1).length
+ $('isle').hidden=digits>12
+ $('level').closest('.progressLine').classList.toggle('longProgress',digits>15)
+}
 function draw(dt){
  const track=world.userData.track
  track.scale.x=mode==='A'?1:-1
@@ -705,7 +722,7 @@ function draw(dt){
  if(!ignition&&!focusClock)for(let e of effects){let [x,y]=point(e.a,.55);ctx.globalAlpha=Math.min(1,(.68-e.t)*3);for(let i=0;i<9;i++){
  let a=i*2.4,b=e.t*92;ctx.fillStyle=e.c;ctx.fillRect(x+b*cos(a),y+b*sin(a)+b*e.t*.5,5,5)}
  if(e.s)label(e.s,x,y-e.t*99,e.c,20);ctx.globalAlpha=1}
- $('score').innerHTML=score+'<small> / '+goal+'</small>';$('fill').style.width=Math.min(100,score/goal*100)+'%'
+ updateScores()
  $('speed').textContent='×'+(velocity()/startSpeed).toFixed(2);$('base').textContent='基础 ×'+(base/startSpeed).toFixed(2)
  $('combo').innerHTML=combo>1?'<b>'+combo+'</b>COMBO':'';$('combo').style.scale=1+Math.max(0,flash)
  $('toast').style.opacity=Math.min(1,Math.max(0,notice*4));$('bossName').textContent=superMode?'狂热爆发':demon.visible?'×'+(enemy/startSpeed).toFixed(2):'魔王已击破'
