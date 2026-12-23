@@ -240,11 +240,23 @@ function pickupFX(){
 }
 let taught=false,lesson=false,focusClock=0,returnClock=0,levelBase=startSpeed
 function jumpTime(n){return Math.max(.43,.65-.018*n)}
+// Stage is zero-based. Reuse the fifth circle's racing rules thereafter.
+// Calibrated for a missed opening jump and a 0.5s delay before rejoining.
+const bossRatios=[1.35,1.44,1.50,1.56,1.62]
+let landingTolerance=.17
 function startLevel(){
  lesson=stage===0&&!taught;focusClock=returnClock=0
  introClock=stockCount=0;openingTap=null;effects.length=0;notice=0
  defeat=null;order=stolen=0;strike=null;openingAngle=hero;clearSkill();centerView();links=[];pulse=0
- score=hits=combo=air=boostStacks=frenzy=transition=0;phase='gather';base=startSpeed+Math.min(stage,6)*.023;levelBase=base;enemy=initialEnemy=base*(stage===0?1.35:2.2);needed=3+Math.min(3,stage);goal=10500+stage*1575;boss=hero-1.20;resetPressure()
+ score=hits=combo=air=boostStacks=frenzy=transition=0;phase='gather'
+ const tier=Math.min(stage,bossRatios.length-1)
+ base=levelBase=startSpeed+tier*.023
+ initialEnemy=base*bossRatios[tier]
+ needed=3+Math.min(3,tier)
+ landingTolerance=.17+tier*.018
+ // Match the growing island score multiplier with proportional targets.
+ goal=10500+stage*1575
+ boss=hero-1.20;resetPressure()
  restoreSlimes()
  $('level').textContent=String(stage+1).padStart(2,'0');$('isle').textContent=keys[stage%3];$('supply').textContent=stage
 }
@@ -472,7 +484,7 @@ function land(){
  // Keep the fifth flight protected, then resolve its landing as a normal stomp.
  if(rush&&!jumpsLeft)clearSkill()
  let m=pool.filter(m=>m.on).sort((a,b)=>Math.abs(diff(a.a,hero))-Math.abs(diff(b.a,hero)))[0]
- if(m&&Math.abs(diff(m.a,hero))<.17+Math.min(.09,stage*.018))bounce(m)
+ if(m&&Math.abs(diff(m.a,hero))<landingTolerance)bounce(m)
  else if(phase==='super'){add(hero);let n=pool.find(m=>m.on&&Math.abs(diff(m.a,hero))<.13);if(n)bounce(n)}
  else{air=combo=0;trail.length=0;if(charge<cost)charge=0}
 }
