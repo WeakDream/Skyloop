@@ -35,19 +35,39 @@ function homeFX(){
  let [x,y]=point(0,0,0),r=H/(cam.top-cam.bottom)
  ctx.save()
  if(charge||rush||ignition||pulse){
+  // Charge follows the water channel, leaving the buildings unobstructed.
   const hot=rush||ignition||charge===cost
-  ctx.lineWidth=hot?3:1.6
-  ctx.strokeStyle=hot?'#fff479':'#ffeb91a6'
-  ctx.beginPath();ctx.ellipse(x,y,r*4.65,r*3.52,0,0,tau);ctx.stroke()
-  for(let i=0;i<5;i++){
-   let a=pi/2+(i-2)*.26
-   ctx.beginPath();ctx.arc(x+r*4.65*cos(a),y+r*3.52*sin(a),Math.max(4,r*.17),0,tau)
-   ctx.fillStyle=hot||i<charge?'#ffdf34':'#28435b';ctx.fill()
-   ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.stroke()
+  const color=rush?'#ff8b38':'#ffdb4d'
+  const radius=6.03*r
+  const arc=(start,end,width,ink)=>{
+   ctx.lineWidth=width;ctx.strokeStyle=ink
+   ctx.beginPath();ctx.ellipse(x,y+.14*r,radius,radius*.758,0,start,end);ctx.stroke()
   }
+  ctx.lineCap='round'
+  for(let i=0;i<cost;i++){
+   const a=pi/2+tau*i/cost+.039,b=a+tau/cost-.078
+   if(!hot&&i>=charge)continue
+   ctx.shadowColor=color;ctx.shadowBlur=hot?9:3
+   arc(a,b,r*(hot?.32+.08*sin(time*6):.22),'#f39e24')
+   arc(a,b,Math.max(1.6,r*.14),hot?'#fff9ad':'#fff5c0')
+  }
+  if(hot){
+   for(let i=0;i<10;i++){
+    const a=(rush?time*2:performance.now()*.00065)+i*tau/10
+    const w=r*(.13+.07*sin(a*4+i))
+    ctx.save();ctx.translate(x+radius*cos(a),y+.14*r+radius*.758*sin(a))
+    ctx.fillStyle='#fffde1';ctx.beginPath()
+    for(let n=0;n<8;n++){
+     const d=n%2?w*.32:w*1.65
+     ctx.lineTo(d*cos(n*pi/4),d*sin(n*pi/4))
+    }
+    ctx.closePath();ctx.fill();ctx.restore()
+   }
+  }
+  ctx.shadowBlur=0
   if(pulse){
-   ctx.globalAlpha=pulse;ctx.strokeStyle='#fffda8';ctx.lineWidth=3;ctx.beginPath()
-   ctx.ellipse(x,y,r*(5-4*pulse),r*(3.8-3*pulse),0,0,tau);ctx.stroke();ctx.globalAlpha=1
+   ctx.globalAlpha=pulse;ctx.strokeStyle='#fffda8';ctx.lineWidth=2
+   ctx.beginPath();ctx.ellipse(x,y,r*(6.45-pulse),r*(6.45-pulse)*.758,0,0,tau);ctx.stroke();ctx.globalAlpha=1
   }
  }
  for(const l of links){
@@ -157,7 +177,7 @@ function plan(){flightSpeed=pace();landing=hero+air*flightSpeed}
 function bounce(m){
  if(m.manual&&phase==='run'&&!rush&&charge<cost){
   charge++;sendPower(m.a,null)
-  if(charge===cost){toast('蓄满了！点击家园',1.1);tone(988,.35,'triangle',.13)}
+  if(charge===cost){tone(988,.35,'triangle',.13)}
  }
  remove(m);combo++;
  let pts=Math.round((50+pointGain*Math.min(combo,20))*(1+.15*stage));score+=pts
@@ -459,13 +479,12 @@ function draw(dt){
  $('toast').style.opacity=Math.min(1,Math.max(0,notice*4));$('bossName').textContent=superMode?'狂热爆发':demon.visible?'×'+(enemy/startSpeed).toFixed(2):'魔王已击破'
  $('count').textContent=superMode?frenzy.toFixed(1)+' s':hits+' / '+needed
  let html=Array.from({length:needed},(_,i)=>'<i class="'+(i<hits?'on':'')+'"></i>').join('');if($('hits').innerHTML!==html)$('hits').innerHTML=html
- const ready=charge===cost,locked=phase!=='ready'&&(!ready&&!rush||phase!=='run')
- $('put').disabled=locked;$('put').hidden=locked
- $('put').className=ignition||rush?'rush':ready?'armed':''
- $('action').textContent=strike?(!strike.hit?'凌空踩击':strike.final?'魔王击破':'接跳 '+(finish-strike.t).toFixed(1)+' 秒'):phase==='ready'?'开始奔跑':moving?'前往外圈':superMode?'狂热连跳':phase==='clear'?'继续得分':ignition?'爆种！':rush?'连按追击':ready?'发动爆种':'爆种 '+charge+'/5'
- $('tip').textContent=strike?(!strike.hit?'追上魔王！':strike.final?'落地后开启 7 秒狂热':pool.some(m=>m.on&&Math.abs(diff(m.a,landing))<.17)?'落点已有史莱姆 · 准备接跳':'点击金色落点放怪，继续连跳'):phase==='ready'?'点跑道放怪 · 连踩 5 次点家园爆气':superMode?'自动踩头 · 持续加速':moving?'旧圈转化为补给岛':phase==='clear'?'手动放怪，攒满积分':ignition?'准备连点家园':rush?'连点家园或空格 · 追上魔王后结束':ready?'点家园或按空格爆气':'点击金色落点 · 连踩 5 次蓄能'
+ const ready=charge===cost
+ $('startRun').hidden=phase!=='ready'
+ $('tip').hidden=phase==='ready'
+ $('tip').classList.toggle('hot',phase==='run'&&(ready||rush||!!ignition))
+ $('tip').textContent=strike?(!strike.hit?'追上魔王！':strike.final?'落地后开启 7 秒狂热':pool.some(m=>m.on&&Math.abs(diff(m.a,landing))<.17)?'落点已有史莱姆 · 准备接跳':'点击金色落点放怪，继续连跳'):phase==='ready'?'点跑道放怪 · 连踩 5 次点家园爆气':superMode?'自动踩头 · 持续加速':moving?'旧圈转化为补给岛':phase==='clear'?'手动放怪，攒满积分':ignition?'准备连点家园':rush?'连点家园 · 追击魔王':ready?'能量已满 · 点击家园爆气':'点击金色落点 · 连踩 5 次蓄能'
  if(strike)$('tip').textContent+=' · '+(finish-strike.t).toFixed(1)+'s'
- if(!locked&&phase!=='ready')$('action').textContent=rush?'连点家园':'点击爆气'
  $('modes').style.visibility=defeat?'hidden':'visible'
  if(defeat)$('tip').textContent='被魔王追上了！'
  else if(phase==='run'&&!rush&&!ignition&&!ready)$('tip').textContent='点击金色落点 · 手动连踩 '+charge+'/5'
@@ -475,8 +494,6 @@ function draw(dt){
  const blocked=emptyTime>0&&!left&&!defeat
  $('tip').classList.toggle('warn',blocked)
  if(blocked)$('tip').textContent='没怪了！踩掉或等魔王吃掉一只'
- $('meter').hidden=phase!=='run'||!!ignition||rush
- for(let i=0;i<cost;i++)$('meter').children[i].classList.toggle('full',i<charge)
 
 }
 function begin(){
@@ -490,7 +507,7 @@ function toggle(){if(phase==='lost')return;paused=!paused;if(paused)$('menu').sh
 $('pause').onclick=toggle;$('resume').onclick=toggle;$('menu').oncancel=e=>{e.preventDefault();toggle()};$('reset').onclick=()=>{reset();toggle()}
 $('audio').onclick=()=>{sound();muted=!muted;icon();tone(550)}
 function icon(){$('audio').innerHTML='<svg viewBox="0 0 24 24"><path d="M2 9H6L13 3V21L6 15H2Z"/><path stroke="white" stroke-width="2" fill="none" d="'+(muted?'M16 9L23 16M23 9L16 16':'M16 8Q20 12 16 16M19 5Q26 12 19 19')+'"/></svg>'}
-$('put').onclick=skill
+$('startRun').onclick=skill
 $('fx').style.pointerEvents='auto'
 function pointer(e){
  if(e.pointerType==='touch'&&target.visible){
@@ -501,11 +518,12 @@ function pointer(e){
  let v=ray.ray.intersectPlane(new T.Plane(new T.Vector3(0,1,0),-.12),new T.Vector3())
  if(v&&Math.abs(Math.hypot(v.x,v.z)-8)<1.65)return trackAngle(Math.atan2(v.z,v.x))
 }
-$('fx').onpointermove=e=>$('fx').style.cursor=pointer(e)!=null?'crosshair':'default'
-$('fx').onpointerdown=e=>{let a=pointer(e);if(a!=null)place(a);else{
+function inHome(e){
  const [x,y]=point(0,0,0),r=H/(cam.top-cam.bottom)
- if(Math.hypot(e.clientX-x,(e.clientY-y)/.76)<5.7*r)skill()
-}}
+ return Math.hypot(e.clientX-x,(e.clientY-y)/.76)<6.32*r
+}
+$('fx').onpointermove=e=>$('fx').style.cursor=pointer(e)!=null?'crosshair':inHome(e)&&(phase==='ready'||charge===cost||rush)?'pointer':'default'
+$('fx').onpointerdown=e=>{let a=pointer(e);if(a!=null)place(a);else if(inHome(e))skill()}
 onkeydown=e=>{if(!paused&&!defeat&&['KeyE','KeyA'].includes(e.code)){chooseMode(e.code.slice(3));return}if(phase==='lost'){if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}return}if(e.code==='Space'&&!paused){e.preventDefault();if(!e.repeat)skill()}if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();if(!e.repeat)toggle()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&active&&phase!=='ready')toggle()})
 let last=performance.now()
