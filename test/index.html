@@ -460,7 +460,11 @@ function windmillScore(c){
 let W,H,zoom=1,world,stage,score,goal,hero,boss,base,enemy,combo,hits,needed,air,duration,landing,boostStacks,initialEnemy,frenzy,phase,time=0,notice=0,spawn,paused=false,muted=false,ac,transition=0,nextWorld,shake=0,flash=0,active=false
 const wrap=a=>(a%tau+tau)%tau,diff=(a,b)=>wrap(a-b+pi)-pi
 // Simulation angles never depend on the camera. E runs left to right.
-let mode='E',turn=0,lead=0,spring=0,pulse=0,links=[]
+const mobileCamera=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||matchMedia('(pointer: coarse) and (hover: none)').matches
+// Older versions saved the automatic default as if it were a manual choice.
+const cameraKey='skyloop-camera-choice'
+let mode=mobileCamera?'E':'A',turn=0,lead=0,spring=0,pulse=0,links=[]
+try{const saved=localStorage.getItem(cameraKey);if(['A','E'].includes(saved))mode=saved}catch{}
 const viewAngle=a=>mode==='A'?a:pi-a+turn
 const heading=a=>(mode==="A"?0:pi)-a
 const trackAngle=viewAngle // reflection is its own inverse
@@ -468,12 +472,12 @@ function centerView(){
  lead=spring=0;turn=mode==='A'?0:hero-1.19
  trail.length=0
 }
-function chooseMode(m){
+function chooseMode(m,remember=true){
  if(defeat)return
  mode=m;centerView()
  if(strike&&mode!=='A'){turn=strike.origin-.84;strike.startTurn=turn}
  for(const b of $('modes').children)b.setAttribute('aria-pressed',String(b.dataset.mode===m))
- try{localStorage.setItem('skyloop-camera',m)}catch{}
+ if(remember)try{localStorage.setItem(cameraKey,m)}catch{}
  draw(0)
 }
 function advanceView(dt){
@@ -717,7 +721,7 @@ function startLevel(){
  emptyTime=0
  base=levelBase=startSpeed+tier*.023
  initialEnemy=base*bossRatios[tier]
- needed=3+Math.min(3,tier)
+ needed=3
  landingTolerance=.17+tier*.018
  // Match the growing island score multiplier with proportional targets.
  goal=10500+stage*1575
@@ -1357,7 +1361,6 @@ function frame(now){
 }
 onresize=resize;resize();reset();phase='ready';icon()
 for(const b of $('modes').children)b.onclick=()=>chooseMode(b.dataset.mode)
-try{const saved=localStorage.getItem('skyloop-camera');if(['A','E'].includes(saved))mode=saved}catch{}
-chooseMode(mode);requestAnimationFrame(frame)
+chooseMode(mode,false);requestAnimationFrame(frame)
 </script></html>
 
