@@ -49,17 +49,28 @@ function house(g,x,z,s,ang){
  box(p,wood,0,.34,.63,.43,.7,.05);box(p,0x633b34,.43,1.53,-.27,.21,.74,.23)
  for(let j of [-1,1])box(p,0x34778e,j*.48,.56,.63,.24,.28,.04)
 }
+const homeScale=.52
 function island(l,old){
  let p=group(scene),g=group(p),t=l%3,grass=[0x8fd742,0xc7ce46,0x84dfc2][t]
- for(let [r,y,c] of [[11,-1.31,0x40dace],[10.55,-1.25,0xb5ffee],[10.23,-1.17,0xffda83],[9.99,-.96,0x9b5838],[9.96,-.62,0xc87b42],[10,-.29,0x669631],[10,-.17,grass]])
+ for(let [r,y,c] of [[11,-1.31,0x40dace],[10.55,-1.25,0xb5ffee],[10.23,-1.17,0xffda83],[9.99,-.96,0x9b5838],[9.96,-.62,0xc87b42],[10,-.48,0x669631],[10,-.395,0x15bfce],[5.58,-.225,0xba793d],[5.52,-.17,grass]])
  cyl(g,c,0,y,0,r,r,.31,80)
- ring(g,0xae763d,8,2.47,.008);ring(g,0xffe59b,8,2.36,.018);ring(g,0xb88b5b,8,1.99,.029)
- for(let i=0;i<80;i++){
- let a=i*tau/80,m=at(box(g,pick([0xf6cf8c,0xffdf9e,0xfad596,0xffda92]),0,0,0,1.93,.065,.62),a,8,.046);m.rotation.y=-a
- if(i%5===0)for(let j of [-1,1]){let b=at(box(g,0xfff9db,0,0,0,.39,.022,.13),a,8+j*.13,.087);b.rotation.y=-a+j*.68}
+ // Recessed water channel with two distinct banks.
+ for(const [r,w,y,c] of [[8.33,3.34,-.014,grass],[6.69,.19,-.07,0xbc7333],[6.6,.14,-.14,0x84542f],[6.49,.14,-.223,0x137fa4],[5.61,.22,-.221,0xaafff2],[5.78,.12,-.222,0x52e5e4],[5.54,.13,-.042,0xffdb88]])
+  ring(g,c,r,w,y)
+ for(let i=0;i<64;i++){
+  const a=i*2.4,r=6.11+.24*sin(i*7)
+  at(box(g,i%3?0x8deee8:0xe0fffc,0,0,0,.045,.014,.13+.16*(1+cos(i))),a,r,-.203).rotation.y=-a
  }
+ ring(g,0xae763d,8,2.47,.008);ring(g,0xffe59b,8,2.36,.018);ring(g,0xb88b5b,8,1.99,.029)
+ const track=group(p),tiles=group(track);p.userData.track=track
+ for(let i=0;i<80;i++){
+ let a=i*tau/80,m=at(box(tiles,pick([0xf6cf8c,0xffdf9e,0xfad596,0xffda92]),0,0,0,1.93,.065,.62),a,8,.046);m.rotation.y=-a
+ if(i%5===0)for(let j of [-1,1]){let b=at(box(tiles,0xfff9db,0,0,0,.39,.022,.13),a,8+j*.13,.087);b.rotation.y=-a+j*.68}
+ }
+ batch(tiles)
  for(let i=0;i<105;i++){
- let a=i*2.4,r=i%2?9.52:6.45,x=r*cos(a),z=r*sin(a)
+ let a=i*2.4,r=i%2?9.52:5.12,x=r*cos(a),z=r*sin(a)
+ if(i%2===0&&old)continue
  if(i%6===0&&z<4)tree(g,x,z,.48+rnd()*.53,t)
  else if(i%3===0)ball(g,pick([0x44a436,0x67bd33,0x248e50]),x,.09,z,.2+rnd()*.24,.29,.28)
  else for(let j=0;j<3;j++)ball(g,pick([white,0xffb315,0xff7852]),x+rnd()*.28,.093,z+rnd()*.23,.078)
@@ -67,11 +78,11 @@ function island(l,old){
  let rotor
  if(!old){
  for(let i=0;i<145;i++){
- let a=i*2.41,r=Math.sqrt(rnd())*6
+ let a=i*2.41,r=Math.sqrt(rnd())*4.85
  disk(g,pick([0x9ddd46,0x83ce3f,0xa7e451]),r*cos(a),.002+rnd()*.02,r*sin(a),.17+rnd()*.48,.23)
  }
- for(let i=0;i<28;i++){let a=i*2.4,r=4.5+rnd()*1.45;tree(g,r*cos(a),r*sin(a),.58+rnd()*.68,t)}
- for(let i=0;i<16;i++)disk(g,0xf1c677,-.7+sin(i*.35)*.54,.038,i*.37,.59,.4)
+ for(let i=0;i<28;i++){let a=i*2.4,r=3.95+rnd()*1.03;tree(g,r*cos(a),r*sin(a),.58+rnd()*.68,t)}
+ for(let i=0;i<16;i++)disk(g,0xf1c677,-.7+sin(i*.35)*.54,.038,i*.34,.59,.4)
  house(g,2.34,.86,1.18,-.48);house(g,-3.13,.25,.9,.62)
  let mill=group(g,-.68,0,-.85);mill.rotation.y=-.22
  disk(mill,0x5e9e3d,.5,.05,-.33,1.75,1.25)
@@ -83,8 +94,8 @@ function island(l,old){
  rotor=group(p,-.94,2.77,.32);rotor.rotation.y=-.22
  for(let i=0;i<4;i++){let blade=group(rotor);blade.rotation.z=i*pi/2;box(blade,wood,0,1,0,.095,2.16,.11);box(blade,white,.245,1.38,0,.41,1.32,.076);box(blade,red,.245,1.94,.01,.42,.17,.08)}
  ball(rotor,0xffb72c,0,0,.12,.235);batch(rotor)
- }else{old.scale.setScalar(.6);old.position.y=.07;p.add(old)
- for(let i=0;i<6;i++){let a=i*tau/6;house(g,6.28*cos(a),6.28*sin(a),.43,-a)}}
+ }else{old.scale.setScalar(homeScale);old.position.y=.07;p.add(old)
+ for(let i=0;i<6;i++){let a=i*tau/6;house(g,5.21*cos(a),5.21*sin(a),.31,-a)}}
  batch(g);p.userData.rotor=rotor;return p
 }
 function slime(){
@@ -112,6 +123,15 @@ for(let j of [-1,1]){
  ball(demon,0x5f3881,j*.73,.48,.1,.3,.35,.39)
 }
 batch(demon)
+const plume=group(demon,0,.63,-.46)
+for(let j=-1;j<=1;j++){
+ const flame=group(plume,j*.25,0,0)
+ flame.rotation.y=-j*.19
+ const len=j?.74:1.16
+ cyl(flame,0xff4822,0,0,-len*.5,0,.22,len,7).rotation.x=-pi/2
+ cyl(flame,0xffc837,0,.11,-len*.35,0,.15,len*.7,7).rotation.x=-pi/2
+}
+batch(plume)
 function shadow(r){let m=disk(scene,0x956c49,0,0,0,r,r*.78);m.material=new T.MeshBasicMaterial({color:0x673524,transparent:true,opacity:.32});return m}
 const bs=shadow(.84),hs=shadow(.55),target=group(scene)
 ring(target,0xff9715,.69,.19,0);ring(target,0xfffbba,.7,.075,.025)

@@ -25,7 +25,7 @@ for i,arch in enumerate(['x86_64','aarch64']):
  fat+=bytes(-len(fat)%16384)
  fat[8+i*20:28+i*20]=pack(cpu,sub,len(fat),len(b),14)
  fat+=b
-info=dict(CFBundleDevelopmentRegion='zh_CN',CFBundleDisplayName='跃环疾驰',CFBundleExecutable='Skyloop',CFBundleIdentifier='game.skyloop.runner',CFBundleName='Skyloop',CFBundlePackageType='APPL',CFBundleIconFile='rabbit.icns',CFBundleVersion='4',CFBundleShortVersionString='1.3',LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True,NSPrincipalClass='NSApplication')
+info=dict(CFBundleDevelopmentRegion='zh_CN',CFBundleDisplayName='跃环疾驰',CFBundleExecutable='Skyloop',CFBundleIdentifier='game.skyloop.runner',CFBundleName='Skyloop',CFBundlePackageType='APPL',CFBundleIconFile='rabbit.icns',CFBundleVersion='5',CFBundleShortVersionString='1.4',LSMinimumSystemVersion='13.0',NSHighResolutionCapable=True,NSPrincipalClass='NSApplication')
 with zipfile.ZipFile('Skyloop-macOS-Universal.zip','w') as z:
  def write(name,b,mode=0o644):
   item=zipfile.ZipInfo('Skyloop.app/Contents/'+name)

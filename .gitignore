@@ -1,0 +1,8 @@
+/skytest/
+/Skyloop-source/
+/Skyloop-Windows-x64/
+/Skyloop*.zip
+node_modules/
+__pycache__/
+.DS_Store
+Thumbs.db

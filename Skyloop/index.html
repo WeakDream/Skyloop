@@ -4,33 +4,148 @@
 canvas,#fx{position:absolute;inset:0;width:100%;height:100%}#fx{pointer-events:none}
 .hud{position:absolute;inset:0;pointer-events:none}button{cursor:pointer;pointer-events:auto;font:inherit;color:inherit;outline-offset:5px}button:hover{filter:brightness(1.1)}button:active{transform:translateY(3px)}
 .panel,button{background:var(--ink);border:3px solid #fff;border-radius:20px;box-shadow:0 5px 0 #132e4990,0 9px 20px #00476730}header,footer{position:absolute;left:2.2%;right:2.2%;display:flex;align-items:flex-start;justify-content:space-between}header{top:3%}footer{bottom:3.6%;align-items:flex-end}.panel{padding:12px 18px}.row{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.stage{width:260px}.num{font:1000 italic 22px Arial;color:var(--gold)}small{font-size:12px;color:#bed5eb}strong{font-size:19px}#track{background:#081d33;border-radius:12px;height:10px;margin-top:9px;overflow:hidden}#fill{background:linear-gradient(#fff68b,#ffbd26);width:0;height:100%}.middle{position:absolute;left:50%;translate:-50% 0;text-align:center;white-space:nowrap}.boss{padding:8px 16px 9px 10px;gap:12px}.boss svg{width:42px;height:40px}#hits{display:flex;gap:4px;margin-top:5px}#hits i{height:7px;background:#435775;border-radius:3px;flex:1;transform:skew(-15deg)}#hits i.on{background:#ff6771}.tools button{border-radius:50%;width:48px;height:48px;display:grid;place-items:center}.tools svg{width:23px;fill:white}
-#put{display:flex;align-items:center;justify-content:center;gap:12px;color:#432b20;border:3px solid #fff;border-radius:24px;background:linear-gradient(#ffe86a,#ffb324);box-shadow:0 5px 0 #bc5a18,0 8px 0 #172e49,0 12px 20px #00395a50;padding:9px 20px;font-size:21px;margin:auto}#put svg{width:42px}kbd{font:900 13px Arial;background:#fff5cb;border:2px solid #64351c;border-bottom-width:4px;padding:4px 8px;border-radius:7px}.tip{display:inline-block;background:#102943dc;padding:5px 13px;border-radius:20px;font-size:13px;margin-bottom:9px}
-.speed,.supply{min-width:176px}.speed b{color:var(--mint);font:bold italic 32px Arial}.speed svg,.supply svg{width:32px}.supply strong{color:var(--gold)}#combo{position:absolute;left:3%;top:40%;transform:rotate(-8deg);text-shadow:0 4px var(--ink);font:1000 italic 22px Arial;color:white;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}#combo b{display:block;font-size:68px;color:var(--gold);line-height:1}
+.tip{display:inline-block;background:#102943dc;padding:5px 13px;border-radius:20px;font-size:13px;margin-bottom:9px}
+#combo{position:absolute;left:3%;top:40%;transform:rotate(-8deg);text-shadow:0 4px var(--ink);font:1000 italic 22px Arial;color:white;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}#combo b{display:block;font-size:68px;color:var(--gold);line-height:1}
 #toast{top:19%;font-size:24px;color:#fff;paint-order:stroke fill;-webkit-text-stroke:6px var(--ink);text-shadow:0 5px var(--ink)}
 dialog{color:white;text-align:center;width:min(420px,92vw);padding:24px!important}dialog::backdrop{background:#10243988;backdrop-filter:blur(5px)}dialog p{font-size:15px;line-height:1.8;text-align:left;color:#d4edff}dialog button{padding:10px 18px;margin:6px;background:#35516e}#resume{background:var(--gold);color:var(--ink)}h2{margin:4px;color:var(--gold)}
-@media(max-width:850px),(max-height:610px){.panel{padding:7px 10px;border-width:2px;border-radius:14px}.stage{width:200px}.tools button{width:38px;height:38px;border-width:2px}.row{gap:5px}strong,.num{font-size:15px}.speed,.supply{min-width:125px}.speed b{font-size:22px}.speed svg,.supply svg{width:23px}#put{font-size:17px;padding:4px 14px}#put svg{width:30px}.tip{font-size:11px}.boss svg{width:28px}#combo b{font-size:42px}}
-@media(max-width:620px){.boss{top:65px}.speed,.supply{position:absolute;bottom:100px}.supply{right:0}footer .middle{bottom:4px}#combo{top:25%}#toast{top:28%;font-size:18px}kbd{display:none}}
+@media(max-width:850px),(max-height:610px){.panel{padding:7px 10px;border-width:2px;border-radius:14px}.stage{width:200px}.tools button{width:38px;height:38px;border-width:2px}.row{gap:5px}strong,.num{font-size:15px}.tip{font-size:11px}.boss svg{width:28px}#combo b{font-size:42px}}
+@media(max-width:620px){.boss{top:65px}#combo{top:25%}#toast{top:28%;font-size:18px}}
 #toast{top:47%;font-size:clamp(16px,2.2vw,26px);pointer-events:none}
 .stage strong,#score{white-space:nowrap}
 @media(max-width:850px){.stage{width:217px}#score{font-size:13px}}
 @media(max-width:360px){.stage{width:197px}.stage strong{font-size:13px}}
-#put:disabled:not(.rush){cursor:default;background:#253d59;color:#d2e4f7;box-shadow:0 5px #132943;filter:none;transform:none}
-#put:disabled kbd{background:#415877;border-color:#142841;color:#9cb7d1}
-#put.armed{box-shadow:0 4px #a75210,0 0 24px #fffa72}
-#put.rush{background:linear-gradient(#ff9944,#f43a22);color:white}
-#meter:not([hidden]){display:flex;gap:4px;margin-top:4px}
-#meter i{flex:1;height:5px;background:#091c35;transform:skew(-14deg);border-radius:1px}
-#meter .full{background:#ffe652;box-shadow:0 0 5px #ffb835}
+
+
+
+
+
+
+
+#modes{display:flex;padding:4px;gap:3px;margin:auto;width:max-content;border-radius:18px}
+#modes button{font-size:14px;border:none;box-shadow:none;border-radius:12px;padding:10px 13px;background:transparent;color:#c6d8e7}
+#modes button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+
+#toast{top:33%}
+#menu{max-height:90vh;overflow:auto;touch-action:pan-y}#menu *{touch-action:pan-y}
+@media(max-height:610px){
+ #modes{padding:2px;border-width:2px;border-radius:12px}
+ #modes button{font-size:12px;padding:8px 10px;border-radius:9px}
+ footer{bottom:1.6%}header{top:2%}.tip{font-size:11px;padding:3px 9px;margin-bottom:4px}
+
+ .boss{padding:3px 8px}#hits{margin-top:2px}#toast{font-size:15px}
+}
+@media(max-width:620px){#modes button{font-size:12px;padding:9px}}
+@media(max-height:420px) and (min-width:621px){.stage{width:180px}.stage strong,#score{font-size:12px}.stage #track{margin-top:3px;height:6px}.boss svg{height:30px}.tip{margin-bottom:1px}}
+@media(pointer:coarse){#modes button{min-width:58px}}
+@media(orientation:landscape) and (max-height:500px){#modes button{min-width:62px}#combo b{font-size:37px}#combo{font-size:16px}.boss small{font-size:11px}}
+header,footer{left:max(2.2%,env(safe-area-inset-left));right:max(2.2%,env(safe-area-inset-right))}
+header{top:max(2%,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area-inset-bottom));align-items:center}
+#islands,#stock{padding:7px 11px;gap:6px;font-size:14px;white-space:nowrap}
+#islands{color:var(--gold)}#islands svg,#stock svg{width:25px}
+#stock.empty{color:#ffb08c}#stock.empty svg{opacity:.5}
+#speed,#bossName{font:bold italic 22px Arial;font-variant-numeric:tabular-nums;color:var(--mint)}
+#bossName{color:#ff989a}#hits{flex:1;margin:0}.boss{gap:7px}.runner{padding-right:12px;border-right:1px solid #51708b}
+#tip{position:absolute;left:50%;transform:translateX(-50%);margin:0;white-space:nowrap;font-size:14px;padding:7px 14px}
+#tip.warn{background:#872e29;color:#fff4a7}
+#modes{margin:0}
+@media(max-height:610px),(max-width:850px){
+ #speed,#bossName{font-size:17px}.runner{font-size:13px;padding-right:7px}.boss{gap:4px;padding:4px 8px}.boss svg{width:26px;height:30px}
+ #islands,#stock{font-size:12px;padding:6px;gap:4px}#islands svg,#stock svg{width:20px}#tip{font-size:12px;padding:6px 10px}
+ #base,#count{font-size:10px}.stage{width:180px}.stage strong,#score{font-size:12px}.stage #track{margin-top:4px;height:6px}
+}
+@media(max-width:640px) and (orientation:landscape){
+ .boss{top:0}.stage{width:140px}#isle{display:none}#tip{font-size:11px;padding:5px 6px}
+ #modes button{min-width:50px;padding:8px 5px}.tools button{width:33px;height:33px}
+}
+@media(orientation:portrait),(max-width:525px){
+ .boss{top:58px}#tip{bottom:calc(100% + 12px);width:max-content;max-width:94vw;white-space:normal;text-align:center}
+ .stage{width:min(52vw,185px)}.tools button{width:34px;height:34px}#islands{padding:5px}
+ .stage .row{gap:2px}#score small{font-size:10px}
+}
+@media(max-width:360px){#isle{display:none}.stage{width:132px}}
+@media(max-height:350px){footer{bottom:8px}#modes button{padding-block:6px}}
+#startRun{position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;gap:14px;padding:6px 18px 6px 7px;background:linear-gradient(#b4ffe0,#57eabf);color:#122d42;font-size:18px;letter-spacing:2px;border-radius:32px;border:3px solid #15334a;box-shadow:inset 0 2px #deffed,0 3px #15334a,0 6px 12px #11476244}
+#startRun svg{width:32px}#startRun svg:last-child{width:24px}
+#startRun[hidden],#tip[hidden]{display:none}
+#tip.hot{color:#ffe580;box-shadow:inset 0 0 0 1.5px #ffde78}
+@media(max-height:540px){#startRun{font-size:15px;padding:4px 12px 4px 5px;gap:10px}#startRun svg{width:26px}}
+@media(orientation:portrait),(max-width:525px){#startRun{bottom:calc(100% + 15px);white-space:nowrap;font-size:16px}}
+.mix{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #38506a;font-size:14px}
+#menu #musicLevel{accent-color:#6affe0;flex:1;min-width:0;touch-action:none;height:26px}.mix output{min-width:42px;color:#6affe0}
+#stock[hidden],#openBoard[hidden]{display:none}
+#openBoard{font-size:14px;color:var(--gold);padding:9px 13px;white-space:nowrap}
+dialog,dialog *{touch-action:pan-y}
+dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+#board{padding:16px!important;font-variant-numeric:tabular-nums}
+#board h2{margin:0;font-size:21px}
+#closeBoard{margin:0;padding:7px 12px;font-size:14px}
+#board table{width:100%;border-collapse:collapse;font-size:clamp(12px,3.4vw,15px)}
+#board td,#board th{padding:8px 3px;border-bottom:1px solid #35516e}
+#board th,#boardNote{color:#bed5eb;font-size:12px}
+#board td:nth-child(2){max-width:22vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:left}
+#board td:last-child,#board th:last-child{text-align:right}
+#board tbody tr:nth-child(-n+3) td:first-child{color:var(--gold)}
+#board .current{color:var(--mint);background:#204b5a}
+#nickname{width:52%;color:white;background:#0d233a;padding:7px;border:1px solid #5786a2;border-radius:10px;font:inherit;font-size:16px;user-select:text;touch-action:auto}
+#boardNote{display:block;margin-top:14px}
+#board .mix{justify-content:space-between}
+#noRuns{text-align:center}
+#loss{width:min(360px,92vw);padding:24px 12px!important}
+#scoreTitle{color:#bed5eb;font-size:16px;letter-spacing:2px}
+#result{font:900 clamp(32px,10vw,50px)/1.2 Arial,sans-serif;color:var(--gold);margin:8px 0 18px;overflow-wrap:anywhere}
+#retry{background:var(--gold);color:var(--ink)}
+.instructions p{display:flex;gap:12px;margin:12px 0;font-size:14px;line-height:1.6}
+.instructions b{color:var(--mint);flex:none}
+.stage{font-variant-numeric:tabular-nums}
+.totalLine{margin-bottom:4px;white-space:nowrap}
+#totalScore{font:900 23px/1 Arial,sans-serif;color:var(--gold)}
+#isle{margin-left:6px}
+.progressValue{white-space:nowrap;font-family:Arial,sans-serif}
+@media(max-width:850px),(max-height:610px),(orientation:portrait){
+ .stage{padding:4px 8px;border-width:2px}
+ .totalLine{margin-bottom:2px;line-height:16px}
+ .totalLine small,#goalScore{font-size:10px}
+ #totalScore{font-size:16px}
+ .progressLine{line-height:15px;gap:2px}
+ .stage strong,.stage #score{font-size:12px}
+ .stage .num{font-size:13px}
+ .stage #track{margin-top:3px;height:5px}
+ #isle{margin-left:3px}
+}
+@media(max-width:360px){.stage{width:min(46vw,151px)}}
+@media(max-width:340px){.stage{padding-inline:5px}.stage #score{font-size:11px}}
+@media(min-width:526px) and (max-width:620px) and (orientation:landscape){.boss{top:59px}}
+@media(max-width:360px),(max-width:640px) and (orientation:landscape){
+ #totalScore.longTotal{font-size:13px}
+ .stage .longProgress .num,.stage .longProgress #score{font-size:10px}
+ .longProgress #goalScore{font-size:9px}
+}
 </style>
 <canvas id="game"></canvas><canvas id="fx"></canvas><div class="hud">
-<header><div class="panel stage"><div class="row spread"><strong><span class="num" id="level">01</span>　<span id="isle">风车岛</span></strong><span id="score"></span></div><div id="track"><div id="fill"></div></div></div>
-<div class="panel middle boss row"><svg viewBox="0 0 48 44"><path fill="#ffcd78" d="M14 24Q0 20 2 1L18 15M34 24Q48 20 46 1L30 15"/><path fill="#8564bc" d="M6 27Q6 8 24 8T42 27L36 40H12Z"/><path fill="#301f49" d="M8 21L24 26 40 21 37 35H11Z"/><path fill="#ff5960" d="M12 25L21 28 20 32 14 31M36 25L27 28 28 32 34 31"/></svg><div><div class="row"><span id="bossName">追击魔王</span><small id="count"></small></div><div id="hits"></div></div></div>
-<div class="row tools"><button id="audio" title="音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
+<header><div class="panel stage">
+<div class="row spread totalLine"><small>总分</small><b id="totalScore">0</b></div>
+<div class="row spread progressLine"><strong><span class="num" id="level">01</span><span id="isle">风车岛</span></strong><span class="progressValue" aria-label="本圈积分"><span id="score"></span><small id="goalScore"></small></span></div>
+<div id="track"><div id="fill"></div></div></div>
+<div class="panel middle boss row"><div class="runner row"><svg viewBox="0 0 48 44" role="img" aria-label="兔子"><g fill="#fff6e5"><ellipse cx="15" cy="13" rx="6" ry="13" transform="rotate(-14 15 13)"/><ellipse cx="33" cy="13" rx="6" ry="13" transform="rotate(14 33 13)"/></g><path d="M13 6L16 17M35 6L32 17" stroke="#ff9990" stroke-width="4" stroke-linecap="round"/><rect x="11" y="36" width="26" height="8" rx="4" fill="#fa5839"/><ellipse cx="24" cy="27" rx="19" ry="14" fill="#fff9ed"/><path d="M16 25v4M32 25v4" stroke="#291f3d" stroke-width="4" stroke-linecap="round"/><ellipse cx="24" cy="31" rx="3" ry="2" fill="#ff7770"/></svg><div><b id="speed"></b><br><small id="base"></small></div></div><svg viewBox="0 0 48 44"><path fill="#ffcd78" d="M14 24Q0 20 2 1L18 15M34 24Q48 20 46 1L30 15"/><path fill="#8564bc" d="M6 27Q6 8 24 8T42 27L36 40H12Z"/><path fill="#301f49" d="M8 21L24 26 40 21 37 35H11Z"/><path fill="#ff5960" d="M12 25L21 28 20 32 14 31M36 25L27 28 28 32 34 31"/></svg><div><div class="row"><b id="bossName"></b></div><div class="row"><div id="hits"></div><small id="count"></small></div></div></div>
+<div class="row tools"><span class="panel row" id="islands" title="补给岛数量"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><b id="supply"></b></span><button id="audio" title="音乐与音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
 <div id="combo"></div><div id="toast" class="middle"></div>
-<footer><div class="panel speed row"><svg viewBox="0 0 32 36"><path fill="#ffdb54" d="M15 1H29L19 14H30L6 36 12 21H2Z"/></svg><div><b id="speed"></b><br><small id="base"></small></div></div>
-<div class="middle"><div class="tip" id="tip">点击跑道放怪 · 手动连踩解锁空格</div><button id="put"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span><span id="action">开始奔跑</span><span id="meter" hidden><i></i><i></i><i></i><i></i><i></i></span></span><kbd>SPACE</kbd></button></div>
-<div class="panel supply row"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><div><strong id="supply"></strong><br><small id="buff"></small></div></div></footer></div>
-<dialog class="panel" id="loss"><h2>被魔王追上了</h2><p id="result" style="text-align:center"></p><p>魔王吃掉的怪越多，跑得越快。提前在金色落点放怪，靠连续踩头加速拉开距离。</p><button id="retry" style="background:#ffdb54;color:#172e49">再来一局　SPACE</button></dialog>
-<dialog class="panel" id="menu"><h2>跃环疾驰</h2><p>小兔自动顺时针奔跑。点击跑道放怪，瞄准金色落点。连续跳跃中踩中 5 只手动放置或选中的怪，获得一次爆种。落空会恢复基础速度，清空未满的进度。</p><p>蓄满后按空格或点爆种按钮。原地爆发后获得临时提速，连按空格精准放怪，直到追上一次魔王。</p><p>魔王每吞一只怪，速度增加本圈初速的 5%。魔王从后方追上你就会失败，跳跃中也一样。踩中魔王会清空它的吞怪加速，并提升你的基础速度。魔王未被击败时，史莱姆会回到开局的 7 个固定位置。慢动作弹跳时，点击金色落点放怪接跳。追至同速即秒杀，触发 7 秒狂热。</p><p>积分达标且魔王被击败后进入外圈。每座补给岛持续增加 15% 得分和落点容错。</p><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
-<script src="package/build/three.min.js"></script><script src="world.js"></script><script src="game.js"></script></html>
+<footer><button data-board id="openBoard">🏆 排行榜</button><div hidden id="stock" class="panel row"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span>剩余 <b id="left">3/3</b></span></div><button id="startRun"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#17324a"/><path d="M13 9L24 16 13 23Z" fill="#94ffdc"/></svg>开始奔跑<svg viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="#164654" stroke-width="3"><path d="M3 3l6 7-6 7" opacity=".32"/><path d="M11 3l6 7-6 7" opacity=".65"/><path d="M19 3l6 7-6 7"/></svg></button><div id="tip" class="tip">点击跑道放怪</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></footer></div>
+<dialog class="panel" id="loss" aria-labelledby="scoreTitle">
+<h2 id="scoreTitle">本局总分</h2>
+<div id="result"></div>
+<button data-board>排行榜</button><button id="retry" autofocus>再来一局</button>
+</dialog>
+<dialog class="panel" id="menu"><h2>跃环疾驰</h2><label class="mix">背景音乐<input id="musicLevel" type="range" min="0" max="100" value="65"><output id="musicPercent">65%</output></label><div class="instructions">
+<p><b>连跳</b>点金环放史莱姆，连续踩头加速。</p>
+<p><b>爆气</b>手动连踩 5 次后，连点家园或连按空格。</p>
+<p><b>过关</b>追上并击败魔王，攒满积分进入下一圈。</p>
+</div><button data-board>排行榜</button><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
+<dialog class="panel" id="board" aria-labelledby="boardTitle">
+<div class="row spread"><h2 id="boardTitle">🏆 本机排行榜</h2><button id="closeBoard" autofocus>返回</button></div>
+<label class="mix"><span id="nameLabel">参赛昵称</span><input id="nickname" maxlength="10" autocomplete="off" placeholder="小兔"></label>
+<table><thead><tr><th>名次</th><th>昵称</th><th>圈数</th><th>连击</th><th>总分</th></tr></thead><tbody id="runList"></tbody></table>
+<p id="noRuns">还没有成绩，完成一局就能上榜。</p>
+<small id="boardNote">保存在当前浏览器 · 按累计积分取前 10 名</small>
+</dialog>
+<script src="package/build/three.min.js"></script><script src="world.js"></script><script src="music.js"></script><script src="game.js"></script></html>
 
