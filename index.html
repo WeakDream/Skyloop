@@ -584,7 +584,8 @@ function toast(s,t=1.45){notice=t;$('toast').textContent=s}
 function burst(a,s,c='#fff38c'){
  effects.push({a,s,c,t:0});if(effects.length>16)effects.shift()
 }
-const placementLimit=3, growth=.05, chainWindow=1.25
+const stockByTier=[3,3,2,2,1],growth=.05,chainWindow=1.25
+let placementLimit=stockByTier[0]
 const bonuses=[0,.03,.07,.12,.18,.25]
 let emptyTime=0,order=0,chase=0,chainLeft=0,taunt='',tauntLeft=0,bite=0,defeat=null,stolen=0
 function placed(){return pool.filter(m=>m.on&&m.order)}
@@ -644,15 +645,16 @@ function skill(){
  sound();sendPower(null,hero);charge=0;ignition=windup;effects.length=0;shake=0;notice=0;trail.length=0
  tone(130,.42,'triangle');tone(260,.3,'triangle',.14)
 }
-// These three models are never part of the collision pool.
-const pickups=Array.from({length:placementLimit},(_,i)=>({
+// Intro models are pooled separately from the collision slimes.
+const pickups=Array.from({length:Math.max(...stockByTier)},(_,i)=>({
  model:slime(),shade:shadow(.48),offset:.31+i*.29,delay:.12+i*.25
 }))
-const pullTime=.62, introTime=1.52
+const pullTime=.62
+let introTime=0
 let introClock=0,stockCount=0,openingTap=null
 function gather(dt){
  time+=dt;introClock+=dt
- for(let i=stockCount;i<pickups.length;i++){
+ for(let i=stockCount;i<placementLimit;i++){
   if(introClock<pickups[i].delay+pullTime)break
   stockCount++;tone([587.33,739.99,880][i],.26,'triangle')
   if(stockCount===placementLimit)tone(1174.66,.3,'sine',.09)
@@ -665,7 +667,7 @@ function drawPickups(){
  const active=phase==='gather'||phase==='ready'
  for(const [i,item] of pickups.entries()){
   const {model,shade,offset,delay}=item
-  model.visible=shade.visible=active&&i>=stockCount
+  model.visible=shade.visible=active&&i<placementLimit&&i>=stockCount
   if(!model.visible)continue
   const u=unit((introClock-delay)/pullTime),f=u*u
   const angle=viewAngle(hero-offset*(1-f)),h=.14+.58*f+1.22*sin(pi*u)
@@ -678,7 +680,8 @@ function drawPickups(){
 function pickupFX(){
  const [x,y]=point(hero,.86)
  ctx.save()
- for(const item of pickups){
+ for(let index=0;index<placementLimit;index++){
+  const item=pickups[index]
   const u=(introClock-item.delay)/pullTime
   if(u<=0||u>1.36)continue
   if(u>=1){
@@ -708,6 +711,10 @@ function startLevel(){
  defeat=null;order=stolen=0;strike=null;openingAngle=hero;clearSkill();centerView();links=[];pulse=0
  score=hits=combo=air=boostStacks=frenzy=transition=0;phase='gather'
  const tier=Math.min(stage,bossRatios.length-1)
+ placementLimit=stockByTier[tier]
+ introTime=pickups[placementLimit-1].delay+pullTime+.28
+ for(let i=0;i<placementLimit;i++)pickups[i].offset=.6+(i-(placementLimit-1)/2)*.29
+ emptyTime=0
  base=levelBase=startSpeed+tier*.023
  initialEnemy=base*bossRatios[tier]
  needed=3+Math.min(3,tier)
@@ -1029,29 +1036,74 @@ function guideFX(){
  ctx.fillText('点金色圆环放史莱姆',bx,by+5)
  ctx.restore()
 }
-// Project the same chain as plan() onto the nested tracks, oldest first.
+// Tiny rabbit faces share the runner's cream, pink and dark outline.
+function echoRabbit(x,y,size,index){
+ ctx.save()
+ ctx.translate(x,y)
+ ctx.scale(size/10,size/10)
+ const oval=(x,y,w,h,fill,outline=false,angle=0)=>{
+  ctx.beginPath();ctx.ellipse(x,y,w,h,angle,0,tau)
+  ctx.fillStyle=fill;ctx.fill()
+  if(outline)ctx.stroke()
+ }
+ ctx.strokeStyle='#192e4b';ctx.lineWidth=1.8
+ const tint=index===1?'#ffe35b':'#78ffeb'
+ ctx.shadowColor=tint;ctx.shadowBlur=5
+ oval(0,3,10,4,tint,true)
+ ctx.shadowBlur=0
+ ctx.translate(0,-2+sin(time*6-index)*.8)
+ for(const side of [-1,1]){
+  oval(side*4,-6,2.9,6.5,'#fff8e9',true,side*.24)
+  oval(side*4,-6,1.25,4.3,'#ff91a1',false,side*.24)
+ }
+ oval(0,1,8.6,6.7,'#fff8e9',true)
+ for(const side of [-1,1]){
+  oval(side*3.6,.4,1.1,1.65,'#271e36')
+  oval(side*5.6,2.7,1.6,.95,'#ff9ca6')
+ }
+ oval(0,2,1.05,.8,'#ec6579')
+ ctx.restore()
+}
 function echoLandings(){
  if(!stage||air<=0||!['run','clear','super'].includes(phase))return
+ // Keep the next three predictions on readable tracks, even after old islands retire.
+ const count=Math.min(stage,3)
  let angle=landing,elapsed=air
- ctx.save()
- for(let i=1;i<=stage;i++){
+ for(let i=1;i<=count;i++){
   const chain=combo+i,superJump=phase==='super'
   if(superJump&&elapsed>=frenzy)break
   const span=superJump?.32:jumpTime(chain)
   angle+=span*(pace(chain,rush&&i<=jumpsLeft)+(superJump?elapsed*.31:0))
   elapsed+=span
-  const depth=stage-i+1,scale=homeScale**depth
-  if(depth>6||R*scale*cam.zoom*H/(cam.top-cam.bottom)<7)continue
+  const scale=homeScale**(count-i+1)
   const [x,y]=point(angle,.07*(1-scale)/(1-homeScale)+.12*scale,R*scale)
-  const radius=Math.min(10,5+scale*10)
-  ctx.globalAlpha=.82+.15*sin(time*5+i)
-  ctx.strokeStyle='#17304b';ctx.lineWidth=2
-  ctx.fillStyle=i===1?'#ffe26a':'#82ffe2'
-  ctx.beginPath();ctx.arc(x,y,radius,0,tau);ctx.fill();ctx.stroke()
-  ctx.fillStyle='#132943';ctx.textAlign='center';ctx.textBaseline='middle'
-  ctx.font='900 '+Math.round(radius*1.4)+'px Arial'
-  ctx.fillText(i+1,x,y+.5)
+  echoRabbit(x,y,Math.min(13,7+scale*9),i)
  }
+}
+// Trace the current flight in track coordinates so both camera modes follow the arc.
+function forecastProgress(){
+ if(stage<3||combo<4||air<=0||!['run','clear'].includes(phase))return null
+ return (duration-air)/Math.min(.18,duration*.30)
+}
+function forecastFX(progress){
+ if(progress===null||progress>=1.65)return
+ const end=1-(1-unit(progress))**2
+ const start=1-air/duration
+ if(end<=start)return
+ // Lift the guide above the runner so the projected curve clears the track.
+ const sample=t=>point(landing-(1-t)*duration*flightSpeed,.14+1.64*sin(pi*t)+3.6*t*(1-t))
+ ctx.save()
+ ctx.globalAlpha=1-smooth((progress-1)/.65)
+ ctx.lineCap='round';ctx.strokeStyle='#bb640f';ctx.lineWidth=4
+ ctx.shadowColor='#f28400';ctx.shadowBlur=4
+ ctx.setLineDash([2,5]);ctx.beginPath()
+ ctx.moveTo(...sample(start))
+ for(let i=1;i<=22;i++)ctx.lineTo(...sample(start+(end-start)*i/22))
+ ctx.stroke()
+ ctx.strokeStyle='#fff6a2';ctx.lineWidth=2.3;ctx.stroke()
+ const [x,y]=sample(end)
+ ctx.setLineDash([]);ctx.strokeStyle='#e2830d'
+ ctx.fillStyle='#fff798';ctx.beginPath();ctx.arc(x,y,4,0,tau);ctx.stroke();ctx.fill()
  ctx.restore()
 }
 const scoreFormat=new Intl.NumberFormat('zh-CN')
@@ -1123,7 +1175,8 @@ function draw(dt){
   body.rotation.x=.14+.22*pull
   feet.forEach(f=>f.position.z=0)
  }
- target.visible=phase!=='gather'&&!defeat&&!moving&&!superMode&&(!strike||strike.hit&&!strike.final);at(target,viewAngle(aim()),R,.14);target.rotation.y=time*2;target.scale.setScalar(1+.075*sin(time*9))
+ const forecast=forecastProgress()
+ target.visible=(forecast===null||forecast>=1)&&phase!=='gather'&&!defeat&&!moving&&!superMode&&(!strike||strike.hit&&!strike.final);at(target,viewAngle(aim()),R,.14);target.rotation.y=time*2;target.scale.setScalar(1+.075*sin(time*9))
  // Keep the landing marker stationary while easing out of the close-up.
  const focus=defeat?1.8*smooth(defeat.t/.67):strike?smooth(strike.t/.68)*(1-smooth((strike.t-1.05)/1.72)):0
  const anchor=defeat?viewAngle(defeat.angle+.22):strike?viewAngle(strike.origin+.14+.9*smooth((strike.t-.8)/.55)):0
@@ -1133,7 +1186,7 @@ function draw(dt){
  const headroom=strike?2.65*unit((-sin(runner)-.42)/.58)*smooth(strike.t/.39)*(1-smooth((strike.t-1.98)/1.19)):0
  cam.position.z=31+offset*sin(anchor)-headroom+(defeat?2.3*sin(anchor)*smooth(defeat.t/.52):0)
  cam.position.x=ignition?.13*sin(109*u)*sin(pi*u):offset*cos(anchor)+shake*sin(time*98)+(elapsed>0?.15*(1-unit(elapsed/.32))*sin(82*elapsed):0);cam.updateMatrixWorld();render.render(scene,cam)
- ctx.clearRect(0,0,W,H);homeFX();echoLandings()
+ ctx.clearRect(0,0,W,H);homeFX();echoLandings();forecastFX(forecast)
  if(phase==='gather')pickupFX()
  if(defeat)caughtFX()
  for(const m of placed()){
@@ -1198,9 +1251,9 @@ function draw(dt){
  $('modes').style.visibility=defeat?'hidden':'visible'
  if(defeat)$('tip').textContent='被魔王追上了！'
  else if(phase==='run'&&!rush&&!ignition&&!ready)$('tip').textContent='点金环 · 手动连踩 '+charge+'/5'
- if(phase==='gather')$('tip').textContent=stockCount===3?'收集完毕 · 出发！':'收集史莱姆  '+stockCount+' / 3'
+ if(phase==='gather')$('tip').textContent=stockCount===placementLimit?'收集完毕 · 出发！':'收集史莱姆  '+stockCount+' / '+placementLimit
  const left=['ready','gather'].includes(phase)?stockCount:placementLimit-placed().length
- $('left').textContent=left+'/3'
+ $('left').textContent=left+'/'+placementLimit
  $('stock').classList.toggle('empty',!left&&phase==='run')
  const blocked=emptyTime>0&&!left&&!defeat&&!rescueLeft
  $('tip').classList.toggle('warn',blocked)
