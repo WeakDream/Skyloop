@@ -604,13 +604,16 @@ const cost=5, windup=.88, startSpeed=.42, jumpGain=.24, pointGain=20
 let openingAngle=0,charge=0, ignition=0, rush=false
 const rushLimit=5
 let jumpsLeft=0
-function clearSkill(){charge=ignition=jumpsLeft=0;rush=false}
+const rescueDuration=2
+let rescueUsed=false,rescueLeft=0
+function clearSkill(){rescueLeft=0;charge=ignition=jumpsLeft=0;rush=false}
 function skill(){
  if(paused||ignition)return
  if(phase==='ready'){begin();return}
  if(phase!=='run')return
  if(rush){if(!jumpsLeft)return;soundtrack?.cue("tap");if(place(aim(),false))sendPower(null,aim());return}
  if(charge<cost)return
+ rescueLeft=0
  sound();sendPower(null,hero);charge=0;ignition=windup;effects.length=0;shake=0;notice=0;trail.length=0
  tone(130,.42,'triangle');tone(260,.3,'triangle',.14)
 }
@@ -678,6 +681,7 @@ function startLevel(){
 }
 let banked=0,bestChain=0,lastEntry=null
 function reset(){
+ rescueUsed=false
  banked=bestChain=0;lastEntry=null
  if(world||nextWorld){let root=nextWorld||world;scene.remove(root);root.traverse(m=>{if(m.isMesh&&m.material.vertexColors){m.geometry.dispose();m.material.dispose()}})}nextWorld=null;pool.forEach(remove);effects.length=trail.length=0;zoom=1;projection();stage=0;hero=2.17;world=island(0);notice=0;startLevel()
 }
@@ -808,6 +812,25 @@ function advanceDefeat(dt){
  $('loss').showModal()
 
 }
+// The countdown uses real play time. Only the race simulation slows down.
+function rescueStep(dt){
+ if(phase!=='run'||charge!==cost||rush||ignition||lesson||strike||defeat){
+  rescueLeft=0
+  return dt
+ }
+ const closing=enemy-velocity()
+ if(closing<=0){rescueLeft=0;return dt}
+ const gap=wrap(hero-boss),seconds=gap/closing
+ if(!rescueUsed&&gap<=1.35&&seconds<=1){
+  rescueUsed=true;rescueLeft=rescueDuration
+  notice=emptyTime=0
+ }
+ if(!rescueLeft)return dt
+ rescueLeft=Math.max(0,rescueLeft-dt)
+ // Leave time to react even if a bite suddenly raises the boss speed.
+ const rate=Math.min(.15,seconds/(rescueLeft+.15)*.7)
+ return dt*(rate+(1-rate)*smooth(1-rescueLeft/.32))
+}
 function step(dt){
  if(focusClock){
   focusClock+=dt
@@ -817,6 +840,7 @@ function step(dt){
   returnClock=Math.max(0,returnClock-dt)
   dt*=.26+.74*smooth(1-returnClock/.65)
  }
+ if(!rescueUsed||rescueLeft)dt=rescueStep(dt)
  emptyTime=Math.max(0,emptyTime-dt)
  updateGame(dt)
  if(!defeat)advanceView(dt)
@@ -926,6 +950,26 @@ function caughtFX(){
  }else if(t>.88){
   let [a,b]=point(hero,1.42)
   for(let i=0;i<3;i++){const u=t*5+i*tau/3;label('★',a+cos(u)*scale*.8,b+sin(u)*scale*.26,'#ffe559',17)}
+ }
+ ctx.restore()
+}
+function rescueFX(){
+ const [x,y]=point(0,0,0),radius=6.03*H/(cam.top-cam.bottom)
+ const t=rescueDuration-rescueLeft,wave=.5-.5*cos(t*tau*1.6)
+ ctx.save()
+ ctx.globalAlpha=smooth(t/.12)*smooth(rescueLeft/.3)
+ ctx.translate(x,y);ctx.scale(1,.76)
+ const shade=ctx.createRadialGradient(0,0,radius*.81,0,0,radius*1.5)
+ shade.addColorStop(0,'#07152e00');shade.addColorStop(1,'#07152eaa')
+ ctx.fillStyle=shade;ctx.fillRect(-x,-y/.76,W,H/.76)
+ ctx.strokeStyle='#fff6a4';ctx.shadowColor='#ffb728';ctx.shadowBlur=12
+ ctx.lineWidth=3;ctx.lineCap='round'
+ ctx.beginPath();ctx.arc(0,0,radius*1.04,-pi/2,-pi/2+tau*rescueLeft/rescueDuration);ctx.stroke()
+ ctx.fillStyle='#fff7ae'
+ for(let i=0;i<4;i++){
+  ctx.rotate(pi/2)
+  const d=radius*(.89-.12*wave),a=Math.min(11,radius*.13)
+  ctx.beginPath();ctx.moveTo(d,0);ctx.lineTo(d+a,-a);ctx.lineTo(d+a,a);ctx.fill()
  }
  ctx.restore()
 }
@@ -1102,13 +1146,17 @@ function draw(dt){
  const left=['ready','gather'].includes(phase)?stockCount:placementLimit-placed().length
  $('left').textContent=left+'/3'
  $('stock').classList.toggle('empty',!left&&phase==='run')
- const blocked=emptyTime>0&&!left&&!defeat
+ const blocked=emptyTime>0&&!left&&!defeat&&!rescueLeft
  $('tip').classList.toggle('warn',blocked)
  if(lesson&&phase==='run'){
   $('tip').textContent=focusClock?'点金环接跳':'先看兔子自动连跳两次'
   if(focusClock)guideFX()
  }
  if(blocked)$('tip').textContent='没怪了！等空出名额'
+ if(rescueLeft){
+  rescueFX()
+  $('tip').textContent='快点家园爆气！'
+ }
 
 }
 const boardKey='skyloop-runs-v1'
