@@ -68,10 +68,10 @@ dialog{color:white;text-align:center;width:min(420px,92vw);padding:24px!importan
 <div class="row tools"><button id="audio" title="音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
 <div id="combo"></div><div id="toast" class="middle"></div>
 <footer><div class="panel speed row"><svg viewBox="0 0 32 36"><path fill="#ffdb54" d="M15 1H29L19 14H30L6 36 12 21H2Z"/></svg><div><b id="speed"></b><br><small id="base"></small></div></div>
-<div class="middle"><div class="tip" id="tip">点击跑道放怪 · 手动连踩解锁空格</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="D">D 分段</button><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></div>
+<div class="middle"><div class="tip" id="tip">点击跑道放怪 · 手动连踩解锁空格</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></div>
 <div class="panel supply row"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><div><strong id="supply"></strong><br><small id="buff"></small></div></div></footer><button id="put"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span><span id="action">开始奔跑</span><span id="meter" hidden><i></i><i></i><i></i><i></i><i></i></span></span><kbd>SPACE</kbd></button></div>
 <dialog class="panel" id="loss"><h2>被魔王追上了</h2><p id="result" style="text-align:center"></p><p>魔王吃掉的怪越多，跑得越快。提前在金色落点放怪，靠连续踩头加速拉开距离。</p><button id="retry" style="background:#ffdb54;color:#172e49">再来一局　SPACE</button></dialog>
-<dialog class="panel" id="menu"><h2>跃环疾驰</h2><p>D 分段旋转，E 弹性跟随，A 固定全景。可随时切换。点击跑道放怪，瞄准金色落点。连续跳跃中踩中 5 只手动放置或选中的怪，获得一次爆种。落空会恢复基础速度，清空未满的进度。</p><p>蓄满后按空格或点中央家园。原地爆发后获得临时提速，连点家园或连按空格精准放怪，直到追上一次魔王。</p><p>魔王每吞一只怪，速度增加本圈初速的 5%。魔王从后方追上你就会失败，跳跃中也一样。踩中魔王会清空它的吞怪加速，并提升你的基础速度。魔王未被击败时，史莱姆会回到开局的 7 个固定位置。慢动作弹跳时，点击金色落点放怪接跳。追至同速即秒杀，触发 7 秒狂热。</p><p>积分达标且魔王被击败后进入外圈。每座补给岛持续增加 15% 得分和落点容错。</p><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
+<dialog class="panel" id="menu"><h2>跃环疾驰</h2><p>E 弹性跟随，A 固定全景。可随时切换。点击跑道放怪，瞄准金色落点。连续跳跃中踩中 5 只手动放置或选中的怪，获得一次爆种。落空会恢复基础速度，清空未满的进度。</p><p>蓄满后按空格或点中央家园。原地爆发后获得临时提速，连点家园或连按空格精准放怪，直到追上一次魔王。</p><p>魔王每吞一只怪，速度增加本圈初速的 5%。魔王从后方追上你就会失败，跳跃中也一样。踩中魔王会清空它的吞怪加速，并提升你的基础速度。魔王未被击败时，史莱姆会回到开局的 7 个固定位置。慢动作弹跳时，点击金色落点放怪接跳。追至同速即秒杀，触发 7 秒狂热。</p><p>积分达标且魔王被击败后进入外圈。每座补给岛持续增加 15% 得分和落点容错。</p><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -130,10 +130,18 @@ function house(g,x,z,s,ang){
  box(p,wood,0,.34,.63,.43,.7,.05);box(p,0x633b34,.43,1.53,-.27,.21,.74,.23)
  for(let j of [-1,1])box(p,0x34778e,j*.48,.56,.63,.24,.28,.04)
 }
+const homeScale=.52
 function island(l,old){
  let p=group(scene),g=group(p),t=l%3,grass=[0x8fd742,0xc7ce46,0x84dfc2][t]
- for(let [r,y,c] of [[11,-1.31,0x40dace],[10.55,-1.25,0xb5ffee],[10.23,-1.17,0xffda83],[9.99,-.96,0x9b5838],[9.96,-.62,0xc87b42],[10,-.29,0x669631],[10,-.17,grass]])
+ for(let [r,y,c] of [[11,-1.31,0x40dace],[10.55,-1.25,0xb5ffee],[10.23,-1.17,0xffda83],[9.99,-.96,0x9b5838],[9.96,-.62,0xc87b42],[10,-.48,0x669631],[10,-.395,0x15bfce],[5.58,-.225,0xba793d],[5.52,-.17,grass]])
  cyl(g,c,0,y,0,r,r,.31,80)
+ // Recessed water channel with two distinct banks.
+ for(const [r,w,y,c] of [[8.33,3.34,-.014,grass],[6.69,.19,-.07,0xbc7333],[6.6,.14,-.14,0x84542f],[6.49,.14,-.223,0x137fa4],[5.61,.22,-.221,0xaafff2],[5.78,.12,-.222,0x52e5e4],[5.54,.13,-.042,0xffdb88]])
+  ring(g,c,r,w,y)
+ for(let i=0;i<64;i++){
+  const a=i*2.4,r=6.11+.24*sin(i*7)
+  at(box(g,i%3?0x8deee8:0xe0fffc,0,0,0,.045,.014,.13+.16*(1+cos(i))),a,r,-.203).rotation.y=-a
+ }
  ring(g,0xae763d,8,2.47,.008);ring(g,0xffe59b,8,2.36,.018);ring(g,0xb88b5b,8,1.99,.029)
  const track=group(p),tiles=group(track);p.userData.track=track
  for(let i=0;i<80;i++){
@@ -142,7 +150,8 @@ function island(l,old){
  }
  batch(tiles)
  for(let i=0;i<105;i++){
- let a=i*2.4,r=i%2?9.52:6.45,x=r*cos(a),z=r*sin(a)
+ let a=i*2.4,r=i%2?9.52:5.12,x=r*cos(a),z=r*sin(a)
+ if(i%2===0&&old)continue
  if(i%6===0&&z<4)tree(g,x,z,.48+rnd()*.53,t)
  else if(i%3===0)ball(g,pick([0x44a436,0x67bd33,0x248e50]),x,.09,z,.2+rnd()*.24,.29,.28)
  else for(let j=0;j<3;j++)ball(g,pick([white,0xffb315,0xff7852]),x+rnd()*.28,.093,z+rnd()*.23,.078)
@@ -150,11 +159,11 @@ function island(l,old){
  let rotor
  if(!old){
  for(let i=0;i<145;i++){
- let a=i*2.41,r=Math.sqrt(rnd())*6
+ let a=i*2.41,r=Math.sqrt(rnd())*4.85
  disk(g,pick([0x9ddd46,0x83ce3f,0xa7e451]),r*cos(a),.002+rnd()*.02,r*sin(a),.17+rnd()*.48,.23)
  }
- for(let i=0;i<28;i++){let a=i*2.4,r=4.5+rnd()*1.45;tree(g,r*cos(a),r*sin(a),.58+rnd()*.68,t)}
- for(let i=0;i<16;i++)disk(g,0xf1c677,-.7+sin(i*.35)*.54,.038,i*.37,.59,.4)
+ for(let i=0;i<28;i++){let a=i*2.4,r=3.95+rnd()*1.03;tree(g,r*cos(a),r*sin(a),.58+rnd()*.68,t)}
+ for(let i=0;i<16;i++)disk(g,0xf1c677,-.7+sin(i*.35)*.54,.038,i*.34,.59,.4)
  house(g,2.34,.86,1.18,-.48);house(g,-3.13,.25,.9,.62)
  let mill=group(g,-.68,0,-.85);mill.rotation.y=-.22
  disk(mill,0x5e9e3d,.5,.05,-.33,1.75,1.25)
@@ -166,8 +175,8 @@ function island(l,old){
  rotor=group(p,-.94,2.77,.32);rotor.rotation.y=-.22
  for(let i=0;i<4;i++){let blade=group(rotor);blade.rotation.z=i*pi/2;box(blade,wood,0,1,0,.095,2.16,.11);box(blade,white,.245,1.38,0,.41,1.32,.076);box(blade,red,.245,1.94,.01,.42,.17,.08)}
  ball(rotor,0xffb72c,0,0,.12,.235);batch(rotor)
- }else{old.scale.setScalar(.6);old.position.y=.07;p.add(old)
- for(let i=0;i<6;i++){let a=i*tau/6;house(g,6.28*cos(a),6.28*sin(a),.43,-a)}}
+ }else{old.scale.setScalar(homeScale);old.position.y=.07;p.add(old)
+ for(let i=0;i<6;i++){let a=i*tau/6;house(g,5.21*cos(a),5.21*sin(a),.31,-a)}}
  batch(g);p.userData.rotor=rotor;return p
 }
 function slime(){
@@ -195,6 +204,15 @@ for(let j of [-1,1]){
  ball(demon,0x5f3881,j*.73,.48,.1,.3,.35,.39)
 }
 batch(demon)
+const plume=group(demon,0,.63,-.46)
+for(let j=-1;j<=1;j++){
+ const flame=group(plume,j*.25,0,0)
+ flame.rotation.y=-j*.19
+ const len=j?.74:1.16
+ cyl(flame,0xff4822,0,0,-len*.5,0,.22,len,7).rotation.x=-pi/2
+ cyl(flame,0xffc837,0,.11,-len*.35,0,.15,len*.7,7).rotation.x=-pi/2
+}
+batch(plume)
 function shadow(r){let m=disk(scene,0x956c49,0,0,0,r,r*.78);m.material=new T.MeshBasicMaterial({color:0x673524,transparent:true,opacity:.32});return m}
 const bs=shadow(.84),hs=shadow(.55),target=group(scene)
 ring(target,0xff9715,.69,.19,0);ring(target,0xfffbba,.7,.075,.025)
@@ -203,12 +221,13 @@ for(let i=0;i<4;i++)at(box(target,white,0,0,0,.15,.06,.15),i*pi/2,.91)
 </script><script>const ctx=$('fx').getContext('2d'),pool=[],effects=[],trail=[],keys=['风车岛','枫糖湾','薄荷礁']
 let W,H,zoom=1,world,stage,score,goal,hero,boss,base,enemy,combo,hits,needed,air,duration,landing,eaten,boostStacks,initialEnemy,frenzy,phase,time=0,notice=0,spawn,paused=false,muted=false,ac,transition=0,nextWorld,shake=0,flash=0,active=false
 const wrap=a=>(a%tau+tau)%tau,diff=(a,b)=>wrap(a-b+pi)-pi
-// Simulation angles never depend on the camera. D and E run left to right.
-let mode='E',turn=0,segment=null,lead=0,spring=0,pulse=0,links=[]
+// Simulation angles never depend on the camera. E runs left to right.
+let mode='E',turn=0,lead=0,spring=0,pulse=0,links=[]
 const viewAngle=a=>mode==='A'?a:pi-a+turn
+const heading=a=>(mode==="A"?0:pi)-a
 const trackAngle=viewAngle // reflection is its own inverse
 function centerView(){
- segment=null;lead=spring=0;turn=mode==='A'?0:hero-(mode==='D'?1.01:1.19)
+ lead=spring=0;turn=mode==='A'?0:hero-1.19
  trail.length=0
 }
 function chooseMode(m){
@@ -221,23 +240,10 @@ function chooseMode(m){
 function advanceView(dt){
  if(mode!=='A'&&phase==='move'){turn+=(hero-1.19-turn)*(1-Math.exp(-dt*5));return}
  if(mode==='A'||strike||ignition||phase==='ready'||phase==='lost'||phase==='move')return
- if(mode==='D'){
-  // Start each pan at the edge of the play area. Shorten it at high speed.
-  if(!segment&&hero-turn>=1.85){
-   const length=Math.min(.46,.75/velocity(),air>0?air+.08:.46)
-   segment={start:turn,delta:hero-turn-1.01+length*velocity(),length,t:0}
-  }
-  if(segment){
-   segment.t+=dt
-   turn=segment.start+segment.delta*smooth(segment.t/segment.length)
-   if(segment.t>=segment.length){segment=null}
-  }
- }else{
   const goal=.63*Math.tanh((velocity()-base)*.58)
   spring+=((goal-lead)*66-14*spring)*dt
   lead+=spring*dt
   turn=hero-1.19-lead
- }
 }
 function sendPower(from,to){
  links.push({from,to,t:0});pulse=1
@@ -389,7 +395,7 @@ function advanceStrike(dt){
   tone(86,.42,'triangle');tone(156,.18,'sawtooth');tone(784,.27,'sine',.1)
  }
  if(a.t<finish)return
- hero=landing;strike=null;segment=null;lead=hero-turn-1.19;spring=0;air=0;trail.length=0
+ hero=landing;strike=null;lead=hero-turn-1.19;spring=0;air=0;trail.length=0
  if(a.final){
   phase='super';frenzy=7;score+=500;toast('魔王击破！  7 秒狂热',1.9)
   ;[392,494,587,784,988].forEach((n,i)=>tone(n,.45,'triangle',i*.09))
@@ -403,7 +409,7 @@ function upgrade(){
  let deep=world
  for(let i=0;i<5&&deep;i++)deep=deep.userData.inner
  if(deep?.userData.inner){let cut=deep.userData.inner;deep.remove(cut);delete deep.userData.inner;cut.traverse(m=>{if(m.isMesh){m.geometry.dispose();m.material.dispose()}})}
- nextWorld=island(stage+1,world);nextWorld.userData.inner=world;nextWorld.scale.setScalar(1/.6);nextWorld.position.y=-.07/.6
+ nextWorld=island(stage+1,world);nextWorld.userData.inner=world;nextWorld.scale.setScalar(1/homeScale);nextWorld.position.y=-.07/homeScale
  toast('补给岛激活  ·  积分 +'+(stage+1)*15+'%',2.2)
 }
 function lose(){
@@ -438,7 +444,7 @@ function updateGame(dt){
  time+=dt;notice-=dt;flash-=dt;shake*=Math.exp(-dt*12)
  for(let e of effects)e.t+=dt;while(effects[0]?.t>.68)effects.shift()
  if(phase==='move'){
- transition+=dt/2.45;let u=Math.min(1,transition),k=u*u*(3-2*u);zoom=1+k*2/3;projection();hero+=dt*.88
+ transition+=dt/2.45;let u=Math.min(1,transition),k=u*u*(3-2*u);zoom=1+k*(1/homeScale-1);projection();hero+=dt*.88
  if(u===1){world=nextWorld;nextWorld=null;world.scale.setScalar(1);world.position.y=0;zoom=1;projection();stage++;startLevel();toast('第 '+(stage+1)+' 圈  ·  '+keys[stage%3])}return
  }
  spawn-=dt
@@ -513,14 +519,15 @@ function draw(dt){
  if(world.userData.rotor)world.userData.rotor.rotation.z=time*.65
  if(!world.userData.rotor)world.traverse(m=>{if(m.userData.rotor)m.userData.rotor.rotation.z=time*.65})
  waves.position.x=sin(time*.57)*.45
- at(bunny,runner,r,.12+jump+.045*Math.abs(sin(time*14)));bunny.rotation.y=-runner+(mode==="A"?0:pi);bunny.scale.set(zoom*(1-squash*.45),zoom*(1+squash),zoom*(1-squash*.45))
+ at(bunny,runner,r,.12+jump+.045*Math.abs(sin(time*14)));bunny.rotation.y=heading(runner);bunny.scale.set(zoom*(1-squash*.45),zoom*(1+squash),zoom*(1-squash*.45))
  body.rotation.x=air?.28:.14;scarf.rotation.x=.22+.14*sin(time*16);feet.forEach((f,i)=>f.position.z=(i?1:-1)*(air?.19:.2*sin(time*18)))
  at(hs,runner,r,.105);hs.scale.x=.55*zoom/(1+jump*.3)
- demon.visible=bs.visible=!!strike||['run','ready','lost'].includes(phase);at(demon,foe,R,.27+.14*sin(time*7));at(bs,foe,R,.108);demon.rotation.y=-.28*sin(foe)
+ demon.visible=bs.visible=!!strike||['run','ready','lost'].includes(phase);at(demon,foe,R,.27+.14*sin(time*7));at(bs,foe,R,.108);demon.rotation.y=heading(foe)
  const elapsed=strike?strike.t-contact:-1
  const crush=elapsed<0?0:smooth(elapsed/.16)*(1-smooth((elapsed-.18)/.55))
  const shrink=strike?.final?1-smooth((elapsed-.12)/.58):1
  demon.scale.set((1+.33*crush)*shrink,(1-.53*crush)*shrink,shrink)
+ plume.scale.z=(1-crush)*(.9+.12*sin(time*20))
  demon.rotation.z=crush*.31
  if(strike){
   const f=unit(strike.t/contact)
@@ -619,7 +626,7 @@ $('fx').onpointerdown=e=>{let a=pointer(e);if(a!=null)place(a);else{
  const [x,y]=point(0,0,0),r=H/(cam.top-cam.bottom)
  if(Math.hypot(e.clientX-x,(e.clientY-y)/.76)<5.7*r)skill()
 }}
-onkeydown=e=>{if(!paused&&phase!=='lost'&&['KeyD','KeyE','KeyA'].includes(e.code)){chooseMode(e.code.slice(3));return}if(phase==='lost'){if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}return}if(e.code==='Space'&&!paused){e.preventDefault();if(!e.repeat)skill()}if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();if(!e.repeat)toggle()}}
+onkeydown=e=>{if(!paused&&phase!=='lost'&&['KeyE','KeyA'].includes(e.code)){chooseMode(e.code.slice(3));return}if(phase==='lost'){if(e.code==='Space'){e.preventDefault();if(!e.repeat)begin()}return}if(e.code==='Space'&&!paused){e.preventDefault();if(!e.repeat)skill()}if(e.code==='KeyP'||e.code==='Escape'){e.preventDefault();if(!e.repeat)toggle()}}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&!paused&&active&&phase!=='ready')toggle()})
 let last=performance.now()
 function frame(now){
@@ -629,7 +636,7 @@ function frame(now){
 }
 onresize=resize;resize();reset();phase='ready';icon()
 for(const b of $('modes').children)b.onclick=()=>chooseMode(b.dataset.mode)
-try{const saved=localStorage.getItem('skyloop-camera');if(['A','D','E'].includes(saved))mode=saved}catch{}
+try{const saved=localStorage.getItem('skyloop-camera');if(['A','E'].includes(saved))mode=saved}catch{}
 chooseMode(mode);requestAnimationFrame(frame)
 
 
