@@ -101,7 +101,7 @@ header{top:max(2%,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area
 <div id="combo"></div><div id="toast" class="middle"></div>
 <footer><div id="stock" class="panel row"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span>剩余 <b id="left">3/3</b></span></div><button id="startRun"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#17324a"/><path d="M13 9L24 16 13 23Z" fill="#94ffdc"/></svg>开始奔跑<svg viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="#164654" stroke-width="3"><path d="M3 3l6 7-6 7" opacity=".32"/><path d="M11 3l6 7-6 7" opacity=".65"/><path d="M19 3l6 7-6 7"/></svg></button><div id="tip" class="tip">点击跑道放怪</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></footer></div>
 <dialog class="panel" id="loss"><h2>被魔王追上了</h2><p id="result" style="text-align:center"></p><p>魔王吃掉的怪越多，跑得越快。提前在金色落点放怪，靠连续踩头加速拉开距离。</p><button id="retry" style="background:#ffdb54;color:#172e49">再来一局　SPACE</button></dialog>
-<dialog class="panel" id="menu"><h2>跃环疾驰</h2><p>E 弹性跟随，A 固定全景。可随时切换。点击跑道放怪，瞄准金色落点。连续跳跃中踩中 5 只手动放置或选中的怪，获得一次爆种。落空会恢复基础速度，清空未满的进度。</p><p>蓄满后按空格或点中央家园。原地爆发后获得临时提速，连点家园或连按空格精准放怪，直到追上一次魔王。</p><p>场上最多保留 3 只自己放的怪，满额后不能再放，自己踩掉或魔王吃掉一只就会补回一个名额。魔王每秒增加本圈初速的 5%，1.25 秒内连吃会叠加临时加速，最高 25%。魔王从后方追上你就会失败，跳跃中也一样。踩中魔王会重置它的速度和连吃加成，并提升你的基础速度。魔王未被击败时，史莱姆会回到开局的 7 个固定位置。慢动作弹跳时，点击金色落点放怪接跳。追至同速即秒杀，触发 7 秒狂热。</p><p>积分达标且魔王被击败后进入外圈。每座补给岛持续增加 15% 得分和落点容错。</p><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
+<dialog class="panel" id="menu"><h2>跃环疾驰</h2><p>E 弹性跟随，A 固定全景。可随时切换。点击跑道放怪，瞄准金色落点。连续跳跃中踩中 5 只手动放置或选中的怪，获得一次爆种。落空会恢复基础速度，清空未满的进度。</p><p>蓄满后按空格或点中央家园。原地爆发后获得临时提速，连点家园或连按空格精准放怪，直到追上一次魔王。</p><p>每圈开跑前，兔子会吸走身后 3 只史莱姆。场上最多保留 3 只自己放的怪，满额后不能再放，自己踩掉或魔王吃掉一只就会补回一个名额。魔王每秒增加本圈初速的 5%，1.25 秒内连吃会叠加临时加速，最高 25%。魔王从后方追上你就会失败，跳跃中也一样。踩中魔王会重置它的速度和连吃加成，并提升你的基础速度。魔王未被击败时，史莱姆会回到开局的 7 个固定位置。慢动作弹跳时，点击金色落点放怪接跳。追至同速即秒杀，触发 7 秒狂热。</p><p>积分达标且魔王被击败后进入外圈。每座补给岛持续增加 15% 得分和落点容错。</p><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
  * @license
@@ -362,10 +362,10 @@ function pressure(dt){
  enemy=initialEnemy*(1+growth*chase+extra)
 }
 function eat(m){
- if(m.order){
+ if(m.handPlaced){
   taunt=['多谢投喂！','你放的？真香！','再送我一只？','这口归我啦！'][stolen++%4]
   tauntLeft=1.32
- }
+ }else{tauntLeft=0;taunt=""}
  remove(m);eaten++;boostStacks++;chainLeft=chainWindow;bite=.28;pressure(0)
  burst(boss,'','#ff9058')
  tone(115+Math.min(boostStacks,8)*25,.15,'triangle')
@@ -380,7 +380,7 @@ function add(a,manual=false,player=manual){
  }
  let m=pool.find(m=>!m.on)
  if(!m){m={g:slime(),s:shadow(.51)};pool.push(m)}
- m.on=m.g.visible=m.s.visible=true;m.a=wrap(a);m.manual=manual;m.order=player?++order:0;m.age=0;at(m.g,a,R,.11);at(m.s,a,R,.107);return true
+ m.on=m.g.visible=m.s.visible=true;m.a=wrap(a);m.manual=manual;m.handPlaced=player&&manual;m.order=player?++order:0;m.age=0;at(m.g,a,R,.11);at(m.s,a,R,.107);return true
 }
 function remove(m){if(m.order)emptyTime=0;m.on=m.g.visible=m.s.visible=false}
 function randomMob(){
@@ -399,9 +399,62 @@ function skill(){
  sound();sendPower(null,hero);charge=0;ignition=windup;effects.length=0;shake=0;notice=0;trail.length=0
  tone(130,.42,'triangle');tone(260,.3,'triangle',.14)
 }
+// These three models are never part of the collision pool.
+const pickups=Array.from({length:placementLimit},(_,i)=>({
+ model:slime(),shade:shadow(.48),offset:.31+i*.29,delay:.12+i*.25
+}))
+const pullTime=.62, introTime=1.52
+let introClock=0,stockCount=0,openingTap=null
+function gather(dt){
+ time+=dt;introClock+=dt
+ for(let i=stockCount;i<pickups.length;i++){
+  if(introClock<pickups[i].delay+pullTime)break
+  stockCount++;tone([523,659,784][i],.26,'triangle')
+  if(stockCount===placementLimit)tone(1047,.3,'sine',.09)
+ }
+ if(introClock<introTime)return
+ phase='run'
+ if(openingTap!==null){const a=openingTap;openingTap=null;place(a)}
+}
+function drawPickups(){
+ const active=phase==='gather'||phase==='ready'
+ for(const [i,item] of pickups.entries()){
+  const {model,shade,offset,delay}=item
+  model.visible=shade.visible=active&&i>=stockCount
+  if(!model.visible)continue
+  const u=unit((introClock-delay)/pullTime),f=u*u
+  const angle=viewAngle(hero-offset*(1-f)),h=.14+.58*f+1.22*sin(pi*u)
+  at(model,angle,R,h);at(shade,angle,R,.104)
+  const scale=1-smooth((u-.66)/.34)
+  model.scale.set(scale,scale*(1+.22*sin(pi*u)),scale)
+  shade.scale.setScalar(.47*scale/(1+h*.5))
+ }
+}
+function pickupFX(){
+ const [x,y]=point(hero,.86)
+ ctx.save()
+ for(const item of pickups){
+  const u=(introClock-item.delay)/pullTime
+  if(u<=0||u>1.36)continue
+  if(u>=1){
+   const k=(u-1)/.36
+   ctx.globalAlpha=1-k;ctx.strokeStyle='#b9fff4';ctx.lineWidth=3
+   ctx.beginPath();ctx.arc(x,y,(.4+k)*H/(cam.top-cam.bottom),0,tau);ctx.stroke()
+   label('+1',x,y-22-32*k,'#adffea',16);ctx.globalAlpha=1
+  }else{
+   for(let i=1;i<=9;i++){
+    const v=Math.max(0,u-i*.023)
+    const [a,b]=point(hero-item.offset*(1-v*v),.57+.58*v*v+1.22*sin(pi*v))
+    ctx.beginPath();ctx.arc(a,b,(10-i)*.45,0,tau);ctx.fillStyle=i%2?'#d2b4ff':'#a1fffb';ctx.fill()
+   }
+  }
+ }
+ ctx.restore()
+}
 function startLevel(){
+ introClock=stockCount=0;openingTap=null;effects.length=0;notice=0
  defeat=null;order=stolen=0;strike=null;openingAngle=hero;clearSkill();centerView();links=[];pulse=0
- score=hits=combo=air=eaten=boostStacks=frenzy=transition=0;phase='run';base=startSpeed+Math.min(stage,6)*.023;enemy=initialEnemy=base*2.2;needed=3+Math.min(3,stage);goal=10500+stage*1575;boss=hero-1.20;resetPressure()
+ score=hits=combo=air=eaten=boostStacks=frenzy=transition=0;phase='gather';base=startSpeed+Math.min(stage,6)*.023;enemy=initialEnemy=base*2.2;needed=3+Math.min(3,stage);goal=10500+stage*1575;boss=hero-1.20;resetPressure()
  restoreSlimes()
  $('level').textContent=String(stage+1).padStart(2,'0');$('isle').textContent=keys[stage%3];$('supply').textContent=stage
 }
@@ -415,7 +468,8 @@ function aim(){return air>0?landing:hero+.24}
 function place(a,manual=true){
  if(defeat||ignition||!Number.isFinite(a)||strike&&(!strike.hit||strike.final))return
  if(phase==='lost')return
- if(!paused&&phase==='ready')begin()
+ if(!paused&&phase==='ready'){begin();openingTap=a;return}
+ if(phase==='gather')return
  if(paused||phase==='move'||phase==='super')return
  sound()
  if(Math.abs(diff(a,aim()))<.17)a=aim()
@@ -438,7 +492,7 @@ function bounce(m){
 }
 function restoreSlimes(){
  pool.forEach(remove)
- for(const offset of [.58,1.09,2.25,3.09,4.06,4.88,5.68])add(openingAngle+offset)
+ for(const offset of [.58,1.09,2.25,3.09,3.74,4.32,4.88])add(openingAngle+offset)
  spawn=2
 }
 // The attack clock is real time. The track simulation resumes on landing.
@@ -523,6 +577,7 @@ function step(dt){
 }
 function updateGame(dt){
  if(phase==='lost'||phase==='ready')return
+ if(phase==='gather'){gather(dt);return}
  if(defeat){advanceDefeat(dt);return}
  if(ignition>0){
   let prev=ignition;ignition=Math.max(0,prev-dt)
@@ -638,7 +693,7 @@ function draw(dt){
  at(bunny,runner,r,.12+jump+.045*Math.abs(sin(time*14)));bunny.rotation.y=heading(runner);bunny.scale.set(zoom*(1-squash*.45),zoom*(1+squash),zoom*(1-squash*.45))
  body.rotation.x=air?.28:.14;scarf.rotation.x=.22+.14*sin(time*16);feet.forEach((f,i)=>f.position.z=(i?1:-1)*(air?.19:.2*sin(time*18)))
  at(hs,runner,r,.105);hs.scale.x=.55*zoom/(1+jump*.3)
- demon.visible=bs.visible=!!defeat||!!strike||['run','ready','lost'].includes(phase);at(demon,foe,R,.27+.14*sin(time*7));at(bs,foe,R,.108);demon.rotation.y=heading(foe)
+ demon.visible=bs.visible=!!defeat||!!strike||['run','ready','gather','lost'].includes(phase);at(demon,foe,R,.27+.14*sin(time*7));at(bs,foe,R,.108);demon.rotation.y=heading(foe)
  const elapsed=strike?strike.t-contact:-1
  const crush=elapsed<0?0:smooth(elapsed/.16)*(1-smooth((elapsed-.18)/.55))
  const shrink=strike?.final?1-smooth((elapsed-.12)/.58):1
@@ -667,7 +722,14 @@ function draw(dt){
  }
 
  for(let m of pool)if(m.on){m.age+=dt;at(m.g,viewAngle(m.a),R,.13);at(m.s,viewAngle(m.a),R,.104);m.g.scale.set(1,1+.09*sin(time*5+m.a)+.25*Math.max(0,1-m.age*4),1)}
- target.visible=!defeat&&!moving&&!superMode&&(!strike||strike.hit&&!strike.final);at(target,viewAngle(aim()),R,.14);target.rotation.y=time*2;target.scale.setScalar(1+.075*sin(time*9))
+ drawPickups()
+ if(phase==='gather'){
+  const pull=sin(pi*unit(introClock/introTime))
+  bunny.rotation.y+=pi*pull
+  body.rotation.x=.14+.22*pull
+  feet.forEach(f=>f.position.z=0)
+ }
+ target.visible=phase!=='gather'&&!defeat&&!moving&&!superMode&&(!strike||strike.hit&&!strike.final);at(target,viewAngle(aim()),R,.14);target.rotation.y=time*2;target.scale.setScalar(1+.075*sin(time*9))
  // Keep the landing marker stationary while easing out of the close-up.
  const focus=defeat?1.8*smooth(defeat.t/.67):strike?smooth(strike.t/.68)*(1-smooth((strike.t-1.05)/1.72)):0
  const anchor=defeat?viewAngle(defeat.angle+.22):strike?viewAngle(strike.origin+.14+.9*smooth((strike.t-.8)/.55)):0
@@ -678,6 +740,7 @@ function draw(dt){
  cam.position.z=31+offset*sin(anchor)-headroom+(defeat?2.3*sin(anchor)*smooth(defeat.t/.52):0)
  cam.position.x=ignition?.13*sin(109*u)*sin(pi*u):offset*cos(anchor)+shake*sin(time*98)+(elapsed>0?.15*(1-unit(elapsed/.32))*sin(82*elapsed):0);cam.updateMatrixWorld();render.render(scene,cam)
  ctx.clearRect(0,0,W,H);homeFX()
+ if(phase==='gather')pickupFX()
  if(defeat)caughtFX()
  for(const m of placed()){
   const [x,y]=point(m.a,.13)
@@ -713,7 +776,7 @@ function draw(dt){
  if(!superMode)for(let i=1;i<13;i++){let u=i/13;ctx.beginPath();ctx.arc(...point(hero+(landing-hero)*u,.25+1.64*sin(pi*(1-air/duration*(1-u)))),2.6,0,tau);ctx.fillStyle='#fffadb';ctx.fill()}
  }else trail.length=0
  function marker(a,y,s,c,radius=R){let [x,b]=point(a,y,radius);label(s,x,b-11,c,13);ctx.fillStyle=c;ctx.beginPath();ctx.moveTo(x-6,b-6);ctx.lineTo(x+6,b-6);ctx.lineTo(x,b+1);ctx.fill()}
- if(!strike&&!defeat)marker(hero,jump+2.06*zoom,ignition?'爆种！':rush?'RUSH':'YOU','#fff36f',r);if(!strike&&!defeat&&demon.visible){
+ if(!strike&&!defeat&&phase!=='gather')marker(hero,jump+2.06*zoom,ignition?'爆种！':rush?'RUSH':'YOU','#fff36f',r);if(!strike&&!defeat&&demon.visible){
   marker(boss,2.26,boostStacks?'连吃 ×'+boostStacks:'BOSS','#ff7278')
   if(tauntLeft>0){
    const [x,y]=point(boss,2.26),size=H<500?13:16
@@ -738,9 +801,10 @@ function draw(dt){
  $('modes').style.visibility=defeat?'hidden':'visible'
  if(defeat)$('tip').textContent='被魔王追上了！'
  else if(phase==='run'&&!rush&&!ignition&&!ready)$('tip').textContent='点击金色落点 · 手动连踩 '+charge+'/5'
- const left=placementLimit-placed().length
+ if(phase==='gather')$('tip').textContent=stockCount===3?'收集完毕 · 出发！':'收集史莱姆  '+stockCount+' / 3'
+ const left=['ready','gather'].includes(phase)?stockCount:placementLimit-placed().length
  $('left').textContent=left+'/3'
- $('stock').classList.toggle('empty',!left)
+ $('stock').classList.toggle('empty',!left&&phase==='run')
  const blocked=emptyTime>0&&!left&&!defeat
  $('tip').classList.toggle('warn',blocked)
  if(blocked)$('tip').textContent='没怪了！踩掉或等魔王吃掉一只'
@@ -748,7 +812,7 @@ function draw(dt){
 }
 function begin(){
  if(phase==='lost'){$('loss').close();reset()}
- if(phase==='ready')phase='run'
+ if(phase==='ready')phase='gather'
  sound()
 }
 $('retry').onclick=begin
