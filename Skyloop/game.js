@@ -857,11 +857,17 @@ function draw(dt){
 }
 const boardKey='skyloop-runs-v1'
 let runs=[],runnerName='小兔',temporary=false
+function applyRuns(list){
+ runs=list.filter(r=>r&&typeof r.name==='string'&&[r.total,r.level,r.chain].every(Number.isSafeInteger)).slice(0,10)
+}
 try{
  const saved=JSON.parse(localStorage.getItem(boardKey)||'{}')
- if(Array.isArray(saved.runs))runs=saved.runs.filter(r=>r&&typeof r.name==='string'&&[r.total,r.level,r.chain].every(Number.isSafeInteger)).slice(0,10)
+ if(Array.isArray(saved.runs))applyRuns(saved.runs)
  if(typeof saved.name==='string'&&saved.name)runnerName=saved.name.slice(0,10)
 }catch{temporary=true}
+toySync.init( // Toy 环境:开局拉云端存档并合并;回调把云端成绩并入本机榜单
+ merged=>{if(merged&&merged.runs){applyRuns(merged.runs);renderBoard()}}
+)
 function saveBoard(){
  try{localStorage.setItem(boardKey,JSON.stringify({name:runnerName,runs}));temporary=false}
  catch{temporary=true}
@@ -873,6 +879,7 @@ function recordRun(){
  runs.sort(compareScores)
  runs.length=Math.min(10,runs.length)
  saveBoard()
+ toySync.recordRun(lastEntry) // Toy 环境:防抖上报云存档与排行榜,307044 自动退避
 }
 function renderBoard(){
  const list=$('runList')
@@ -883,7 +890,7 @@ function renderBoard(){
   for(const value of [i+1,run.name,run.level,run.chain,run.total.toLocaleString()])row.insertCell().textContent=value
  })
  $('noRuns').hidden=!!runs.length
- $('boardNote').textContent=temporary?'无法保存，仅本次打开有效':'保存在当前浏览器 · 按累计积分取前 10 名'
+ $('boardNote').textContent=temporary?'无法保存，仅本次打开有效':toySync.note()
 }
 for(const trigger of document.querySelectorAll('[data-board]'))trigger.onclick=()=>{
  $('nickname').value=runnerName
@@ -894,7 +901,8 @@ for(const trigger of document.querySelectorAll('[data-board]'))trigger.onclick=(
 $('nickname').oninput=()=>{
  runnerName=$('nickname').value.trim()||'小兔'
  if(lastEntry)lastEntry.name=runnerName
- saveBoard();renderBoard()
+ saveBoard();toySync.queueSave() // 昵称修改防抖同步
+ renderBoard()
 }
 $('closeBoard').onclick=()=>$('board').close()
 function begin(){
