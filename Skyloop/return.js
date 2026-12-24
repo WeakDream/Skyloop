@@ -52,20 +52,34 @@ const journey=(()=>{
   const g=slime();root.add(g)
   return {g,a:0,on:false}
  })
- let state,round,hp,crystals,cleansed,energy,stamina,held,owner,guardBreak
- let swing,heavy,power,boost,freeze,noticeText,noticeLeft,attacking,bound,speedUp
- let hitTime,windowLeft,moveTime,rabbitStep,refill,burstTime
+ const mark=target.clone()
+ root.add(mark)
+ const head=calf.children[world.userData.calf.children.indexOf(world.userData.head)]
+ const holdTime=.13,dashTime=1.12,recovery=.78,flight=.46
+ let state,round,hp,crystals,cleansed,energy,held,owner
+ let swing,heavy,power,freeze,noticeText,noticeLeft,attacking,bound
+ let hitTime,moveTime,burstTime,dash,slow,cool,chain,queued,lean,paceNow
+ let hop,comboJumps,aimAt,leapFrom
  const remaining=()=>sectors-cleansed.size
  function message(s,d=.72){noticeText=s;noticeLeft=d}
- function cancel(){owner=null;held=0;windowLeft=0}
+ function cancel(){owner=null;held=dash=slow=queued=0}
+ function spawnMob(a){
+  const m=mobs.find(o=>!o.on)
+  if(m)Object.assign(m,{a,on:true,fly:0,age:0,squash:0})
+  return m
+ }
+ function planJump(){
+  const duration=.86-.025*round
+  hop={t:0,duration,from:boss,to:boss+duration*(1.29+round*.065+Math.min(3,comboJumps)*.095),placed:false}
+ }
  function startRound(){
-  stage=4-round;hero=2.17;boss=hero-3.8;centerView()
-  hp=3;crystals=3;energy=0;stamina=1;cleansed=new Set()
-  cancel();guardBreak=swing=power=boost=freeze=noticeLeft=attacking=speedUp=hitTime=moveTime=rabbitStep=burstTime=0
-  heavy=false;bound=null;refill=1.4;state='run';phase='duel'
-  for(const [i,m] of mobs.entries()){
-   m.on=i<8;m.a=hero+[.6,.89,1.61,2.24,2.55,3.38,4.18,5.41][i]
-  }
+  stage=chapterEnd-1-round;hero=2.17;boss=hero-3.8;centerView()
+  hp=3;crystals=3;energy=0;cleansed=new Set()
+  cancel();cool=chain=lean=swing=power=freeze=noticeLeft=attacking=hitTime=moveTime=burstTime=comboJumps=0
+  heavy=false;bound=null;state='run';phase='duel';paceNow=.72
+  for(const m of mobs)m.on=false
+  for(const a of [.69,1.65,2.62])spawnMob(hero+a).age=1
+  planJump()
   zoom=1;projection();cam.zoom=1;cam.position.set(0,36,31)
  }
  function restart(){startRound();state='ready';phase='ready';draw()}
@@ -106,37 +120,48 @@ const journey=(()=>{
   tone(880,.25);tone(1318,.32,'triangle',.08)
   message(crystals?'击碎结晶！':'小兔已净化',1)
  }
- function slash(counter=false){
-  swing=.32;heavy=counter||power>0
+ const canHitBoss=()=>crystals>0&&(!bound||bound.vulnerable&&bound.t>.47)&&(!attacking||attacking<.28)
+ const inReach=(a,reach)=>diff(a,hero)>=-.16&&diff(a,hero)<=reach
+ function bounceAhead(dist,height,vulnerable=false){
+  bound={t:0,start:boss,dist,height,vulnerable};attacking=0;hop=null;comboJumps=0
+ }
+ function slash(){
+  heavy=!!(dash||power)
+  const reach=heavy?1.04:.56
+  swing=.29;dash=slow=held=queued=0
   tone(heavy?140:230,.14,'triangle')
   let count=0
   for(const m of mobs){
-   const ahead=diff(m.a,hero)
-   if(!m.on||ahead<-.105||ahead>(heavy?1.22:.55))continue
+   if(!m.on||!inReach(m.a,reach))continue
    m.on=false;count++;cleanse(m.a,heavy?3:1)
   }
   if(count){
-   energy=Math.min(5,energy+count);stamina=Math.min(1,stamina+.16*count)
-   boost=.6;freeze=.045;cleanse(hero,1)
-   soundtrack?.stomp(Math.min(energy+count,10))
-   if(count>1)message('一剑 '+count+' 斩！')
+   energy=Math.min(5,energy+count)
+   soundtrack?.stomp(energy)
+   freeze=.034;cleanse(hero,2)
   }
-  if(heavy)cleanse(hero,2)
-  if(counter){purify();if(bound)bound.dist=.62}
+  const bossHit=canHitBoss()&&inReach(boss,reach)
+  if(bossHit){
+   purify();bounceAhead(2.05,3.3)
+  }
+  if(count||bossHit){
+   cool=0;chain++
+   if(!bossHit)message((chain>1?chain+' 连斩':'命中')+' · 再冲！',.55)
+  }else{
+   chain=0
+   if(heavy&&!power)cool=recovery
+  }
  }
- const holdTime=.22,counterTime=.72
  const key=$('combatKey'),arc=$('chargeArc')
- const actionLabels={sword:'轻点挥剑，按住格挡',windup:'蓄力中，松手挥剑',guard:'格挡中，松手收剑',counter:'松手反击',broken:'破防恢复中',ready:'觉醒中，连点挥剑',swing:'挥剑中'}
+ const actionLabels={sword:'按住拖刀冲刺',windup:'准备冲刺',dash:'冲刺中，松手挥砍',hit:'松手斩击',cool:'冲刺恢复中',ready:'可继续冲刺',swing:'挥剑中'}
  function updateKey(){
   key.hidden=state!=='run'
   if(key.hidden)return
-  let action=power?'ready':'sword',fraction=power?power/5:0
-  if(guardBreak){action='broken';fraction=1-guardBreak}
-  else if(windowLeft){action='counter';fraction=windowLeft/counterTime}
-  else if(owner!==null){
-   action=held<holdTime?'windup':'guard'
-   fraction=held<holdTime?held/holdTime:stamina
-  }else if(swing>.14){action='swing';fraction=(.32-swing)/.18}
+  let action=chain||power?'ready':'sword',fraction=chain?1:0
+  if(dash){action=slow?'hit':'dash';fraction=dash/dashTime}
+  else if(swing>.14){action='swing';fraction=(.29-swing)/.15}
+  else if(cool){action='cool';fraction=1-cool/recovery}
+  else if(owner!==null){action='windup';fraction=held/(chain?.075:holdTime)}
   if(key.dataset.action!==action){
    key.dataset.action=action
    key.setAttribute('aria-label',actionLabels[action])
@@ -147,97 +172,105 @@ const journey=(()=>{
   if(paused||owner!==null||e&&e.button!==0)return
   if(state!=='run'){start();return}
   if(energy===5&&!power&&e&&e.currentTarget!==key&&inHome(e)){
-   energy=0;power=5;burstTime=.6;message('大地觉醒！');soundtrack?.cue('rush');return
+   energy=0;power=5;cool=0;burstTime=.6;message('大地觉醒！');soundtrack?.cue('rush');return
   }
-  if(guardBreak||swing>.14)return
-  owner=e?e.pointerId:'key';held=0
+  owner=e?e.pointerId:'key';held=queued=0
   if(e)e.currentTarget.setPointerCapture(e.pointerId)
  }
  function release(id){
   if(owner!==id)return
-  const counter=windowLeft>0,cut=held<holdTime
-  cancel()
-  if(state==='run'&&!paused&&!guardBreak&&(counter||cut))slash(counter)
- }
- function rebound(dist,height){
-  bound={t:0,start:boss,dist,height};attacking=0;speedUp=0
- }
- function impact(){
-  const defended=owner!==null&&!guardBreak
-  const perfect=defended&&held<=.2
-  rebound(perfect?.64:defended?1.17:2.05,perfect?3.8:2.25)
-  if(defended){
-   cleanse(hero,perfect?4:2);freeze=.08
-   if(perfect||energy===5){
-    if(!perfect)energy=0
-    windowLeft=counterTime;burstTime=.5;message(perfect?'完美格挡！松手反击':'松手反击！')
-    tone(1175,.27)
-   }else{
-    stamina=Math.max(0,stamina-.24);message('格挡！');tone(440,.15)
-   }
-  }else{
-   hp--;energy=Math.max(0,energy-2);hitTime=.55;freeze=.085
-   message('受击！');tone(100,.3,'sawtooth')
+  owner=null
+  if(state==='run'&&!paused){
+   if(swing>.14)queued=true
+   else slash()
   }
+  held=0
  }
  function step(dt){
   if(state!=='run'&&state!=='move')return
   if(freeze>0){freeze=Math.max(0,freeze-dt);return}
-  if(windowLeft>0){windowLeft=Math.max(0,windowLeft-dt);dt*=.25}
   time+=dt
   if(state==='move'){
    moveTime+=dt
    if(moveTime>=2.4){
-    if(round===4){state='won';phase='won';moveTime=0}
+    if(round===chapterEnd-1){state='won';phase='won';moveTime=0}
     else{round++;startRound();message('向内圈进发')}
    }
    return
   }
   noticeLeft-=dt;hitTime=Math.max(0,hitTime-dt);burstTime=Math.max(0,burstTime-dt)
-  swing=Math.max(0,swing-dt);power=Math.max(0,power-dt);boost=Math.max(0,boost-dt)
-  guardBreak=Math.max(0,guardBreak-dt);speedUp=Math.max(0,speedUp-dt)
-  if(owner!==null){
+  swing=Math.max(0,swing-dt);power=Math.max(0,power-dt)
+  cool=Math.max(0,cool-dt);slow=Math.max(0,slow-dt)
+  if(queued&&swing<=.14)slash()
+  if(owner!==null&&!dash){
    held+=dt
-   if(!windowLeft)stamina=Math.max(0,stamina-dt*.255)
-   if(stamina<=0){cancel();guardBreak=1;message('破防！')}
-  }else stamina=Math.min(1,stamina+dt*.33)
-  const speed=power?2.26:(owner!==null&&held>=holdTime?.41:.64)+(boost?.31:0)
-  hero+=speed*dt
+   if(held>=(chain?.075:holdTime)&&!cool&&swing<=(chain?.19:.14)){
+    dash=dashTime;swing=0;tone(310,.09,'triangle')
+   }
+  }
+  lean+=((dash?1:0)-lean)*(1-Math.exp(-18*dt))
+  const speed=slow?.67:dash?(power?3.4:2.73):power?2.18:.72
+  paceNow+=(speed-paceNow)*(1-Math.exp(-dt*(slow?35:14)))
+  hero+=paceNow*dt
   if(mode==='E')turn=hero-1.19
+  if(dash||power||!crystals)cleanse(hero,0)
+  for(const m of mobs){
+   if(!m.on)continue
+   m.age+=dt;m.squash=Math.max(0,m.squash-dt)
+   if(m.fly){
+    m.fly=Math.max(0,m.fly-dt)
+    m.a=m.from+.68*(1-(m.fly/flight)**2)
+   }else if(dash&&inReach(m.a,.23)&&diff(m.a,hero)>-.04){
+    m.from=m.a;m.fly=flight;slow=.43;paceNow=.79
+    tone(105,.11,'triangle')
+   }
+  }
+  // Auto-finish at the end of a charge. A new press spends the earned dash.
+  if(dash){
+   if(dash<=dt){owner=null;slash()}
+   else dash-=dt
+  }
   if(bound){
    bound.t+=dt
    const f=unit(bound.t/.78)
    boss=bound.start+(hero+bound.dist-bound.start)*smooth(f)
    if(f>=1){
-    boss-=tau;bound=null;rabbitStep=0
+    boss=hero+bound.dist-tau;bound=null
     if(hp<=0){state='lost';phase='down';cancel();return}
+    if(crystals)planJump()
    }
   }else if(!crystals){
-   boss=hero+.9;rabbitStep+=dt*1.6
+   boss=hero+.9
   }else if(attacking){
    attacking=Math.max(0,attacking-dt)
-   boss=hero-.83*attacking/.95
-   if(!attacking)impact()
+   boss=leapFrom+(aimAt-leapFrom)*(1-attacking/.8)
+   if(!attacking){
+    if(hero-boss<.32&&!dash&&!power){
+     hp--;hitTime=.42;chain=0;tone(100,.23,'sawtooth');message('受击！')
+    }else message('闪过扑击！')
+    bounceAhead(.76,2.45,true)
+   }
+  }else if(hero-boss>=tau-.15){
+   purify();bounceAhead(1.82,2.9)
   }else{
-   const rabbitSpeed=1.25+.082*round+(speedUp?.32:0)
-   const prev=boss
-   boss+=rabbitSpeed*dt;rabbitStep+=dt*(speedUp?2.8:1.95)
-   for(const m of mobs)if(m.on&&wrap(m.a-prev)<rabbitSpeed*dt){
-    m.on=false;speedUp=1.1;rabbitStep=0
+   hop.t+=dt
+   const f=unit(hop.t/hop.duration)
+   boss=hop.from+(hop.to-hop.from)*f
+   if(!hop.placed&&f>=.42){
+    hop.placed=true
+    if(!mobs.some(m=>m.on&&Math.abs(diff(m.a,hop.to))<.22))spawnMob(hop.to)
    }
-   if(hero-boss<=.83){attacking=.95;tone(330,.17,'triangle');tone(495,.19,'triangle',.3)}
-   else if(hero-boss>=tau){
-    boss=hero;purify();rebound(1.4,2.5)
-    power=0
-   }
-  }
-  refill-=dt
-  if(refill<=0){
-   refill=.51
-   const m=mobs.find(o=>!o.on)
-   if(m)for(let i=0;i<8;i++){
-    const a=hero+.83+rnd()*4.35
-    if(!mobs.some(o=>o.on&&Math.abs(diff(o.a,a))<.25)){m.a=a;m.on=true;break}
+   if(f>=1){
+    const pad=mobs.find(m=>m.on&&!m.fly&&Math.abs(diff(m.a,boss))<.22)
+    if(pad){
+     comboJumps++
+     if(comboJumps%2===1)pad.squash=.35
+     else pad.on=false
+     tone(410+Math.min(5,comboJumps)*55,.08,'triangle')
+    }else comboJumps=0
+    if(hero-boss<=1.02){
+     attacking=.8;leapFrom=boss;aimAt=hero+.68;hop=null;tone(330,.17,'triangle')
+    }else planJump()
    }
   }
   if(!crystals&&!remaining()&&!bound){
@@ -246,7 +279,7 @@ const journey=(()=>{
  }
  function music(){
   if(!soundtrack||paused||document.hidden)return
-  soundtrack.schedule({mode:state==='run'?(power?'rush':'run'):state==='move'?'move':'ready',combo:energy,danger:attacking?1:0})
+  soundtrack.schedule({mode:state==='run'?((power||dash)?'rush':'run'):state==='move'?'move':'ready',combo:energy,danger:attacking?1:0})
  }
  function draw(){
   const moving=state==='move',f=unit(moveTime/2.4)
@@ -272,9 +305,8 @@ const journey=(()=>{
    m.material.color.setHex(cleansed.has(i)?0x48ebbb:i%2?0x722ba0:0x8742c0)
    m.material.opacity=cleansed.has(i)?.45:.71
   }
-  const guarding=owner!==null
-  const cut=1-swing/.32
-  const stride=guarding||state!=='run'?0:sin(time*18)
+  const cut=1-swing/.29
+  const stride=state!=='run'?0:sin(time*23)
   const rr=R*(1-.31*sin(f*pi)**2)
   at(ox,viewAngle(hero),rr,.15+Math.abs(stride)*.14+sin(pi*f)*2.6)
   ox.rotation.y=heading(viewAngle(hero))
@@ -283,20 +315,25 @@ const journey=(()=>{
    foot.position.z=.25+.32*swingStep
    foot.position.y=.11+.14*Math.max(0,swingStep)
   })
-  calf.rotation.x=guarding?-.16:.08+stride*.065
-  calf.rotation.z=guardBreak?.38:stride*.055
-  calf.rotation.y=swing?.9*sin(pi*cut):0
+  calf.rotation.x=.08+lean*.36+stride*.04
+  head.rotation.x=.87*lean
+  calf.rotation.z=stride*.055
+  calf.rotation.y=swing?.74*sin(pi*cut):0
   grip.rotation.order='YXZ'
-  grip.rotation.y=swing?-1.52+3.24*smooth(cut):guarding?0:-.54
-  grip.rotation.x=swing?1.34:guarding?.06:.92+stride*.055
-  grip.rotation.z=guarding?-.24:0
-  grip.position.y=guarding?1.12:.97
-  grip.position.z=guarding?1.05:.94
+  grip.rotation.y=swing?-2.72+4.15*smooth(Math.min(1,cut*1.5)):-.54-2.18*lean
+  grip.rotation.x=swing?1.38:.92+.89*lean+stride*.04
+  grip.position.set(-.79*lean,.97-.16*lean,.94-.7*lean)
   grip.scale.setScalar(power?1.38:1)
-  const airborne=bound?bound.height*sin(pi*unit(bound.t/.78)):attacking?3.2*sin(pi*attacking/.95):.91*Math.abs(sin(pi*rabbitStep))
+  const jump=hop?unit(hop.t/hop.duration):0
+  const airborne=bound?bound.height*sin(pi*unit(bound.t/.78)):attacking?3.2*sin(pi*attacking/.8):crystals?2.05*sin(pi*jump):.64*Math.abs(sin(time*6))
+  mark.visible=!!hop&&state==='run'
+  if(mark.visible){
+   at(mark,viewAngle(hop.to),R,.16)
+   mark.rotation.y=time*2;mark.scale.setScalar(1+.09*sin(time*9))
+  }
   at(rabbit,viewAngle(boss),R,.17+airborne)
   rabbit.rotation.y=heading(viewAngle(boss))
-  rabbit.rotation.x=attacking?-.45:bound?.38:.08*sin(rabbitStep*tau)
+  rabbit.rotation.x=attacking?-.45:bound?.38:.24*cos(jump*pi)
   rabbit.scale.setScalar(crystals?1.36:1)
   infected.visible=crystals>0
   for(const [mat,original] of curseMaterials){
@@ -306,8 +343,11 @@ const journey=(()=>{
   for(const m of mobs){
    m.g.visible=m.on&&!moving
    if(!m.g.visible)continue
-   at(m.g,viewAngle(m.a),R,.12)
-   m.g.scale.y=1+.14*sin(time*5+m.a)
+   const loft=sin(pi*m.fly/flight)
+   at(m.g,viewAngle(m.a),R,.12+1.7*loft)
+   m.g.rotation.x=loft*1.2
+   m.g.scale.setScalar(.18+.82*smooth(unit(m.age/.14)))
+   m.g.scale.y*=1+.14*sin(time*5+m.a)-.24*loft-.73*(m.squash/.35)**2
   }
   waves.position.x=sin(time*.57)*.45
   render.render(scene,cam)
@@ -318,41 +358,54 @@ const journey=(()=>{
    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
   }
   ctx.lineCap='round'
-  oval(x,y,u,guardBreak?'#ff6c75':'#78efff',3,stamina)
-  if(crystals){
-   if(speedUp>0&&!bound&&!attacking){
-    ctx.save()
-    for(let i=1;i<=9;i++){
-     const [tx,ty]=point(boss-i*.04,.6+airborne*.72)
-     ctx.globalAlpha=(10-i)/14
-     ctx.fillStyle=i%2?'#f087ff':'#5a209b'
-     ctx.beginPath();ctx.arc(tx,ty,(10-i)*.65,0,tau);ctx.fill()
+  if(dash){
+   if(slow){
+    const f=1-slow/.43
+    const [cx,cy]=point(hero+.22,.79)
+    ctx.save();ctx.globalAlpha=1-f
+    ctx.strokeStyle='#fff696';ctx.lineWidth=3
+    for(let i=0;i<8;i++){
+     const a=i*pi/4,r=u*(.18+f*1.3)
+     ctx.beginPath();ctx.moveTo(cx+r*cos(a),cy+r*sin(a))
+     ctx.lineTo(cx+(r+.36*u)*cos(a),cy+(r+.36*u)*sin(a));ctx.stroke()
     }
     ctx.restore()
+   }
+   for(const side of [-1,1]){
+    ctx.beginPath()
+    for(let i=0;i<12;i++){
+     const [a,b]=point(hero-i*.039,.34,R+side*(.56+i*.024))
+     if(!i)ctx.moveTo(a,b);else ctx.lineTo(a,b)
+    }
+    ctx.strokeStyle=slow?'#ffe083':'#9bfbff';ctx.lineWidth=3;ctx.stroke()
+   }
+  }
+  if(crystals){
+   if(mark.visible){
+    const [mx,my]=point(hop.to,1.48)
+    label(hop.placed?'踩！':'放怪 ↓',mx,my,'#fff299',13)
+    if(comboJumps)label(comboJumps+' 连跳',bx,by+1.45*u,'#fff299',12)
    }
    oval(bx,by,u*.79,'#470c6888',5)
    const [ax,ay]=point(boss,airborne+2.9)
    label('◆'.repeat(crystals),ax,ay,'#ff99ff',12)
   }
-  if(state==='run'&&!attacking){
-   for(const m of mobs)if(m.on&&diff(m.a,hero)>-.1&&diff(m.a,hero)<(power?1.22:.55)){
+  if(state==='run'){
+   const reach=dash||power?1.04:.56
+   for(const m of mobs)if(m.on&&inReach(m.a,reach)){
     const [mx,my]=point(m.a,.15)
-    oval(mx,my,.71*u,'#fff49c',2)
+    oval(mx,my,.73*u,'#fff49c',2)
    }
-  }
-  if(guarding){
-   ctx.shadowBlur=12;ctx.shadowColor='#5acfff'
-   oval(x,y-u,1.26*u,windowLeft?'#ffe665':'#89f6ff',3,1,1)
+   if(canHitBoss()&&inReach(boss,reach))oval(bx,by,u*1.12,'#ffe071',3)
   }
   if(attacking){
-   const danger=attacking<.2
-   const col=danger?'#ffe77e':'#ff577f'
-   oval(x,y,u*(1.15+attacking*1.95),col,3)
-   label(danger?'格挡！':'小兔扑击',x,y-3.45*u,col,16)
+   const [tx,ty]=point(aimAt,.14)
+   oval(tx,ty,u*(1.15+attacking*1.95),'#ff577f',3)
+   label('冲刺躲避！',tx,ty-2*u,'#ffdf84',15)
   }
   ctx.shadowBlur=0
   if(swing){
-   const length=heavy?1.22:.55
+   const length=heavy?1.04:.56
    for(let i=0;i<15;i++){
     const v=(i+1)/15,a=hero+length*v
     const [sx,sy]=point(a,.86+sin(pi*v)*.49,R+(cut-.5)*2.7*v)
@@ -378,7 +431,7 @@ const journey=(()=>{
    oval(cx,cy,u*6,'#ffe771',4,power?power/5:1)
    if(!power)label('点击觉醒',cx,cy+u*2.55,'#ffed8e',16)
   }
-  if(noticeLeft>0&&!attacking&&state==='run')label(noticeText,W/2,H*.33,'#fff198',19)
+  if(noticeLeft>0&&!attacking&&!slow&&state==='run')label(noticeText,W/2,H*.33,'#fff198',19)
   if(moving||state==='won'||state==='lost'){
    ctx.fillStyle='#19224555';ctx.fillRect(0,0,W,H)
    label(moving?chapters[stage]+' · 净化完成':state==='won'?'风车又转起来了':'小牛倒下了',W/2,H*.38,'#fff5ba',23)
@@ -387,7 +440,7 @@ const journey=(()=>{
   $('region').textContent=chapters[stage]
   $('purity').textContent=Math.round(100*(1-taint))+'%'
   $('cleanTrack').firstElementChild.style.width=(1-taint)*100+'%'
-  $('guardTrack').firstElementChild.style.width=stamina*100+'%'
+  $('guardTrack').firstElementChild.style.width=(cool?1-cool/recovery:dash?dash/dashTime:1)*100+'%'
   $('life').textContent='♥'.repeat(hp)+'♡'.repeat(3-hp)
   $('curse').textContent='◆'.repeat(crystals)+'◇'.repeat(3-crystals)
   $('might').textContent=power?power.toFixed(1)+'s':energy+'/5'
@@ -395,8 +448,8 @@ const journey=(()=>{
   const button=$('goBattle')
   button.hidden=state==='run'||moving
   button.textContent=state==='ready'?'拔剑出发':state==='won'?'重温归途':'再战一次'
-  $('tip').className='tip'+(attacking?' warn':windowLeft||power?' hot':'')
-  $('tip').textContent=state==='won'?'你和小兔一起回到了风车岛':state==='lost'?'下次试试按住格挡':moving?'驱散污染 · 返回家园':windowLeft?'现在松手反击！':attacking?'按住格挡 · 落地前按可反击':guardBreak?'破防 · 等待恢复':guarding?(held<holdTime?'蓄力中 · 松手挥剑':'防御中 · 松手收剑'):power?'大地觉醒 · 连点挥剑':!crystals?'斩击史莱姆，净化剩余路段':energy===5?'点击家园觉醒 · 或留剑势反击':'轻点挥剑 · 按住格挡'
+  $('tip').className='tip'+(attacking?' warn':slow||chain||power?' hot':'')
+  $('tip').textContent=state==='won'?'你和小兔一起回到了风车岛':state==='lost'?'小兔扑击时，按住冲刺':moving?'驱散污染 · 返回家园':slow?'撞飞！松手追斩':attacking?'按住冲刺躲避':dash?'松手向前挥砍':cool?'冲刺恢复中 · 可提前按住':chain?'命中！按住继续冲刺':!crystals?'冲刺净化剩余路段':energy===5?'点击家园觉醒':'按住拖刀冲刺 · 松手挥砍'
  }
  $('outward').onclick=()=>change(false)
  $('returning').onclick=()=>change(true)
