@@ -59,7 +59,7 @@ python Skyloop/desktop/toy_pack.py --multi  # 多文件版:index.html + 4 个 js
 - **自由文本检测**：包内不含任何自由文本输入（昵称输入框已移除，本机榜固定昵称「小兔」，音量滑条为固定值域的 range 控件），无需接入 `checkInputSafety`；提交版本时建议开启访问者水印。如后续恢复自定义昵称，需在读取/保存前调用 `checkInputSafety({text, scene:'nickname'})` 并按 `status==='ok' && passed===true` 放行。
 - **CSP/域名**：全部走 Toy SDK，无任何自建外站请求，无需申请「外部服务访问」。
 
-> 注意：`submitScore` 真实签名以 Toy 开发者文档为准，当前按 Promise 风格对接；上架实测时如有出入只需调整 toy.js 顶部适配点。
+> 注意：`submitScore` 按官方文档签名对接（`submitScore({board:1, score})`，2026-12-24 已按 `toy-js-sdk-abilities.md` 修正）；SDK 本体已按官方接入方式在 `<head>` 注入 `<script src="//s1.hdslb.com/bfs/seed/toy/app/sdk/toy-sdk.js">`（平台域，CSP 放行）。App 内安全区按官方规范用 `getContainerState`/`onContainerChange` 读取 `safeArea` 写入 `--safe-t`/`--safe-b`（沉浸态下不可用 `env(safe-area-inset-*)` 自估），HUD 以 `max(原值, SDK 值, env 值)` 三重兜底。文档变更时只需调整 toy.js 顶部适配点。
 
 ### 云存档（2026-12-24 决定不接入）
 
