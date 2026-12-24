@@ -68,7 +68,7 @@ python -m http.server 8000
 python Skyloop/desktop/toy_pack.py          # 生成 Skyloop-Toy.zip 并自动做准入自检
 ```
 
-规则核对与发布前自检清单见 [TOY.md](./TOY.md)。
+规则核对与发布前自检清单见 [TOY.md](./TOY.md)，平台对接方式（SDK 接入/排行榜/安全区）见 [TOY-INTEGRATION.md](./TOY-INTEGRATION.md)。
 
 ## 项目结构
 
