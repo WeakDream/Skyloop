@@ -1,19 +1,24 @@
-// toy.js — Bilibili Toy SDK 适配层(排行榜上报)
-// 平台自带排行榜 UI:游戏内只负责 submitScore 上报,不自带榜单界面。
-// 非平台环境(GitHub Pages/本地)env='off',游戏内本机排行榜照常使用。
-// 规范依据:仓库 TOY.md —— isSupport 能力检测、防抖、error.code===307044 指数退避。
+// toy.js — Bilibili Toy SDK 适配层(排行榜上报 + App 内安全区适配)
+// 平台自带排行榜 UI:游戏内只负责局末 submitScore 上报一次,不自带榜单界面、不轮询。
+// 非平台环境(GitHub Pages/本地)env='off':window.toy 不存在,本机排行榜与 CSS 安全区照常。
+// 签名依据:官方 SDK 文档(toy-js-sdk-abilities.md, 2026-12-23)——
+//   submitScore({board?, score, scoreNote?}) → Promise<{score}>,score 为绝对分、服务端只留历史最高;
+//   getContainerState()/onContainerChange(fn) → safeArea{top,right,bottom,left}(CSS px),仅 B站 App 内;
+//   限流错误 error.code===307044,按指数退避重试,不写死阈值。
 const toySync=(()=>{
  const has=()=>typeof window!=='undefined'&&window.toy
- const supported=m=>{const s=has();return !!(s&&typeof s.isSupport==='function'&&s.isSupport(m))}
+ const supported=m=>{const s=has();return !!(s&&typeof s.isSupport==='function'&&!!s.isSupport(m))}
  const state={env:'off',fail:false,syncing:false}
- // —— Toy SDK 签名适配点(实测签名不符时只改这里) ——
+ // —— Toy SDK 签名适配点(后续文档变更只改这里) ——
  function sdkCall(method,args){
   const s=has()
+  if(!s||typeof s[method]!=='function')return Promise.reject(new Error('toy.'+method+' unavailable'))
   try{const r=s[method](...args);return r&&typeof r.then==='function'?r:Promise.resolve(r)}
   catch(e){return Promise.reject(e)}
  }
- const submit=n=>sdkCall('submitScore',[n])
- // —— 上报队列:防抖合并 + 指数退避(307044 频控等) ——
+ // submitScore 按官方签名传对象;board 1(单榜位可省略,显式传 1 便于以后扩榜)
+ const submit=n=>sdkCall('submitScore',[{board:1,score:n}])
+ // —— 上报队列:局末事件式提交 + 307044 指数退避(官方最佳实践:结算提交一次,勿轮询) ——
  let scoreQueued=null,retries=0,timer=0
  const BACKOFF=[1000,2000,4000]
  function later(ms){clearTimeout(timer);timer=setTimeout(flush,ms)}
@@ -26,15 +31,17 @@ const toySync=(()=>{
    scoreQueued=null;retries=0;state.syncing=false;state.fail=false
   }).catch(err=>{
    state.syncing=false;state.fail=true
-   if(retries<BACKOFF.length)later(BACKOFF[retries++])
-   // 退避耗尽:保留待上报分数,下次局末触发时再试
+   if(err&&(err.code===307044||(err.type==='http_error'&&err.code===307044))){
+    if(retries<BACKOFF.length)later(BACKOFF[retries++])
+    else{scoreQueued=null;retries=0} // 退避耗尽:本次放弃,下次局末再报
+   }else{scoreQueued=null;retries=0} // 未登录/参数等其他错误:不重试,下次局末自然再报
   })
  }
  function init(){
   const s=has()
   state.env=s&&typeof s.isSupport==='function'?'toy':'off'
  }
- function recordRun(entry){ // 局末上报总分;排行榜展示由平台承担
+ function recordRun(entry){ // 局末上报总分;score 为绝对分,服务端只保留历史最高
   if(state.env!=='toy'||!supported('submitScore'))return
   scoreQueued=entry.total
   if(!state.syncing)later(800)
@@ -45,4 +52,25 @@ const toySync=(()=>{
   get env(){return state.env},
   get platformBoard(){return state.env==='toy'&&supported('submitScore')}, // 平台带榜单时游戏内隐藏本机榜
   get syncing(){return state.syncing},get fail(){return state.fail}}
+})()
+
+// —— App 内安全区适配(官方规范:不要用 env(safe-area-inset-*) 自估,直接读 SDK safeArea) ——
+// 游戏页面全屏绘制,HUD 边距用 CSS 变量 --safe-t/--safe-b 承接;Web 端该变量为 0,CSS env() 兜底不变。
+;(()=>{
+ function apply(s){
+  const r=document.documentElement.style
+  r.setProperty('--safe-t',(s&&s.safeArea&&Number.isFinite(s.safeArea.top)?s.safeArea.top:0)+'px')
+  r.setProperty('--safe-b',(s&&s.safeArea&&Number.isFinite(s.safeArea.bottom)?s.safeArea.bottom:0)+'px')
+ }
+ function start(){
+  const s=typeof window!=='undefined'&&window.toy
+  if(!s||typeof s.isSupport!=='function')return // 非平台环境:交给 CSS env()
+  s.isSupport('getContainerState').then(ok=>{
+   if(!ok)return
+   if(typeof s.getContainerState==='function')s.getContainerState().then(apply).catch(()=>{})
+   if(typeof s.onContainerChange==='function')s.onContainerChange(apply) // 旋转/尺寸变化自动跟进
+  }).catch(()=>{})
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start)
+ else start()
 })()
