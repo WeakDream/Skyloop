@@ -176,11 +176,15 @@ header{top:calc(max(6px,env(safe-area-inset-top)) + 45px)}
 .duel #combatKey:not([hidden]){display:block}
 .duel #combatKey:not([hidden])~#tip{bottom:calc(var(--keySize) + 10px)}
 #combatKey svg{display:block;width:100%;height:100%;pointer-events:none}
-#combatKey[data-action=hammer]{--accent:#ffad53}
-#combatKey[data-action=block]{--accent:#89e7ff}
-#combatKey.lit{--accent:#ffec67;box-shadow:0 0 16px 4px #ffcd46,inset 0 0 0 2px white;background:#965415}
+#combatKey[data-action=ready],#combatKey[data-action=hit]{--accent:#ffde56}
+#combatKey[data-action=dash]{--accent:#7bdcff}
+#combatKey[data-action=cool]{--accent:#ff786a}
+#combatKey[data-action=hit]{box-shadow:0 0 20px 5px #ffcd46, inset 0 0 0 2px white;background:#965415}
 #combatKey g{display:none}
-#combatKey[data-action=hammer] .hammerIcon,#combatKey[data-action=sword] .cutIcon,#combatKey[data-action=block] .blockIcon{display:block}
+#combatKey:is([data-action=sword],[data-action=ready],[data-action=windup],[data-action=swing]) .cutIcon,
+#combatKey[data-action=dash] .dashIcon,#combatKey[data-action=hit] .hitIcon,#combatKey[data-action=cool] .coolIcon{display:block}
+#combatKey[data-action=windup] .cutIcon{transform:rotate(-32deg);transform-origin:center}
+#combatKey[data-action=swing] .cutIcon{transform:rotate(32deg);transform-origin:center}
 @media(max-width:480px){.duel footer{--keySize:76px}.duel #modes button{min-width:40px;padding:9px 7px}}
 @media(max-width:359px){.duel footer{--keySize:68px}.duel #modes button{min-width:36px;padding:8px 4px;font-size:11px}}
 @media(max-height:560px){.duel footer{--keySize:58px}.duel #combatKey:not([hidden])~#tip{bottom:8px;left:calc(50% + 40px);transform:none;font-size:11px;padding:4px 6px}}
@@ -196,21 +200,22 @@ header{top:calc(max(6px,env(safe-area-inset-top)) + 45px)}
 <div class="panel middle boss row"><div class="runner row"><svg viewBox="0 0 48 44" role="img" aria-label="兔子"><g fill="#fff6e5"><ellipse cx="15" cy="13" rx="6" ry="13" transform="rotate(-14 15 13)"/><ellipse cx="33" cy="13" rx="6" ry="13" transform="rotate(14 33 13)"/></g><path d="M13 6L16 17M35 6L32 17" stroke="#ff9990" stroke-width="4" stroke-linecap="round"/><rect x="11" y="36" width="26" height="8" rx="4" fill="#fa5839"/><ellipse cx="24" cy="27" rx="19" ry="14" fill="#fff9ed"/><path d="M16 25v4M32 25v4" stroke="#291f3d" stroke-width="4" stroke-linecap="round"/><ellipse cx="24" cy="31" rx="3" ry="2" fill="#ff7770"/></svg><div><b id="speed"></b><br><small id="base"></small></div></div><svg viewBox="0 0 48 44"><path fill="#ffcd78" d="M14 24Q0 20 2 1L18 15M34 24Q48 20 46 1L30 15"/><path fill="#8564bc" d="M6 27Q6 8 24 8T42 27L36 40H12Z"/><path fill="#301f49" d="M8 21L24 26 40 21 37 35H11Z"/><path fill="#ff5960" d="M12 25L21 28 20 32 14 31M36 25L27 28 28 32 34 31"/></svg><div><div class="row"><b id="bossName"></b></div><div class="row"><div id="hits"></div><small id="count"></small></div></div></div>
 <div class="row tools"><span class="panel row" id="islands" title="家园等级"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><b id="supply"></b></span><button id="audio" title="音乐与音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
 <div id="combo"></div><div id="toast" class="middle"></div>
-<footer><div id="bladeMeter" class="panel"><b id="might"></b><div id="guardTrack"><i></i></div></div><button id="combatKey" type="button" aria-label="按拍落锤" hidden data-action="sword">
+<footer><div id="bladeMeter" class="panel">剑势 <b id="might"></b><div id="guardTrack"><i></i></div></div><button id="combatKey" type="button" aria-label="按住拖刀冲刺，松手挥砍" hidden data-action="sword">
 <svg viewBox="0 0 80 80" aria-hidden="true">
 <circle cx="40" cy="40" r="33" fill="none" stroke="#081e33" stroke-width="6"/>
 <circle id="chargeArc" cx="40" cy="40" r="33" pathLength="100" transform="rotate(-90 40 40)" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/>
 <g class="cutIcon"><path fill="#efffff" d="M28 45L50 19L61 18L60 30L36 52Z"/><path fill="var(--accent)" d="M32 49L61 18L60 30L36 52Z"/>
 <path stroke="#ffa83c" stroke-width="6" stroke-linecap="round" d="M32 47L20 60"/><path stroke="#ffe275" stroke-width="6" stroke-linecap="round" d="M23 38L42 57"/><circle cx="20" cy="60" r="4" fill="#fffab0"/></g>
-<g class="hammerIcon" transform="rotate(38 40 40)"><rect x="36" y="31" width="8" height="34" rx="3" fill="#ffb250"/><rect x="19" y="20" width="42" height="19" rx="4" fill="#e5faff"/><path d="M32 20H48V39H32Z" fill="#729ab7"/><circle cx="40" cy="29" r="4" fill="#ffbf40"/></g>
-<g class="blockIcon"><path d="M16 36H56L66 41L56 46H16Z" fill="white"/><path d="M27 28V54" stroke="#ffbc42" stroke-width="6"/><path d="M33 18L42 28L51 18M33 61L42 52L51 61" stroke="#83eeff" stroke-width="4" fill="none"/></g>
+<g class="dashIcon" fill="none" stroke="#aeffff" stroke-width="7" stroke-linejoin="round"><path d="M22 23L38 40L22 57M41 23L57 40L41 57"/></g>
+<g class="hitIcon"><path fill="#ffed75" stroke="white" stroke-width="3" d="M43 16L20 44H36L31 65L60 33H44L53 16Z"/></g>
+<g class="coolIcon" fill="none" stroke="#ffe8c2" stroke-width="5" stroke-linecap="round"><circle cx="40" cy="40" r="19"/><path d="M40 28V41L49 46"/></g>
 </svg></button><button id="goBattle">拔剑出发</button><button data-board id="openBoard">🏆 排行榜</button><div hidden id="stock" class="panel row"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span>剩余 <b id="left">3/3</b></span></div><button id="startRun"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#17324a"/><path d="M13 9L24 16 13 23Z" fill="#94ffdc"/></svg>开始奔跑<svg viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="#164654" stroke-width="3"><path d="M3 3l6 7-6 7" opacity=".32"/><path d="M11 3l6 7-6 7" opacity=".65"/><path d="M19 3l6 7-6 7"/></svg></button><div id="tip" class="tip">点击跑道放怪</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></footer></div>
 <dialog class="panel" id="loss" aria-labelledby="scoreTitle">
 <h2 id="scoreTitle">本局总分</h2>
 <div id="result"></div>
 <button data-board>排行榜</button><button id="retry" autofocus>再来一局</button>
 </dialog>
-<dialog class="panel" id="menu"><h2>跃环疾驰</h2><label class="mix">背景音乐<input id="musicLevel" type="range" min="0" max="100" value="65"><output id="musicPercent">65%</output></label><div class="combatHelp"><p>锻造 · 听三拍预备，史莱姆滚上铁砧时点按。叠怪连敲两下，护盾连敲三下。越准，铸出的剑越长。</p><p>追击 · 金圈亮起时挥刀，斩掉四只史莱姆。</p><p>抵挡 · 红圈变金时点按举剑，挡住小兔踩击。每挡一次就重铸，成功三次进入下一圈。全程可点屏幕或按空格。</p></div><div class="instructions">
+<dialog class="panel" id="menu"><h2>跃环疾驰</h2><label class="mix">背景音乐<input id="musicLevel" type="range" min="0" max="100" value="65"><output id="musicPercent">65%</output></label><div class="combatHelp"><p>按住剑钮或空格拖刀冲刺，松手向前挥砍。冲刺到头会自动出刀。</p><p>撞到史莱姆会减速。趁它被顶飞时松手追斩，命中就能再次按住冲刺。剑势满后点击家园觉醒。</p><p>小兔沿金圈放怪连跳。冲刺躲过扑击，趁它落到前方挥砍，或追上它击碎结晶。净化跑道，带小兔回家。</p></div><div class="instructions">
 <p><b>连跳</b>点金环放史莱姆，连续踩头加速。</p>
 <p><b>爆气</b>手动连踩 5 次后，连点家园或连按空格。</p>
 <p><b>过关</b>追上并击败魔王，攒满积分进入下一圈。</p>
@@ -717,20 +722,6 @@ function windmillScore(c){
   }
  }
  return {schedule,cue,fx,
-  forgeBeat(i,delay){
-   const t=c.currentTime+delay
-   if(Number.isInteger(i)){
-    kick(t,.17)
-    voice(t,hz([38,45,43,45][i%4]),.35,.1,'triangle')
-   }
-   drum(t,i<3?1450:3200,.12,.095)
-   bell(t,i<3?69:76,.066,.22)
-  },
-  clang(perfect){
-   const t=c.currentTime
-   for(const ratio of [1,2.36,3.71])voice(t,(perfect?784:587)*ratio,.46,.068/ratio,'sine',.002,fx)
-   voice(t,185,.115,.13,'triangle',.002,fx,73)
-  },
   volume(v){music.gain.setTargetAtTime(v,c.currentTime,.03)},
   mute(off){main.gain.setTargetAtTime(off?0:1,c.currentTime,.012)},
   stomp(k,t=c.currentTime){
@@ -1747,7 +1738,7 @@ chooseMode(mode,false);requestAnimationFrame(frame)
  for(const j of [-1,1]){
   const arm=group(ox,j*.38,.89,.71)
   ball(arm,0x733c2c,0,0,.07,.19,.18,.38)
-  ball(arm,0x482c31,0,j*.18,0,.21,.16,.18)
+  ball(grip,0x482c31,0,j*.18,0,.21,.16,.18)
  }
  cyl(grip,wood,0,0,0,.09,.09,1,8)
  box(grip,0xf9ad33,0,.45,0,1.05,.17,.25)
@@ -1790,53 +1781,37 @@ chooseMode(mode,false);requestAnimationFrame(frame)
   const g=slime();root.add(g)
   return {g,a:0,on:false}
  })
- const mark=target.clone(),anvil=group(root),hammer=group(ox,0,1.18,.84)
+ const mark=target.clone()
  root.add(mark)
- cyl(anvil,wood,0,.29,0,.55,.63,.58,8)
- box(anvil,0x293751,0,.65,0,1.34,.18,.84)
- box(anvil,0x445976,0,.92,0,.72,.45,.62)
- box(anvil,0x27334b,0,1.18,0,1.72,.28,.84)
- box(anvil,0xbbe3f9,0,1.34,0,1.74,.08,.85)
- cyl(anvil,0x617995,-1.08,1.17,0,.04,.24,.62,6).rotation.z=pi/2
- const billet=box(anvil,0xff9a24,0,1.45,0,1.55,.16,.4)
- cyl(hammer,wood,0,.71,0,.088,.105,1.69,8)
- box(hammer,0x27334b,0,1.55,0,.86,.63,.68)
- box(hammer,0xffb931,0,1.55,0,.92,.22,.73)
- box(hammer,0xd9f4ff,0,1.55,.35,.83,.56,.11)
- batch(hammer)
- const key=$('combatKey'),arc=$('chargeArc')
- const pattern=[3,4,5,5.5,7,7.5,8]
- const pulses=[0,1,2,...pattern]
- const goalCuts=4,impactTime=1.85
+ const head=calf.children[world.userData.calf.children.indexOf(world.userData.head)]
+ const holdTime=.13,dashTime=1.12,recovery=.78,flight=.46
+ let state,round,hp,crystals,cleansed,energy,held,owner
+ let swing,heavy,power,freeze,noticeText,noticeLeft,attacking,bound
+ let hitTime,moveTime,burstTime,dash,slow,cool,chain,queued,lean,paceNow
+ let hop,comboJumps,aimAt,leapFrom
  const remaining=()=>sectors-cleansed.size
- let round,state,modeTime,moveTime,hp,crystals,cleansed,beat,nextBeat,quality,cuts
- let swing,hitTime,flashTime,feedback,feedbackTime,hop,lift,blocked,fromBoss,owner
- const forgeAngle=()=>hero+.32
- const reach=()=>.55+quality*.035
- const windowSize=()=>.42+quality*.025
- const tier=()=>quality>=9?'金焰剑':quality>=5?'精钢剑':'铁剑'
- function message(t,d=.52){feedback=t;feedbackTime=d}
- function cancel(){owner=null}
- function enter(next){
-  state=next;modeTime=0;swing=lift=feedbackTime=0
-  for(const m of mobs)m.on=false
+ function message(s,d=.72){noticeText=s;noticeLeft=d}
+ function cancel(){owner=null;held=dash=slow=queued=0}
+ function spawnMob(a){
+  const m=mobs.find(o=>!o.on)
+  if(m)Object.assign(m,{a,on:true,fly:0,age:0,squash:0})
+  return m
  }
- function forge(){
-  enter('forge');quality=cuts=nextBeat=0;beat=.65-round*.035
-  boss=hero+2.5
-  pattern.forEach((tick,i)=>{
-   const due=tick*beat
-   Object.assign(mobs[i],{due,on:true,hit:false,a:forgeAngle()+due,stack:i===3,shield:i>=4})
-  })
+ function planJump(){
+  const duration=.86-.025*round
+  hop={t:0,duration,from:boss,to:boss+duration*(1.29+round*.065+Math.min(3,comboJumps)*.095),placed:false}
  }
  function startRound(){
-  stage=chapterEnd-1-round;hero=2.17;centerView()
-  hp=crystals=3;cleansed=new Set()
-  hitTime=moveTime=flashTime=0;blocked=false
+  stage=chapterEnd-1-round;hero=2.17;boss=hero-3.8;centerView()
+  hp=3;crystals=3;energy=0;cleansed=new Set()
+  cancel();cool=chain=lean=swing=power=freeze=noticeLeft=attacking=hitTime=moveTime=burstTime=comboJumps=0
+  heavy=false;bound=null;state='run';phase='duel';paceNow=.72
+  for(const m of mobs)m.on=false
+  for(const a of [.69,1.65,2.62])spawnMob(hero+a).age=1
+  planJump()
   zoom=1;projection();cam.zoom=1;cam.position.set(0,36,31)
-  phase='duel';forge()
  }
- function restart(){round=0;startRound();state='ready';phase='ready';draw()}
+ function restart(){startRound();state='ready';phase='ready';draw()}
  function change(second){
   if(second===returnMode)return
   cancel();returnMode=second
@@ -1860,106 +1835,180 @@ chooseMode(mode,false);requestAnimationFrame(frame)
  function start(){
   if(paused)return
   sound()
-  if(['ready','lost','won'].includes(state)){round=0;startRound()}
+  if(state==='ready'||state==='lost'||state==='won'){
+   round=0;startRound();message('斩碎污染 · 带小兔回家',1.3)
+  }
  }
- function nearest(){
-  let best=null
-  for(const m of mobs)if(m.on&&(!best||Math.abs(m.due-modeTime)<Math.abs(best.due-modeTime)))best=m
-  return best
+ function cleanse(a,width){
+  const mid=Math.round(wrap(a)/stepAngle)
+  for(let k=-width;k<=width;k++)cleansed.add((mid+k+sectors)%sectors)
+ }
+ function purify(){
+  if(!crystals)return
+  crystals--;freeze=.14;burstTime=.55;cleanse(hero,4)
+  tone(880,.25);tone(1318,.32,'triangle',.08)
+  message(crystals?'击碎结晶！':'小兔已净化',1)
+ }
+ const canHitBoss=()=>crystals>0&&(!bound||bound.vulnerable&&bound.t>.47)&&(!attacking||attacking<.28)
+ const inReach=(a,reach)=>diff(a,hero)>=-.16&&diff(a,hero)<=reach
+ function bounceAhead(dist,height,vulnerable=false){
+  bound={t:0,start:boss,dist,height,vulnerable};attacking=0;hop=null;comboJumps=0
+ }
+ function slash(){
+  heavy=!!(dash||power)
+  const reach=heavy?1.04:.56
+  swing=.29;dash=slow=held=queued=0
+  tone(heavy?140:230,.14,'triangle')
+  let count=0
+  for(const m of mobs){
+   if(!m.on||!inReach(m.a,reach))continue
+   m.on=false;count++;cleanse(m.a,heavy?3:1)
+  }
+  if(count){
+   energy=Math.min(5,energy+count)
+   soundtrack?.stomp(energy)
+   freeze=.034;cleanse(hero,2)
+  }
+  const bossHit=canHitBoss()&&inReach(boss,reach)
+  if(bossHit){
+   purify();bounceAhead(2.05,3.3)
+  }
+  if(count||bossHit){
+   cool=0;chain++
+   if(!bossHit)message((chain>1?chain+' 连斩':'命中')+' · 再冲！',.55)
+  }else{
+   chain=0
+   if(heavy&&!power)cool=recovery
+  }
+ }
+ const key=$('combatKey'),arc=$('chargeArc')
+ const actionLabels={sword:'按住拖刀冲刺',windup:'准备冲刺',dash:'冲刺中，松手挥砍',hit:'松手斩击',cool:'冲刺恢复中',ready:'可继续冲刺',swing:'挥剑中'}
+ function updateKey(){
+  key.hidden=state!=='run'
+  if(key.hidden)return
+  let action=chain||power?'ready':'sword',fraction=chain?1:0
+  if(dash){action=slow?'hit':'dash';fraction=dash/dashTime}
+  else if(swing>.14){action='swing';fraction=(.29-swing)/.15}
+  else if(cool){action='cool';fraction=1-cool/recovery}
+  else if(owner!==null){action='windup';fraction=held/(chain?.075:holdTime)}
+  if(key.dataset.action!==action){
+   key.dataset.action=action
+   key.setAttribute('aria-label',actionLabels[action])
+  }
+  arc.setAttribute('stroke-dashoffset',100*(1-unit(fraction)))
  }
  function press(e){
   if(paused||owner!==null||e&&e.button!==0)return
-  if(phase!=='duel'){start();return}
-  if(swing>.055||lift>0)return
-  owner=e?e.pointerId:'key'
+  if(state!=='run'){start();return}
+  if(energy===5&&!power&&e&&e.currentTarget!==key&&inHome(e)){
+   energy=0;power=5;cool=0;burstTime=.6;message('大地觉醒！');soundtrack?.cue('rush');return
+  }
+  owner=e?e.pointerId:'key';held=queued=0
   if(e)e.currentTarget.setPointerCapture(e.pointerId)
-  if(state==='forge'){
-   swing=.28
-   const m=nearest(),delta=m?modeTime-m.due:Infinity
-   if(Math.abs(delta)>.19){tone(135,.09);message(delta<0?'早了':'晚了',.27);return}
-   const perfect=Math.abs(delta)<=.086
-   m.on=false;m.hit=true;quality+=perfect?2:1;flashTime=.32
-   message(perfect?'完美！ +2':'锻打 +1',.38)
-   soundtrack?.clang(perfect)
-  }else if(state==='chase'){
-   swing=.32;tone(168,.13,'triangle')
-   const m=mobs.find(m=>m.on&&m.a-hero>=-.14&&m.a-hero<=reach())
-   if(m){
-    m.on=false;cuts++;flashTime=.24
-    soundtrack?.stomp(cuts+2);message(cuts+' 连斩',.36)
-    if(cuts===goalCuts){fromBoss=boss;enter('guard');soundtrack?.cue('strike')}
-   }
-  }else if(state==='guard'){
-   lift=windowSize();tone(432,.12,'triangle')
-   if(impactTime-modeTime>lift){lift=Math.min(.29,impactTime-modeTime-.01);message('早了，等金圈',.28)}
+ }
+ function release(id){
+  if(owner!==id)return
+  owner=null
+  if(state==='run'&&!paused){
+   if(swing>.14)queued=true
+   else slash()
   }
- }
- function release(id){if(owner===id)cancel()}
- function pad(a){
-  const m=mobs.find(m=>!m.on)
-  if(m)Object.assign(m,{a,on:true,stack:false,shield:false})
- }
- function chase(){
-  enter('chase');hop=0;boss=hero+2.5
-  pad(hero+1.25);message(tier()+' · 出炉！',.72)
-  soundtrack?.cue('move')
- }
- function impact(){
-  blocked=lift>0
-  enter('rebound')
-  if(blocked){
-   crystals--;flashTime=.48;soundtrack?.clang(true)
-   const end=Math.round(sectors*(3-crystals)/3)
-   while(cleansed.size<end)cleansed.add((Math.round(2.17/stepAngle)+cleansed.size)%sectors)
-   message(crystals?'挡住了！回炉再铸':'净化完成！',1)
-  }else{
-   hp--;hitTime=.42;tone(98,.38,'sawtooth');message('踩击命中 · 回炉再铸',1)
-  }
+  held=0
  }
  function step(dt){
-  if(phase!=='duel')return
-  time+=dt;modeTime+=dt
-  swing=Math.max(0,swing-dt);lift=Math.max(0,lift-dt)
-  hitTime=Math.max(0,hitTime-dt);flashTime=Math.max(0,flashTime-dt);feedbackTime-=dt
-  if(state==='forge'){
-   for(const m of mobs)if(m.on){
-    m.a=forgeAngle()+Math.max(0,m.due-modeTime)
-    if(modeTime>m.due+.19){m.on=false;message('漏拍',.23)}
-   }
-   if(modeTime>pattern[pattern.length-1]*beat+.46)chase()
-  }else if(state==='chase'){
-   const speed=1.36+.075*round
-   hero+=speed*dt;boss=hero+2.5;hop+=speed*dt/1.25
-   if(mode==='E')turn=hero-1.19
-   if(hop>=1){hop--;pad(boss-1.25)}
-   for(const m of mobs)if(m.on&&m.a<hero-.14){m.on=false;message('下一只',.25)}
-  }else if(state==='guard'){
-   boss=fromBoss+(hero-fromBoss)*smooth(unit(modeTime/impactTime))
-   if(modeTime>=impactTime)impact()
-  }else if(state==='rebound'){
-   boss=hero+2.5*smooth(unit(modeTime/1.12))
-   if(modeTime>=1.12){
-    if(!hp){state='lost';phase='down'}
-    else if(!crystals){enter('move');soundtrack?.cue('move')}
-    else forge()
-   }
-  }else if(state==='move'){
-   moveTime=modeTime
+  if(state!=='run'&&state!=='move')return
+  if(freeze>0){freeze=Math.max(0,freeze-dt);return}
+  time+=dt
+  if(state==='move'){
+   moveTime+=dt
    if(moveTime>=2.4){
     if(round===chapterEnd-1){state='won';phase='won';moveTime=0}
-    else{round++;startRound()}
+    else{round++;startRound();message('向内圈进发')}
    }
+   return
+  }
+  noticeLeft-=dt;hitTime=Math.max(0,hitTime-dt);burstTime=Math.max(0,burstTime-dt)
+  swing=Math.max(0,swing-dt);power=Math.max(0,power-dt)
+  cool=Math.max(0,cool-dt);slow=Math.max(0,slow-dt)
+  if(queued&&swing<=.14)slash()
+  if(owner!==null&&!dash){
+   held+=dt
+   if(held>=(chain?.075:holdTime)&&!cool&&swing<=(chain?.19:.14)){
+    dash=dashTime;swing=0;tone(310,.09,'triangle')
+   }
+  }
+  lean+=((dash?1:0)-lean)*(1-Math.exp(-18*dt))
+  const speed=slow?.67:dash?(power?3.4:2.73):power?2.18:.72
+  paceNow+=(speed-paceNow)*(1-Math.exp(-dt*(slow?35:14)))
+  hero+=paceNow*dt
+  if(mode==='E')turn=hero-1.19
+  if(dash||power||!crystals)cleanse(hero,0)
+  for(const m of mobs){
+   if(!m.on)continue
+   m.age+=dt;m.squash=Math.max(0,m.squash-dt)
+   if(m.fly){
+    m.fly=Math.max(0,m.fly-dt)
+    m.a=m.from+.68*(1-(m.fly/flight)**2)
+   }else if(dash&&inReach(m.a,.23)&&diff(m.a,hero)>-.04){
+    m.from=m.a;m.fly=flight;slow=.43;paceNow=.79
+    tone(105,.11,'triangle')
+   }
+  }
+  // Auto-finish at the end of a charge. A new press spends the earned dash.
+  if(dash){
+   if(dash<=dt){owner=null;slash()}
+   else dash-=dt
+  }
+  if(bound){
+   bound.t+=dt
+   const f=unit(bound.t/.78)
+   boss=bound.start+(hero+bound.dist-bound.start)*smooth(f)
+   if(f>=1){
+    boss=hero+bound.dist-tau;bound=null
+    if(hp<=0){state='lost';phase='down';cancel();return}
+    if(crystals)planJump()
+   }
+  }else if(!crystals){
+   boss=hero+.9
+  }else if(attacking){
+   attacking=Math.max(0,attacking-dt)
+   boss=leapFrom+(aimAt-leapFrom)*(1-attacking/.8)
+   if(!attacking){
+    if(hero-boss<.32&&!dash&&!power){
+     hp--;hitTime=.42;chain=0;tone(100,.23,'sawtooth');message('受击！')
+    }else message('闪过扑击！')
+    bounceAhead(.76,2.45,true)
+   }
+  }else if(hero-boss>=tau-.15){
+   purify();bounceAhead(1.82,2.9)
+  }else{
+   hop.t+=dt
+   const f=unit(hop.t/hop.duration)
+   boss=hop.from+(hop.to-hop.from)*f
+   if(!hop.placed&&f>=.42){
+    hop.placed=true
+    if(!mobs.some(m=>m.on&&Math.abs(diff(m.a,hop.to))<.22))spawnMob(hop.to)
+   }
+   if(f>=1){
+    const pad=mobs.find(m=>m.on&&!m.fly&&Math.abs(diff(m.a,boss))<.22)
+    if(pad){
+     comboJumps++
+     if(comboJumps%2===1)pad.squash=.35
+     else pad.on=false
+     tone(410+Math.min(5,comboJumps)*55,.08,'triangle')
+    }else comboJumps=0
+    if(hero-boss<=1.02){
+     attacking=.8;leapFrom=boss;aimAt=hero+.68;hop=null;tone(330,.17,'triangle')
+    }else planJump()
+   }
+  }
+  if(!crystals&&!remaining()&&!bound){
+   state='move';cancel();moveTime=0;power=0;soundtrack?.cue('move')
   }
  }
  function music(){
   if(!soundtrack||paused||document.hidden)return
-  if(state==='forge'){
-   // Schedule only the upcoming beat so pause and restart remain responsive.
-   while(nextBeat<pulses.length&&pulses[nextBeat]*beat-modeTime<=.105){
-    const tick=pulses[nextBeat++]
-    soundtrack.forgeBeat(tick,Math.max(0,tick*beat-modeTime))
-   }
-  }else soundtrack.schedule({mode:state==='chase'?'run':state==='guard'?'rush':'ready',combo:cuts,danger:state==='guard'?1:0})
+  soundtrack.schedule({mode:state==='run'?((power||dash)?'rush':'run'):state==='move'?'move':'ready',combo:energy,danger:attacking?1:0})
  }
  function draw(){
   const moving=state==='move',f=unit(moveTime/2.4)
@@ -1985,63 +2034,49 @@ chooseMode(mode,false);requestAnimationFrame(frame)
    m.material.color.setHex(cleansed.has(i)?0x48ebbb:i%2?0x722ba0:0x8742c0)
    m.material.opacity=cleansed.has(i)?.45:.71
   }
-  const forging=state==='forge'||state==='ready',running=state==='chase',defending=state==='guard'
-  const left=impactTime-modeTime,hot=defending&&left<=windowSize()
-  const strike=forging?swing/.28:swing/.32
-  const stride=running?sin(time*20):0,rr=R*(1-.31*sin(f*pi)**2)
+  const cut=1-swing/.29
+  const stride=state!=='run'?0:sin(time*23)
+  const rr=R*(1-.31*sin(f*pi)**2)
   at(ox,viewAngle(hero),rr,.15+Math.abs(stride)*.14+sin(pi*f)*2.6)
   ox.rotation.y=heading(viewAngle(hero))
-  hooves.forEach((foot,i)=>foot.position.z=.25+.31*stride*(i?1:-1))
-  calf.rotation.x=.08+strike*.18+stride*.065
-  calf.rotation.y=running?.82*sin(pi*strike):0
-  hammer.visible=anvil.visible=forging;grip.visible=!forging
-  hammer.rotation.x=.23+1.23*smooth(unit(strike*1.55))
-  at(anvil,viewAngle(forgeAngle()),R,.12)
-  anvil.rotation.y=heading(viewAngle(forgeAngle()))
-  billet.scale.x=.28+.72*quality/14
-  billet.material.color.setHex(quality>=9?0xffed69:0xff8c24)
+  hooves.forEach((foot,i)=>{
+   const swingStep=stride*(i?1:-1)
+   foot.position.z=.25+.32*swingStep
+   foot.position.y=.11+.14*Math.max(0,swingStep)
+  })
+  calf.rotation.x=.08+lean*.36+stride*.04
+  head.rotation.x=.87*lean
+  calf.rotation.z=stride*.055
+  calf.rotation.y=swing?.74*sin(pi*cut):0
   grip.rotation.order='YXZ'
-  grip.rotation.y=lift?1.57:running&&swing?1.75-3.42*strike:-.62
-  grip.rotation.x=lift?pi/2:running&&swing?1.38:.71+stride*.04
-  grip.position.set(lift?-1.42:0,lift?2.48:.98,lift?.26:.94)
-  grip.scale.setScalar(.84+quality*.038)
-  const air=defending?5.3*sin(pi*unit(modeTime/impactTime))+(lift?2.78:1.85)*unit(modeTime/impactTime):state==='rebound'?3.6*sin(pi*unit(modeTime/1.12))+(blocked?2.78:1.85)*(1-unit(modeTime/1.12)):running?1.88*sin(pi*hop):.28*Math.abs(sin(time*4))
-  at(rabbit,viewAngle(boss),R,.17+air)
-  rabbit.rotation.y=heading(viewAngle(boss))+(running?0:pi)
-  rabbit.rotation.x=defending?.42:0
-  mark.visible=forging||running
+  grip.rotation.y=swing?-2.72+4.15*smooth(Math.min(1,cut*1.5)):-.54-2.18*lean
+  grip.rotation.x=swing?1.38:.92+.89*lean+stride*.04
+  grip.position.set(-.79*lean,.97-.16*lean,.94-.7*lean)
+  grip.scale.setScalar(power?1.38:1)
+  const jump=hop?unit(hop.t/hop.duration):0
+  const airborne=bound?bound.height*sin(pi*unit(bound.t/.78)):attacking?3.2*sin(pi*attacking/.8):crystals?2.05*sin(pi*jump):.64*Math.abs(sin(time*6))
+  mark.visible=!!hop&&state==='run'
   if(mark.visible){
-   at(mark,viewAngle(forging?forgeAngle():hero+reach()*.47),R,.17)
-   mark.rotation.y=time*2;mark.scale.setScalar(forging?1.32:1.13)
+   at(mark,viewAngle(hop.to),R,.16)
+   mark.rotation.y=time*2;mark.scale.setScalar(1+.09*sin(time*9))
   }
+  at(rabbit,viewAngle(boss),R,.17+airborne)
+  rabbit.rotation.y=heading(viewAngle(boss))
+  rabbit.rotation.x=attacking?-.45:bound?.38:.24*cos(jump*pi)
   rabbit.scale.setScalar(crystals?1.36:1)
   infected.visible=crystals>0
   for(const [mat,original] of curseMaterials){
    mat.color.copy(original)
    if(!crystals)mat.color.lerp(restoredFur,.78)
   }
-  const next=forging?nearest():null
-  const upcoming=next?next.due-modeTime:99
-  const visible=[]
-  for(const [i,m] of mobs.entries()){
-   m.g.visible=m.on&&(forging||running)
+  for(const m of mobs){
+   m.g.visible=m.on&&!moving
    if(!m.g.visible)continue
-   let a=m.a,h=.16
-   if(forging){
-    const first=m.stack?mobs[2]:m.shield?mobs.find(o=>o.on&&o.shield):m
-    if(m.shield&&m!==first){m.g.visible=false;continue}
-    if(m.shield||m.stack)a=(m.stack?mobs[2]:mobs[4]).a
-    if(m.stack&&!first.on)h+=.94*unit((m.due-modeTime)/(beat*.5))
-    if(m.stack&&first.on)h+=.94
-    const dist=Math.abs(a-forgeAngle())
-    h+=1.47*smooth(unit(1-dist/.46))
-   }
-   const roll=forging?-Math.max(0,a-forgeAngle()-.24)*6:0
-   h+=.41*(1-cos(roll))
-   at(m.g,viewAngle(a),R,h)
-   m.g.rotation.set(roll,heading(viewAngle(a))+pi,0,'YXZ')
-   m.g.scale.setScalar(m.shield?1.34:1.06)
-   visible.push([m,a,h])
+   const loft=sin(pi*m.fly/flight)
+   at(m.g,viewAngle(m.a),R,.12+1.7*loft)
+   m.g.rotation.x=loft*1.2
+   m.g.scale.setScalar(.18+.82*smooth(unit(m.age/.14)))
+   m.g.scale.y*=1+.14*sin(time*5+m.a)-.24*loft-.73*(m.squash/.35)**2
   }
   waves.position.x=sin(time*.57)*.45
   render.render(scene,cam)
@@ -2052,57 +2087,80 @@ chooseMode(mode,false);requestAnimationFrame(frame)
    ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke()
   }
   ctx.lineCap='round'
-  if(forging){
-   const [ax,ay]=point(forgeAngle(),1.71)
-   const onBeat=Math.abs(upcoming)<=.19
-   oval(ax,ay,u*(.9+unit(upcoming/beat)*.92),onBeat?'#ffef57':'#ffb956',onBeat?5:2)
-   for(const [m,a,h] of visible){
-    const [mx,my]=point(a,h+.49)
-    if(m.shield){
-     oval(mx,my,u*.91,'#72eeff',3,1,1)
-     label('盾 ×'+mobs.filter(o=>o.on&&o.shield).length,mx,my-u*1.13,'#82faff',13)
-    }else if(m.stack&&mobs[2].on)label('双击',mx,my-u*.98,'#fff5a0',13)
+  if(dash){
+   if(slow){
+    const f=1-slow/.43
+    const [cx,cy]=point(hero+.22,.79)
+    ctx.save();ctx.globalAlpha=1-f
+    ctx.strokeStyle='#fff696';ctx.lineWidth=3
+    for(let i=0;i<8;i++){
+     const a=i*pi/4,r=u*(.18+f*1.3)
+     ctx.beginPath();ctx.moveTo(cx+r*cos(a),cy+r*sin(a))
+     ctx.lineTo(cx+(r+.36*u)*cos(a),cy+(r+.36*u)*sin(a));ctx.stroke()
+    }
+    ctx.restore()
    }
-   const dots=pattern.length,space=Math.min(29,W/12)
-   for(let i=0;i<dots;i++){
-    const m=mobs[i]
-    ctx.fillStyle=m===next?'#fff59a':m.on?'#d4fcff':m.hit?'#ffbd34':'#7b8596'
-    ctx.beginPath();ctx.arc(W/2+(pattern[i]-5.5)*space,H*.46,m===next?7:4,0,tau);ctx.fill()
-    ctx.strokeStyle='#293151';ctx.lineWidth=2;ctx.stroke()
-   }
-  }
-  if(running){
-   for(const [m,a] of visible)if(a-hero<=reach()){
-    const [mx,my]=point(a,.17)
-    oval(mx,my,u*.82,'#ffed65',3)
+   for(const side of [-1,1]){
+    ctx.beginPath()
+    for(let i=0;i<12;i++){
+     const [a,b]=point(hero-i*.039,.34,R+side*(.56+i*.024))
+     if(!i)ctx.moveTo(a,b);else ctx.lineTo(a,b)
+    }
+    ctx.strokeStyle=slow?'#ffe083':'#9bfbff';ctx.lineWidth=3;ctx.stroke()
    }
   }
-  if(defending){
-   oval(x,y,u*(1.1+left*1.6),hot?'#ffe357':'#ff7170',4)
-   if(lift)oval(x,y-2*u,1.35*u,'#c4fcff',4)
-   label(hot?'举剑！':'小兔踩击',W/2,H*.45,hot?'#ffef76':'#ffe1db',24)
+  if(crystals){
+   if(mark.visible){
+    const [mx,my]=point(hop.to,1.48)
+    label(hop.placed?'踩！':'放怪 ↓',mx,my,'#fff299',13)
+    if(comboJumps)label(comboJumps+' 连跳',bx,by+1.45*u,'#fff299',12)
+   }
+   oval(bx,by,u*.79,'#470c6888',5)
+   const [ax,ay]=point(boss,airborne+2.9)
+   label('◆'.repeat(crystals),ax,ay,'#ff99ff',12)
   }
-  if(flashTime>0){
-   const [sx,sy]=point(forging?forgeAngle():hero,forging?1.84:1.2)
-   ctx.save();ctx.globalAlpha=unit(flashTime*4)
+  if(state==='run'){
+   const reach=dash||power?1.04:.56
+   for(const m of mobs)if(m.on&&inReach(m.a,reach)){
+    const [mx,my]=point(m.a,.15)
+    oval(mx,my,.73*u,'#fff49c',2)
+   }
+   if(canHitBoss()&&inReach(boss,reach))oval(bx,by,u*1.12,'#ffe071',3)
+  }
+  if(attacking){
+   const [tx,ty]=point(aimAt,.14)
+   oval(tx,ty,u*(1.15+attacking*1.95),'#ff577f',3)
+   label('冲刺躲避！',tx,ty-2*u,'#ffdf84',15)
+  }
+  ctx.shadowBlur=0
+  if(swing){
+   const length=heavy?1.04:.56
+   for(let i=0;i<15;i++){
+    const v=(i+1)/15,a=hero+length*v
+    const [sx,sy]=point(a,.86+sin(pi*v)*.49,R+(cut-.5)*2.7*v)
+    if(!i){ctx.beginPath();ctx.moveTo(x,y-u)}
+    ctx.lineTo(sx,sy)
+   }
+   ctx.globalAlpha=1-cut
+   ctx.lineWidth=heavy?15:9;ctx.strokeStyle=heavy?'#ffaa31':'#50caff';ctx.stroke()
+   ctx.lineWidth=4;ctx.strokeStyle='#fffbd0';ctx.stroke();ctx.globalAlpha=1
+  }
+  if(burstTime){
+   ctx.globalAlpha=Math.min(1,burstTime*3)
+   oval(x,y,u*(1+(.6-burstTime)*9),'#ffe761',4)
    for(let i=0;i<16;i++){
-    const a=i*tau/16,r=u*(.48-flashTime)*(3+i%3)
-    ctx.strokeStyle=i%2?'#ffb032':'#ffffb6';ctx.lineWidth=3
-    ctx.beginPath();ctx.moveTo(sx+r*cos(a),sy+r*sin(a))
-    ctx.lineTo(sx+(r+.4*u)*cos(a),sy+(r+.4*u)*sin(a));ctx.stroke()
+    const a=i*tau/16,r=u*(.6-burstTime)*7
+    ctx.beginPath();ctx.moveTo(x+cos(a)*r,y+sin(a)*r)
+    ctx.lineTo(x+cos(a)*(r+u*.6),y+sin(a)*(r+u*.6));ctx.stroke()
    }
-   ctx.restore()
+   ctx.globalAlpha=1
   }
-  if(running&&swing){
-   ctx.beginPath()
-   for(let i=0;i<=14;i++){
-    const v=i/14,[a,b]=point(hero+reach()*v,.94,R+1.3*sin(pi*v))
-    if(!i)ctx.moveTo(a,b);else ctx.lineTo(a,b)
-   }
-   ctx.strokeStyle=quality>=9?'#ffb834':'#76eaff';ctx.lineWidth=9*strike;ctx.stroke()
-   ctx.strokeStyle='white';ctx.lineWidth=4*strike;ctx.stroke()
+  if(state==='run'&&(energy===5||power)){
+   const [cx,cy]=point(0,0,0)
+   oval(cx,cy,u*6,'#ffe771',4,power?power/5:1)
+   if(!power)label('点击觉醒',cx,cy+u*2.55,'#ffed8e',16)
   }
-  if(feedbackTime>0)label(feedback,W/2,H*.39,'#ffed8d',20)
+  if(noticeLeft>0&&!attacking&&!slow&&state==='run')label(noticeText,W/2,H*.33,'#fff198',19)
   if(moving||state==='won'||state==='lost'){
    ctx.fillStyle='#19224555';ctx.fillRect(0,0,W,H)
    label(moving?chapters[stage]+' · 净化完成':state==='won'?'风车又转起来了':'小牛倒下了',W/2,H*.38,'#fff5ba',23)
@@ -2111,21 +2169,16 @@ chooseMode(mode,false);requestAnimationFrame(frame)
   $('region').textContent=chapters[stage]
   $('purity').textContent=Math.round(100*(1-taint))+'%'
   $('cleanTrack').firstElementChild.style.width=(1-taint)*100+'%'
+  $('guardTrack').firstElementChild.style.width=(cool?1-cool/recovery:dash?dash/dashTime:1)*100+'%'
   $('life').textContent='♥'.repeat(hp)+'♡'.repeat(3-hp)
   $('curse').textContent='◆'.repeat(crystals)+'◇'.repeat(3-crystals)
-  $('might').textContent=forging?'锻造 '+quality+'/14':running?'追击 '+cuts+'/'+goalCuts:tier()
-  $('guardTrack').firstElementChild.style.width=100*(forging?quality/14:running?cuts/goalCuts:defending?unit(1-left/impactTime):1)+'%'
-  key.hidden=phase!=='duel'||!(forging||running||defending)
-  const hotKey=hot||forging&&Math.abs(upcoming)<=.19||running&&visible.some(([,a])=>a-hero<=reach())
-  key.dataset.action=forging?'hammer':running?'sword':'block'
-  key.classList.toggle('lit',!!hotKey)
-  key.setAttribute('aria-label',forging?'落锤':running?'挥剑':'举剑格挡')
-  arc.setAttribute('stroke-dashoffset',100*unit(forging?upcoming/beat:running?swing/.32:left/impactTime))
+  $('might').textContent=power?power.toFixed(1)+'s':energy+'/5'
+  updateKey()
   const button=$('goBattle')
-  button.hidden=phase==='duel'
-  button.textContent=state==='ready'?'开炉打铁':state==='won'?'重温归途':'再战一次'
-  $('tip').className='tip'+(hotKey?' hot':'')
-  $('tip').textContent=state==='ready'?'金圈收紧时，按拍落锤':forging?(next?.shield?'破盾 · 连敲三拍':next===mobs[2]||next?.stack?'叠怪 · 连敲两拍':next?'史莱姆到砧上时点锤':'淬火出炉'):running?'追击 · 亮金圈时挥刀':defending?(hot?'现在点按举剑！':'等红圈变金再点按'):state==='lost'?'举剑可以挡住踩击':state==='won'?'你和小兔回到了风车岛':moving?'前往内圈':'重新铸剑'
+  button.hidden=state==='run'||moving
+  button.textContent=state==='ready'?'拔剑出发':state==='won'?'重温归途':'再战一次'
+  $('tip').className='tip'+(attacking?' warn':slow||chain||power?' hot':'')
+  $('tip').textContent=state==='won'?'你和小兔一起回到了风车岛':state==='lost'?'小兔扑击时，按住冲刺':moving?'驱散污染 · 返回家园':slow?'撞飞！松手追斩':attacking?'按住冲刺躲避':dash?'松手向前挥砍':cool?'冲刺恢复中 · 可提前按住':chain?'命中！按住继续冲刺':!crystals?'冲刺净化剩余路段':energy===5?'点击家园觉醒':'按住拖刀冲刺 · 松手挥砍'
  }
  $('outward').onclick=()=>change(false)
  $('returning').onclick=()=>change(true)
