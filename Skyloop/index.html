@@ -176,23 +176,6 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
  html[data-toy-package] #islands{padding:5px;min-height:36px;font-size:12px}
  html[data-toy-package] #islands svg{width:20px}
 }
-/* 用户指定：半屏近方形视口，互动按钮可见宽高为上一版的 50%。
-   以每枚按钮的原中心缩放，已经确认的位置不重排；数据卡不缩放。
-   视角切换整组缩放一次，避免子按钮二次缩放。 */
-@media(orientation:portrait) and (min-aspect-ratio:3/4) and (max-height:600px){
- html[data-toy-package] button{scale:0.5;transform-origin:center}
- html[data-toy-package] #modes{scale:0.5;transform-origin:center}
- html[data-toy-package] #modes button{scale:1}
-}
-@supports not (scale:0.5){
- @media(orientation:portrait) and (min-aspect-ratio:3/4) and (max-height:600px){
-  html[data-toy-package] button{transform:scale(0.5);transform-origin:center}
-  html[data-toy-package] button:active{transform:translateY(1.5px) scale(0.5)}
-  html[data-toy-package] #modes{transform:scale(0.5);transform-origin:center}
-  html[data-toy-package] #modes button{transform:none}
-  html[data-toy-package] #modes button:active{transform:translateY(3px)}
- }
-}
 </style>
 <canvas id="game"></canvas><canvas id="fx"></canvas><div class="hud">
 <header><div class="panel stage">

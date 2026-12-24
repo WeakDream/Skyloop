@@ -135,7 +135,7 @@ def run():
                   stageRight:box('.stage').right,toolsLeft:box('.tools').left,bossTop:box('.boss').top,
                   headerBottom:box('header').bottom,boardRight:box('#openBoard').right,modesLeft:box('#modes').left};
         }""")
-        near(boxes['audio'],19,'half touch button at 50%')
+        near(boxes['audio'],38,'half touch button')
         near(boxes['total'],18,'half total font')
         assert boxes['stageRight']+1 <= boxes['toolsLeft']
         assert boxes['bossTop'] >= boxes['headerBottom']+2
