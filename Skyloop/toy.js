@@ -13,6 +13,16 @@ const toySync=(()=>{
   catch(e){return Promise.reject(e)}
  }
  const submit=n=>sdkCall('submitScore',[n])
+ // 自由文本输入安全检测(平台准入要求):昵称等自由文本在读取/保存前必须过审。
+ // 放行条件按平台规范:status==='ok' && passed===true;检测不可用时不放行,回退默认昵称。
+ async function safeText(text,scene){
+  const s=has()
+  if(!s||typeof s.checkInputSafety!=='function')return false
+  try{
+   const r=await sdkCall('checkInputSafety',[{text,scene}])
+   return !!(r&&r.status==='ok'&&r.passed===true)
+  }catch{return false}
+ }
  // —— 上报队列:防抖合并 + 指数退避(307044 频控等) ——
  let scoreQueued=null,retries=0,timer=0
  const BACKOFF=[1000,2000,4000]
@@ -41,7 +51,7 @@ const toySync=(()=>{
  }
  function queueSave(){} // 兼容旧调用点:本机数据(昵称/成绩)不上云
  function note(){return'保存在当前浏览器 · 按累计积分取前 10 名'}
- return{init,recordRun,queueSave,note,
+ return{init,recordRun,queueSave,note,safeText,
   get env(){return state.env},
   get platformBoard(){return state.env==='toy'&&supported('submitScore')}, // 平台带榜单时游戏内隐藏本机榜
   get syncing(){return state.syncing},get fail(){return state.fail}}

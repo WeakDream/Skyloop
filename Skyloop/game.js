@@ -897,10 +897,20 @@ for(const trigger of document.querySelectorAll('[data-board]'))trigger.onclick=(
  renderBoard()
  $('board').showModal()
 }
-$('nickname').oninput=()=>{
- runnerName=$('nickname').value.trim()||'小兔'
+$('nickname').oninput=async()=>{
+ const text=$('nickname').value.trim()||'小兔'
+ // Toy 准入:自由文本(昵称)在读取/保存前过 checkInputSafety,不通过则回退默认昵称
+ if(toySync.env==='toy'){
+  const passed=await toySync.safeText(text,'nickname')
+  if(!passed){
+   runnerName='小兔';$('nickname').value='小兔'
+   $('boardNote').textContent='昵称未通过安全检测，已回退为默认昵称'
+   return
+  }
+ }
+ runnerName=text
  if(lastEntry)lastEntry.name=runnerName
- saveBoard();toySync.queueSave() // 昵称修改防抖同步
+ saveBoard()
  renderBoard()
 }
 $('closeBoard').onclick=()=>$('board').close()
