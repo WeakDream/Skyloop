@@ -49,9 +49,8 @@ function house(g,x,z,s,ang){
  box(p,wood,0,.34,.63,.43,.7,.05);box(p,0x633b34,.43,1.53,-.27,.21,.74,.23)
  for(let j of [-1,1])box(p,0x34778e,j*.48,.56,.63,.24,.28,.04)
 }
-const homeScale=.52
-function island(l,old){
- let p=group(scene),g=group(p),t=l%3,grass=[0x8fd742,0xc7ce46,0x84dfc2][t]
+function island(){
+ let p=group(scene),g=group(p),t=0,grass=0x8fd742
  for(let [r,y,c] of [[11,-1.31,0x40dace],[10.55,-1.25,0xb5ffee],[10.23,-1.17,0xffda83],[9.99,-.96,0x9b5838],[9.96,-.62,0xc87b42],[10,-.48,0x669631],[10,-.395,0x15bfce],[5.58,-.225,0xba793d],[5.52,-.17,grass]])
  cyl(g,c,0,y,0,r,r,.31,80)
  // Recessed water channel with two distinct banks.
@@ -61,8 +60,8 @@ function island(l,old){
   const a=i*2.4,r=6.11+.24*sin(i*7)
   at(box(g,i%3?0x8deee8:0xe0fffc,0,0,0,.045,.014,.13+.16*(1+cos(i))),a,r,-.203).rotation.y=-a
  }
- ring(g,0xae763d,8,2.47,.008);ring(g,0xffe59b,8,2.36,.018);ring(g,0xb88b5b,8,1.99,.029)
  const track=group(p),tiles=group(track);p.userData.track=track
+ ring(tiles,0xae763d,8,2.47,.008);ring(tiles,0xffe59b,8,2.36,.018);ring(tiles,0xb88b5b,8,1.99,.029)
  for(let i=0;i<80;i++){
  let a=i*tau/80,m=at(box(tiles,pick([0xf6cf8c,0xffdf9e,0xfad596,0xffda92]),0,0,0,1.93,.065,.62),a,8,.046);m.rotation.y=-a
  if(i%5===0)for(let j of [-1,1]){let b=at(box(tiles,0xfff9db,0,0,0,.39,.022,.13),a,8+j*.13,.087);b.rotation.y=-a+j*.68}
@@ -70,33 +69,14 @@ function island(l,old){
  batch(tiles)
  for(let i=0;i<105;i++){
  let a=i*2.4,r=i%2?9.52:5.12,x=r*cos(a),z=r*sin(a)
- if(i%2===0&&old)continue
+ if(i%2===0)continue
  if(i%6===0&&z<4)tree(g,x,z,.48+rnd()*.53,t)
  else if(i%3===0)ball(g,pick([0x44a436,0x67bd33,0x248e50]),x,.09,z,.2+rnd()*.24,.29,.28)
  else for(let j=0;j<3;j++)ball(g,pick([white,0xffb315,0xff7852]),x+rnd()*.28,.093,z+rnd()*.23,.078)
  }
- let rotor
- if(!old){
- for(let i=0;i<145;i++){
- let a=i*2.41,r=Math.sqrt(rnd())*4.85
- disk(g,pick([0x9ddd46,0x83ce3f,0xa7e451]),r*cos(a),.002+rnd()*.02,r*sin(a),.17+rnd()*.48,.23)
- }
- for(let i=0;i<28;i++){let a=i*2.4,r=3.95+rnd()*1.03;tree(g,r*cos(a),r*sin(a),.58+rnd()*.68,t)}
- for(let i=0;i<16;i++)disk(g,0xf1c677,-.7+sin(i*.35)*.54,.038,i*.34,.59,.4)
- house(g,2.34,.86,1.18,-.48);house(g,-3.13,.25,.9,.62)
- let mill=group(g,-.68,0,-.85);mill.rotation.y=-.22
- disk(mill,0x5e9e3d,.5,.05,-.33,1.75,1.25)
- cyl(mill,white,0,1.53,0,.81,1.14,3.06,14)
- cyl(mill,red,0,3.62,0,0,1.19,1.56,14)
- cyl(mill,wood,0,2.93,0,1,1,.18)
- box(mill,wood,0,.53,1.07,.6,1.08,.1)
- for(let j of [-1,1])box(mill,0x2c6381,j*.53,1.61,.82,.24,.44,.09)
- rotor=group(p,-.94,2.77,.32);rotor.rotation.y=-.22
- for(let i=0;i<4;i++){let blade=group(rotor);blade.rotation.z=i*pi/2;box(blade,wood,0,1,0,.095,2.16,.11);box(blade,white,.245,1.38,0,.41,1.32,.076);box(blade,red,.245,1.94,.01,.42,.17,.08)}
- ball(rotor,0xffb72c,0,0,.12,.235);batch(rotor)
- }else{old.scale.setScalar(homeScale);old.position.y=.07;p.add(old)
- for(let i=0;i<6;i++){let a=i*tau/6;house(g,5.21*cos(a),5.21*sin(a),.31,-a)}}
- batch(g);p.userData.rotor=rotor;return p
+ batch(g)
+ buildHome(p)
+ return p
 }
 function slime(){
  let g=group(scene);ball(g,0x9751ee,0,.39,0,.53,.49,.49)

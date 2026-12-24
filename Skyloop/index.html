@@ -120,22 +120,79 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
  .stage .longProgress .num,.stage .longProgress #score{font-size:10px}
  .longProgress #goalScore{font-size:9px}
 }
+
+#fx,#chapters button,#goBattle{-webkit-tap-highlight-color:transparent}
+#chapters{position:absolute;top:max(6px,env(safe-area-inset-top));display:flex;gap:3px;border:2px solid #fff;background:#122d46;padding:3px;border-radius:24px;box-shadow:0 3px #132e4977}
+#chapters button{padding:6px 14px;border:none;box-shadow:none;font-size:13px;color:#d4e7f9}
+#chapters button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+header{top:calc(max(6px,env(safe-area-inset-top)) + 45px)}
+#battleStats,#battleVitals,#bladeMeter,#goBattle,.combatHelp{display:none}
+.duel .stage,.duel .boss,.duel #islands,.duel #stock,.duel #startRun,.duel #openBoard,.duel #toast,.duel #combo,.duel .instructions,.duel #menu [data-board]{display:none!important}
+.duel #battleStats,.duel #battleVitals,.duel #bladeMeter,.duel .combatHelp{display:block}
+.duel #goBattle:not([hidden]){display:block;position:absolute;left:50%;translate:-50% 0;bottom:calc(100% + 48px);background:#ffe16b;color:#142c44;border-color:#15324a;padding:10px 24px;white-space:nowrap;letter-spacing:2px}
+#battleStats,#battleVitals,#bladeMeter{padding:8px 12px;font-size:14px;white-space:nowrap}
+#battleStats b,#bladeMeter b{color:#ffdf62}
+#cleanTrack,#guardTrack{background:#081a31;border-radius:6px;margin-top:5px;height:5px;overflow:hidden}
+#cleanTrack i,#guardTrack i{display:block;height:100%;background:#67ffcb}
+#guardTrack i{background:#76dbff}
+#life{color:#ff8389;letter-spacing:2px}#curse{color:#d4a1ff;letter-spacing:2px}
+.duel #tip{font-size:14px;white-space:nowrap}
+@media(max-width:760px),(orientation:portrait){
+ #battleStats,#battleVitals,#bladeMeter{font-size:12px;padding:6px 9px}
+ #battleVitals{top:47px}
+ .duel #tip{bottom:calc(100% + 8px);font-size:12px}
+}
+@media(orientation:landscape) and (max-height:600px){
+ header{top:6px}#chapters{top:5px}#chapters button{padding:4px 8px;font-size:11px}
+ .boss,#battleVitals{top:38px}
+ .duel #goBattle:not([hidden]){bottom:calc(100% + 38px);padding:6px 16px}
+}
+
+#combatKey{display:none;--accent:#73ffe1;position:absolute;bottom:0;left:50%;translate:-50% 0;width:var(--keySize);height:var(--keySize);padding:0;border:2px solid #12283e;border-radius:50%;background:radial-gradient(circle at 45% 22%,#376684,#102743 74%);box-shadow:0 4px #102238,0 6px 15px #08294266,inset 0 0 0 2px #f9ffff;touch-action:none;-webkit-tap-highlight-color:transparent}
+.duel footer{--keySize:82px}
+.duel #combatKey:not([hidden]){display:block}
+.duel #combatKey:not([hidden])~#tip{bottom:calc(var(--keySize) + 10px)}
+#combatKey svg{display:block;width:100%;height:100%;pointer-events:none}
+#combatKey[data-action=ready],#combatKey[data-action=counter]{--accent:#ffde56}
+#combatKey[data-action=guard]{--accent:#7bdcff}
+#combatKey[data-action=broken]{--accent:#ff786a}
+#combatKey[data-action=counter]{box-shadow:0 0 20px 5px #ffcd46, inset 0 0 0 2px white;background:#965415}
+#combatKey g{display:none}
+#combatKey:is([data-action=sword],[data-action=ready],[data-action=windup],[data-action=swing]) .cutIcon,
+#combatKey[data-action=guard] .guardIcon,#combatKey[data-action=counter] .counterIcon,#combatKey[data-action=broken] .breakIcon{display:block}
+#combatKey[data-action=windup] .cutIcon{transform:rotate(-32deg);transform-origin:center}
+#combatKey[data-action=swing] .cutIcon{transform:rotate(32deg);transform-origin:center}
+@media(max-width:480px){.duel footer{--keySize:76px}.duel #modes button{min-width:40px;padding:9px 7px}}
+@media(max-width:359px){.duel footer{--keySize:68px}.duel #modes button{min-width:36px;padding:8px 4px;font-size:11px}}
+@media(max-height:560px){.duel footer{--keySize:58px}.duel #combatKey:not([hidden])~#tip{bottom:8px;left:calc(50% + 40px);transform:none;font-size:11px;padding:4px 6px}}
+@media(max-height:560px) and (max-width:800px){.duel #combatKey:not([hidden])~#tip{bottom:calc(var(--keySize) + 6px);left:50%;right:auto;transform:translateX(-50%)}.duel #tip{font-size:11px}}
 </style>
 <canvas id="game"></canvas><canvas id="fx"></canvas><div class="hud">
-<header><div class="panel stage">
+<nav class="middle" id="chapters" aria-label="切换章节，切换后重新开始"><button id="outward" aria-pressed="true">一 · 远行</button><button id="returning" aria-pressed="false">二 · 归途</button></nav>
+<header><div class="panel" id="battleStats"><span id="region"></span>　净化 <b id="purity"></b><div id="cleanTrack"><i></i></div></div>
+<div class="panel middle" id="battleVitals"><span id="life"></span>　感染 <span id="curse"></span></div><div class="panel stage">
 <div class="row spread totalLine"><small>总分</small><b id="totalScore">0</b></div>
 <div class="row spread progressLine"><strong><span class="num" id="level">01</span><span id="isle">风车岛</span></strong><span class="progressValue" aria-label="本圈积分"><span id="score"></span><small id="goalScore"></small></span></div>
 <div id="track"><div id="fill"></div></div></div>
 <div class="panel middle boss row"><div class="runner row"><svg viewBox="0 0 48 44" role="img" aria-label="兔子"><g fill="#fff6e5"><ellipse cx="15" cy="13" rx="6" ry="13" transform="rotate(-14 15 13)"/><ellipse cx="33" cy="13" rx="6" ry="13" transform="rotate(14 33 13)"/></g><path d="M13 6L16 17M35 6L32 17" stroke="#ff9990" stroke-width="4" stroke-linecap="round"/><rect x="11" y="36" width="26" height="8" rx="4" fill="#fa5839"/><ellipse cx="24" cy="27" rx="19" ry="14" fill="#fff9ed"/><path d="M16 25v4M32 25v4" stroke="#291f3d" stroke-width="4" stroke-linecap="round"/><ellipse cx="24" cy="31" rx="3" ry="2" fill="#ff7770"/></svg><div><b id="speed"></b><br><small id="base"></small></div></div><svg viewBox="0 0 48 44"><path fill="#ffcd78" d="M14 24Q0 20 2 1L18 15M34 24Q48 20 46 1L30 15"/><path fill="#8564bc" d="M6 27Q6 8 24 8T42 27L36 40H12Z"/><path fill="#301f49" d="M8 21L24 26 40 21 37 35H11Z"/><path fill="#ff5960" d="M12 25L21 28 20 32 14 31M36 25L27 28 28 32 34 31"/></svg><div><div class="row"><b id="bossName"></b></div><div class="row"><div id="hits"></div><small id="count"></small></div></div></div>
-<div class="row tools"><span class="panel row" id="islands" title="补给岛数量"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><b id="supply"></b></span><button id="audio" title="音乐与音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
+<div class="row tools"><span class="panel row" id="islands" title="家园等级"><svg viewBox="0 0 34 34"><path fill="#d17d39" stroke="#ffc864" stroke-width="3" d="M3 10L17 3 31 10V25L17 32 3 25Z"/><path fill="none" stroke="#ffda79" stroke-width="3" d="M3 10L17 17 31 10M17 17V32M10 6L24 13V21"/></svg><b id="supply"></b></span><button id="audio" title="音乐与音效"></button><button id="pause" title="暂停 / 玩法 (Esc)"><svg viewBox="0 0 24 24"><path d="M5 4H10V20H5ZM14 4H19V20H14Z"/></svg></button></div></header>
 <div id="combo"></div><div id="toast" class="middle"></div>
-<footer><button data-board id="openBoard">🏆 排行榜</button><div hidden id="stock" class="panel row"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span>剩余 <b id="left">3/3</b></span></div><button id="startRun"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#17324a"/><path d="M13 9L24 16 13 23Z" fill="#94ffdc"/></svg>开始奔跑<svg viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="#164654" stroke-width="3"><path d="M3 3l6 7-6 7" opacity=".32"/><path d="M11 3l6 7-6 7" opacity=".65"/><path d="M19 3l6 7-6 7"/></svg></button><div id="tip" class="tip">点击跑道放怪</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></footer></div>
+<footer><div id="bladeMeter" class="panel">剑势 <b id="might"></b><div id="guardTrack"><i></i></div></div><button id="combatKey" type="button" aria-label="轻点挥剑，按住格挡" hidden data-action="sword">
+<svg viewBox="0 0 80 80" aria-hidden="true">
+<circle cx="40" cy="40" r="33" fill="none" stroke="#081e33" stroke-width="6"/>
+<circle id="chargeArc" cx="40" cy="40" r="33" pathLength="100" transform="rotate(-90 40 40)" fill="none" stroke="var(--accent)" stroke-width="5" stroke-linecap="round" stroke-dasharray="100" stroke-dashoffset="100"/>
+<g class="cutIcon"><path fill="#efffff" d="M28 45L50 19L61 18L60 30L36 52Z"/><path fill="var(--accent)" d="M32 49L61 18L60 30L36 52Z"/>
+<path stroke="#ffa83c" stroke-width="6" stroke-linecap="round" d="M32 47L20 60"/><path stroke="#ffe275" stroke-width="6" stroke-linecap="round" d="M23 38L42 57"/><circle cx="20" cy="60" r="4" fill="#fffab0"/></g>
+<g class="guardIcon"><path d="M40 17L60 25V37Q60 53 40 64Q20 53 20 37V25Z" fill="#338cca" stroke="white" stroke-width="4"/><path d="M40 22L55 28V37Q55 50 40 58Z" fill="#7ee6ff"/><path d="M40 29L46 40L40 51L34 40Z" fill="white"/></g>
+<g class="counterIcon"><path fill="#ffed75" stroke="white" stroke-width="3" d="M43 16L20 44H36L31 65L60 33H44L53 16Z"/></g>
+<g class="breakIcon" fill="#ff8475"><path d="M39 17L20 25V38Q20 52 37 62L31 41L41 36L32 33Z"/><path d="M46 19L60 25V38Q60 52 42 62L39 44L50 37L40 31Z"/></g>
+</svg></button><button id="goBattle">拔剑出发</button><button data-board id="openBoard">🏆 排行榜</button><div hidden id="stock" class="panel row"><svg viewBox="0 0 46 38"><path fill="#aa78ff" stroke="#352452" stroke-width="3" d="M3 27Q6 3 23 3T43 27Q43 36 23 36T3 27Z"/><path stroke="#34204f" stroke-width="4" stroke-linecap="round" d="M16 18V23M30 18V23"/><ellipse cx="14" cy="11" rx="5" ry="2.5" fill="#fff"/></svg><span>剩余 <b id="left">3/3</b></span></div><button id="startRun"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="#17324a"/><path d="M13 9L24 16 13 23Z" fill="#94ffdc"/></svg>开始奔跑<svg viewBox="0 0 28 20" aria-hidden="true" fill="none" stroke="#164654" stroke-width="3"><path d="M3 3l6 7-6 7" opacity=".32"/><path d="M11 3l6 7-6 7" opacity=".65"/><path d="M19 3l6 7-6 7"/></svg></button><div id="tip" class="tip">点击跑道放怪</div><nav class="panel" id="modes" aria-label="镜头"><button data-mode="E">E 弹性</button><button data-mode="A">A 全景</button></nav></footer></div>
 <dialog class="panel" id="loss" aria-labelledby="scoreTitle">
 <h2 id="scoreTitle">本局总分</h2>
 <div id="result"></div>
 <button data-board>排行榜</button><button id="retry" autofocus>再来一局</button>
 </dialog>
-<dialog class="panel" id="menu"><h2>跃环疾驰</h2><label class="mix">背景音乐<input id="musicLevel" type="range" min="0" max="100" value="65"><output id="musicPercent">65%</output></label><div class="instructions">
+<dialog class="panel" id="menu"><h2>跃环疾驰</h2><label class="mix">背景音乐<input id="musicLevel" type="range" min="0" max="100" value="65"><output id="musicPercent">65%</output></label><div class="combatHelp"><p>轻点底部剑钮挥剑。按住时外圈蓄力，变成盾牌后显示剩余耐力，耗尽会破防。</p><p>小兔砸下前按住，金光亮起时松手反击。剑势蓄满后，点击家园发动大地觉醒。</p><p>净化整条跑道，击碎三颗感染结晶，带小兔回家。</p></div><div class="instructions">
 <p><b>连跳</b>点金环放史莱姆，连续踩头加速。</p>
 <p><b>爆气</b>手动连踩 5 次后，连点家园或连按空格。</p>
 <p><b>过关</b>追上并击败魔王，攒满积分进入下一圈。</p>
@@ -147,5 +204,5 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 <p id="noRuns">还没有成绩，完成一局就能上榜。</p>
 <small id="boardNote">保存在当前浏览器 · 按累计积分取前 10 名</small>
 </dialog>
-<script src="package/build/three.min.js"></script><script src="world.js"></script><script src="music.js"></script><script src="game.js"></script></html>
+<script src="package/build/three.min.js"></script><script src="world.js"></script><script src="home.js"></script><script src="music.js"></script><script src="game.js"></script><script src="return.js"></script></html>
 
