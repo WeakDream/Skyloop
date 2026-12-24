@@ -124,7 +124,7 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 #chapters{position:absolute;top:max(6px,env(safe-area-inset-top));display:flex;gap:3px;border:2px solid #fff;background:#122d46;padding:3px;border-radius:24px;box-shadow:0 3px #132e4977}
 #chapters button{padding:6px 14px;border:none;box-shadow:none;font-size:13px;color:#d4e7f9}
 #chapters button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
-header{top:calc(max(6px,env(safe-area-inset-top)) + 45px)}
+header{top:calc(max(6px,var(--safe-t,0px),env(safe-area-inset-top)) + 45px)}
 #battleStats,#battleVitals,#bladeMeter,#goBattle,.combatHelp{display:none}
 .duel .stage,.duel .boss,.duel #islands,.duel #stock,.duel #startRun,.duel #openBoard,.duel #toast,.duel #combo,.duel .instructions,.duel #menu [data-board]{display:none!important}
 .duel #battleStats,.duel #battleVitals,.duel #bladeMeter,.duel .combatHelp{display:block}
@@ -142,7 +142,7 @@ header{top:calc(max(6px,env(safe-area-inset-top)) + 45px)}
  .duel #tip{bottom:calc(100% + 8px);font-size:12px}
 }
 @media(orientation:landscape) and (max-height:600px){
- header{top:6px}#chapters{top:5px}#chapters button{padding:4px 8px;font-size:11px}
+ header{top:max(6px,var(--safe-t,0px))}#chapters{top:5px}#chapters button{padding:4px 8px;font-size:11px}
  .boss,#battleVitals{top:38px}
  .duel #goBattle:not([hidden]){bottom:calc(100% + 38px);padding:6px 16px}
 }
