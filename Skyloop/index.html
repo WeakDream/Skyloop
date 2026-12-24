@@ -63,7 +63,7 @@ header{top:max(2%,var(--safe-t,0px),env(safe-area-inset-top))}footer{bottom:max(
  .stage .row{gap:2px}#score small{font-size:10px}
 }
 @media(max-width:360px){#isle{display:none}.stage{width:132px}}
-@media(max-height:350px){footer{bottom:8px}#modes button{padding-block:6px}}
+@media(max-height:350px){footer{bottom:max(8px,var(--safe-b,0px))}#modes button{padding-block:6px}}
 #startRun{position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;gap:14px;padding:6px 18px 6px 7px;background:linear-gradient(#b4ffe0,#57eabf);color:#122d42;font-size:18px;letter-spacing:2px;border-radius:32px;border:3px solid #15334a;box-shadow:inset 0 2px #deffed,0 3px #15334a,0 6px 12px #11476244}
 #startRun svg{width:32px}#startRun svg:last-child{width:24px}
 #startRun[hidden],#tip[hidden]{display:none}

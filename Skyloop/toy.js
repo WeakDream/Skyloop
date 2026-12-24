@@ -56,6 +56,7 @@ const toySync=(()=>{
 
 // —— App 内安全区适配(官方规范:不要用 env(safe-area-inset-*) 自估,直接读 SDK safeArea) ——
 // 游戏页面全屏绘制,HUD 边距用 CSS 变量 --safe-t/--safe-b 承接;Web 端该变量为 0,CSS env() 兜底不变。
+// SDK 脚本在 head 中先于 toy.js 加载(同步 script),但仍做就绪等待兜底,防止注入顺序变化导致漏配。
 ;(()=>{
  function apply(s){
   const r=document.documentElement.style
@@ -67,10 +68,15 @@ const toySync=(()=>{
   if(!s||typeof s.isSupport!=='function')return // 非平台环境:交给 CSS env()
   s.isSupport('getContainerState').then(ok=>{
    if(!ok)return
+   // 先订阅再拉取:onContainerChange 首次回调即完整状态,拉取结果作冗余确认
+   if(typeof s.onContainerChange==='function')s.onContainerChange(apply)
    if(typeof s.getContainerState==='function')s.getContainerState().then(apply).catch(()=>{})
-   if(typeof s.onContainerChange==='function')s.onContainerChange(apply) // 旋转/尺寸变化自动跟进
   }).catch(()=>{})
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start)
- else start()
+ function boot(tries){
+  if(typeof window!=='undefined'&&window.toy&&typeof window.toy.isSupport==='function'){start();return}
+  if(tries>0)setTimeout(()=>boot(tries-1),120) // SDK 未就绪:每 120ms 重查,最多 ~1.8s
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>boot(15))
+ else boot(15)
 })()
