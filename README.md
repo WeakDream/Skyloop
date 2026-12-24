@@ -60,6 +60,16 @@ python -m http.server 8000
 | `Skyloop-macOS-Universal.zip` | macOS Universal(Apple Silicon + Intel) |
 | `Skyloop-h5.zip` | 纯 H5 网页版压缩包 |
 
+## Bilibili Toy 版
+
+上传 [Bilibili Toy 平台](https://toy.bilibili.co)请使用 `Skyloop-Toy.zip`(准入合规包,包根即 index.html):
+
+```bash
+python Skyloop/desktop/toy_pack.py          # 生成 Skyloop-Toy.zip 并自动做准入自检
+```
+
+规则核对与发布前自检清单见 [TOY.md](./TOY.md)。
+
 ## 项目结构
 
 ```
