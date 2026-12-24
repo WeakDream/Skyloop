@@ -86,7 +86,7 @@ header{top:max(2%,var(--safe-t,0px),env(safe-area-inset-top))}footer{bottom:max(
  .stage .row{gap:2px}#score small{font-size:10px}
 }
 @media(max-width:360px){#isle{display:none}.stage{width:132px}}
-@media(max-height:350px){footer{bottom:8px}#modes button{padding-block:6px}}
+@media(max-height:350px){footer{bottom:max(8px,var(--safe-b,0px))}#modes button{padding-block:6px}}
 #startRun{position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;gap:14px;padding:6px 18px 6px 7px;background:linear-gradient(#b4ffe0,#57eabf);color:#122d42;font-size:18px;letter-spacing:2px;border-radius:32px;border:3px solid #15334a;box-shadow:inset 0 2px #deffed,0 3px #15334a,0 6px 12px #11476244}
 #startRun svg{width:32px}#startRun svg:last-child{width:24px}
 #startRun[hidden],#tip[hidden]{display:none}
@@ -645,6 +645,7 @@ const toySync=(()=>{
 
 // —— App 内安全区适配(官方规范:不要用 env(safe-area-inset-*) 自估,直接读 SDK safeArea) ——
 // 游戏页面全屏绘制,HUD 边距用 CSS 变量 --safe-t/--safe-b 承接;Web 端该变量为 0,CSS env() 兜底不变。
+// SDK 脚本在 head 中先于 toy.js 加载(同步 script),但仍做就绪等待兜底,防止注入顺序变化导致漏配。
 ;(()=>{
  function apply(s){
   const r=document.documentElement.style
@@ -656,12 +657,17 @@ const toySync=(()=>{
   if(!s||typeof s.isSupport!=='function')return // 非平台环境:交给 CSS env()
   s.isSupport('getContainerState').then(ok=>{
    if(!ok)return
+   // 先订阅再拉取:onContainerChange 首次回调即完整状态,拉取结果作冗余确认
+   if(typeof s.onContainerChange==='function')s.onContainerChange(apply)
    if(typeof s.getContainerState==='function')s.getContainerState().then(apply).catch(()=>{})
-   if(typeof s.onContainerChange==='function')s.onContainerChange(apply) // 旋转/尺寸变化自动跟进
   }).catch(()=>{})
  }
- if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start)
- else start()
+ function boot(tries){
+  if(typeof window!=='undefined'&&window.toy&&typeof window.toy.isSupport==='function'){start();return}
+  if(tries>0)setTimeout(()=>boot(tries-1),120) // SDK 未就绪:每 120ms 重查,最多 ~1.8s
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',()=>boot(15))
+ else boot(15)
 })()
 </script><script>// 风车岛的一百圈 · D major, 128 BPM. The audio clock owns the beat, not the frame rate.
 function windmillScore(c){
