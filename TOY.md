@@ -46,19 +46,23 @@ python Skyloop/desktop/toy_pack.py --multi  # 多文件版:index.html + 4 个 js
 - [x] CSP：零外部资源，无需申请「外部服务访问」
 - [x] 桌面宽窄屏 + 移动端视口已适配：响应式布局 + safe-area 留白 + 触屏 pointer 事件 + `user-scalable=no` 防双击缩放
 
-## 4. Toy SDK 接入：云存档与排行榜（2026-12-24 已实现，随 test 分支迭代）
+## 4. Toy SDK 接入：排行榜（2026-12-24 已实现，纯平台方案）
 
 实现位于 `Skyloop/toy.js`（适配层，随 html.py 一并内联进单文件版），规则落地情况：
 
-- **能力检测**：所有调用前先 `window.toy` 存在性 + `isSupport(ability)` 判断；非 Toy 环境（GitHub Pages / 本地）`toySync.env === 'off'`，行为与旧版完全一致（纯 localStorage）。
+- **纯平台方案**：排行榜展示由 Toy 平台自带 UI 承担，游戏内只负责局末 `submitScore(总分)` 上报；Toy 环境下游戏内 `[data-board]` 榜单按钮隐藏，避免与平台榜重复。
+- **别人玩也会上报**：`submitScore` 在每个玩家自己的设备上调用，分数自动进平台榜聚合，无需（也无法）自存他人数据。
+- **能力检测**：调用前 `window.toy` 存在性 + `isSupport('submitScore')` 判断；非 Toy 环境（GitHub Pages / 本地）`env='off'`，游戏内本机 localStorage 排行榜照常使用。
 - **调用集中**：SDK 签名适配集中在 toy.js 的 `sdkCall` 一处，实测签名不符时只改该文件。
-- **节流防抖**：改昵称/局末上报走 1.5s 防抖队列合并，绝不在每帧或高频点击中调用。
-- **307044 退避**：失败按 1s → 2s → 4s 指数退避，超限后降为 30s 慢重试；其他错误有限重试后停止，等待下次玩家操作触发。
-- **读改写同步**：写云端前先 `getCloudStorage` 拉取并按时间戳取最新昵称、成绩并集去重合并（保留前 10），避免覆盖其他设备的成绩。
-- **排行榜**：局末 `submitScore(总分)` 上报；本机榜单 UI 复用现有 board 弹窗，云端合并结果经回调刷新。
+- **节流防抖**：局末上报走 800ms 防抖，绝不在每帧或高频点击中调用。
+- **307044 退避**：失败按 1s → 2s → 4s 指数退避，退避耗尽后保留待上报分数，下次局末再试。
 - **CSP/域名**：全部走 Toy SDK，无任何自建外站请求，无需申请「外部服务访问」。
 
-> 注意：SDK 真实签名（`setCloudStorage`/`getCloudStorage`/`submitScore` 的参数与返回值）以 Toy 开发者文档为准，当前按 Promise 风格对接；上架实测时如有出入只需调整 toy.js 顶部适配点。
+> 注意：`submitScore` 真实签名以 Toy 开发者文档为准，当前按 Promise 风格对接；上架实测时如有出入只需调整 toy.js 顶部适配点。
+
+### 云存档（2026-12-24 决定不接入）
+
+游戏进度/成绩的跨设备同步依赖 `setCloudStorage`/`getCloudStorage`（只能读写玩家自己的空间）。当前版本已移除该方案（排行榜走平台榜后无此需求）；如后续要做云存档，可从 git 历史 test 分支 `6b1e13e` 的 toy.js 恢复合并逻辑。
 
 ### 站内跳转（如后续需要）
 
