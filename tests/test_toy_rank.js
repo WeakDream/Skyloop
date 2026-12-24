@@ -29,7 +29,7 @@ async function run(){
  let resolveCapability
  h=await setup({isSupport:()=>new Promise(r=>resolveCapability=r),submitScore:x=>Promise.resolve({score:x.score})})
  assert.equal(h.api.platformBoard,false);resolveCapability(true);await turn();assert.equal(h.api.platformBoard,true)
- console.log('PASS board hides only after the asynchronous true result')
+ console.log('PASS submit capability enables only after the asynchronous true result')
 
  h=await setup({isSupport:()=>Promise.resolve(true),submitScore:x=>{calls.push([x.board,x.score]);return Promise.resolve({score:x.score})}})
  await h.record(0);assert.equal(h.api.status,'queued');await h.fire(800)

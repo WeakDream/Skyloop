@@ -29,7 +29,7 @@ python Skyloop/desktop/toy_pack.py --multi  # 多文件版:index.html + 5 个 js
 | 外部请求 host 均需获批域名 | 全代码 0 个外部请求：无 fetch/XHR/WebSocket/RTCPeerConnection 实际调用（three.js 内置 Loader 类里存在 fetch/XHR 代码，但本项目资源全部程序化生成，从未调用），无 iceServers | ✅ |
 | CSP 外部资源 | 零外部图片/音视频/字体/CDN 依赖，全内联或程序化生成 | ✅ |
 | 禁止站外跳转，站内走 toy.navigate | 无 `window.open`、无 `target="_blank"`、无外站表单；无站内跳转需求，未接 toy.navigate | ✅ |
-| 云存档/排行榜走 Toy SDK | 本项目未做云存档与排行榜，进度存 localStorage，不触发该规则 | ✅（不适用） |
+| 云存档/排行榜走 Toy SDK | 排行榜走官方 SDK，进度与非平台本机榜存 localStorage，不接云存档 | ✅ |
 | SDK 调用前 isSupport 检测 | 当前未调用任何 Toy SDK 能力 | ✅（不适用） |
 | 安全区 | 安全区使用 SDK 真实值（App）；Toy 预览先使用 CSS 默认值，普通网页保留 env 兜底 | ✅ |
 | 多端输入 | 键鼠（键盘操控）+ 触屏（pointer 事件）均支持 | ✅ |
@@ -50,7 +50,7 @@ python Skyloop/desktop/toy_pack.py --multi  # 多文件版:index.html + 5 个 js
 
 实现位于 `Skyloop/toy.js`（适配层，随 html.py 一并内联进单文件版），规则落地情况：
 
-- **纯平台方案**：排行榜展示由 Toy 平台自带 UI 承担，游戏内只负责局末 `submitScore(总分)` 上报；Toy 环境下游戏内 `[data-board]` 榜单按钮隐藏，避免与平台榜重复。
+- **平台数据方案**：游戏内保留排行榜入口，局末上报第 1 榜位成绩；主动查看时读取 B站总榜前 10 与本人排名。平台数据和本机记录不混用。
 - **别人玩也会上报**：`submitScore` 在每个玩家自己的设备上调用，分数自动进平台榜聚合，无需（也无法）自存他人数据。
 - **能力检测**：调用前检查 `window.toy` 并等待 `isSupport('submitScore')` 确认为 true；非 Toy 环境（GitHub Pages / 本地）`env='off'`，游戏内本机 localStorage 排行榜照常使用。
 - **调用集中**：SDK 签名适配集中在 toy.js 的 `submit` 一处，实测签名不符时只改该文件。

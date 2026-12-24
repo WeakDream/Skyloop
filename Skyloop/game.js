@@ -865,8 +865,7 @@ try{
  if(Array.isArray(saved.runs))applyRuns(saved.runs)
 }catch{temporary=true}
 toySync.init(({platformBoard,status})=>{
- // 仅当 SDK 的能力检查确认为 true 时隐藏本机榜；异步结果到达后更新。
- for(const b of document.querySelectorAll('[data-board]'))b.style.display=platformBoard?'none':''
+ // Toy 上传也需要自己提供排行榜入口：平台支持提交时，不再隐藏榜单按钮。
  const hint=$('rankSyncStatus')
  const messages={queued:'等待同步至平台排行榜…',syncing:'正在提交平台排行榜…',
   success:'成绩已提交至平台排行榜',unchanged:'本局未超过已确认最高分，平台保留最高成绩',
@@ -898,11 +897,67 @@ function renderBoard(){
  $('noRuns').hidden=!!runs.length
  $('boardNote').textContent=temporary?'无法保存，仅本次打开有效':toySync.note()
 }
-for(const trigger of document.querySelectorAll('[data-board]'))trigger.onclick=()=>{
- renderBoard()
- $('board').showModal()
+let rankRequest=0,showingPlatform=false
+const rankMessages={
+ unsupported:'当前环境暂不支持平台榜单，请在正式 Toy 页面打开。',
+ login:'请登录 B站后再查看。',
+ denied:'未同意授权，暂不能查询。',
+ busy:'平台请求繁忙，请稍后手动刷新。',
+ error:'暂时无法获取平台榜单，请稍后刷新。'
 }
+function showRankStatus(text){
+ const status=$('toyRankStatus');status.textContent=text;status.hidden=!text
+}
+function paintToyRank(snapshot){
+ const {list,mine}=snapshot
+ const rows=$('toyRankList');rows.replaceChildren()
+ if(list.status==='ok'){
+  for(const item of list.value){
+   const row=rows.insertRow()
+   for(const value of [item.rank,item.nickname,item.score.toLocaleString('zh-CN')])row.insertCell().textContent=value
+  }
+  showRankStatus(list.value.length?'':(mine.status==='ok'&&mine.value.ranked?'榜单可能尚未同步，请稍后刷新。':'暂无平台入榜成绩。'))
+ }else showRankStatus(rankMessages[list.status]||rankMessages.error)
+ const personal=$('toyMyRank')
+ if(mine.status==='ok')personal.textContent=mine.value.ranked?
+  '我的排名：第 '+mine.value.rank.toLocaleString('zh-CN')+' 名 · 最高分 '+mine.value.score.toLocaleString('zh-CN'):
+  '我的排名：暂未上榜'
+ else personal.textContent=mine.status==='login'?'登录 B站后查看我的排名':('我的排名：'+(rankMessages[mine.status]||rankMessages.error))
+ const time=new Date(snapshot.fetchedAt).toLocaleTimeString('zh-CN',{hour12:false})
+ const awaiting=['queued','syncing','retry'].includes(toySync.status)
+ $('toyRankNote').textContent='B站平台数据 · 最近读取 '+time+'。'+(awaiting||snapshot.stale?'本局成绩可能仍在同步，':'')+'榜单存在数秒延迟，可稍后手动刷新。'
+}
+async function renderToyRank(refresh=false){
+ const id=++rankRequest,button=$('refreshRank')
+ button.disabled=true
+ if(!refresh){
+  $('toyRankList').replaceChildren();$('toyMyRank').textContent='正在查询我的排名…'
+  showRankStatus('正在读取平台榜单…')
+ }else showRankStatus('正在刷新平台榜单…')
+ try{
+  const snapshot=await toySync.loadLeaderboard(refresh)
+  if(id!==rankRequest||!$('board').open||!showingPlatform)return
+  paintToyRank(snapshot)
+ }catch(error){
+  if(id!==rankRequest||!$('board').open||!showingPlatform)return
+  showRankStatus(rankMessages.error)
+  $('toyMyRank').textContent='我的排名：暂时无法查询'
+ }finally{if(id===rankRequest)button.disabled=false}
+}
+function openRankBoard(){
+ // Toy 上传包有明确标记；也兼容实际 SDK 确认支持上报的宿主。
+ showingPlatform=document.documentElement.hasAttribute('data-toy-package')||toySync.platformBoard
+ $('toyRankPane').hidden=!showingPlatform
+ $('localRankPane').hidden=showingPlatform
+ $('boardTitle').textContent=showingPlatform?'🏆 B站排行榜':'🏆 本机排行榜'
+ if(!$('board').open)$('board').showModal()
+ if(showingPlatform)renderToyRank()
+ else renderBoard()
+}
+for(const trigger of document.querySelectorAll('[data-board]'))trigger.onclick=openRankBoard
+$('refreshRank').onclick=()=>renderToyRank(true)
 $('closeBoard').onclick=()=>$('board').close()
+$('board').addEventListener('close',()=>{rankRequest++;showingPlatform=false})
 function begin(){
  if(phase==='lost'){$('loss').close();reset()}
  if(phase==='ready')phase='gather'

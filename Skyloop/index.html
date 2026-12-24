@@ -103,6 +103,19 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 #boardNote{display:block;margin-top:14px}
 #board .mix{justify-content:space-between}
 #noRuns{text-align:center}
+#toyRankPane[hidden],#localRankPane[hidden],#toyRankStatus[hidden]{display:none}
+#toyRankPane .rank-toolbar{margin-top:12px;align-items:center}
+#toyRankPane .rank-toolbar small{font-size:12px}
+#refreshRank{margin:0;padding:6px 11px;border-width:2px;font-size:12px;border-radius:13px}
+#refreshRank:disabled{opacity:.5;cursor:default}
+#toyMyRank{margin:10px 0;padding:9px 10px;background:#204b5a;color:var(--mint);font-size:14px;border-radius:12px;text-align:center}
+#toyRankPane table{table-layout:fixed}
+#toyRankPane th:first-child,#toyRankPane td:first-child{width:18%}
+#toyRankPane th:last-child,#toyRankPane td:last-child{width:32%}
+#toyRankPane th:nth-child(2),#toyRankPane td:nth-child(2){max-width:none;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toyRankStatus{text-align:center;font-size:13px;margin:12px 0}
+#toyRankNote{display:block;margin-top:12px;line-height:1.5}
+
 #loss{width:min(360px,92vw);padding:24px 12px!important}
 #scoreTitle{color:#bed5eb;font-size:16px;letter-spacing:2px}
 #rankSyncStatus{display:block;font-size:12px;color:#bed5eb;margin:0 0 8px;min-height:1em}#rankSyncStatus[hidden]{display:none}
@@ -199,9 +212,18 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 </div><button data-board>排行榜</button><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
 <dialog class="panel" id="board" aria-labelledby="boardTitle">
 <div class="row spread"><h2 id="boardTitle">🏆 本机排行榜</h2><button id="closeBoard" autofocus>返回</button></div>
-<table><thead><tr><th>名次</th><th>昵称</th><th>圈数</th><th>连击</th><th>总分</th></tr></thead><tbody id="runList"></tbody></table>
-<p id="noRuns">还没有成绩，完成一局就能上榜。</p>
-<small id="boardNote">保存在当前浏览器 · 按累计积分取前 10 名</small>
+<div id="toyRankPane" hidden>
+ <div class="row spread rank-toolbar"><small>B站总榜 · 前 10 名</small><button id="refreshRank">刷新</button></div>
+ <div id="toyMyRank" aria-live="polite">正在查询我的排名…</div>
+ <table><thead><tr><th>名次</th><th>昵称</th><th>总分</th></tr></thead><tbody id="toyRankList"></tbody></table>
+ <p id="toyRankStatus" aria-live="polite">正在读取平台榜单…</p>
+ <small id="toyRankNote">平台数据可能有数秒延迟，请勿频繁刷新。</small>
+</div>
+<div id="localRankPane">
+ <table><thead><tr><th>名次</th><th>昵称</th><th>圈数</th><th>连击</th><th>总分</th></tr></thead><tbody id="runList"></tbody></table>
+ <p id="noRuns">还没有成绩，完成一局就能上榜。</p>
+ <small id="boardNote">保存在当前浏览器 · 按累计积分取前 10 名</small>
+</div>
 </dialog>
 <script src="package/build/three.min.js"></script><script src="world.js"></script><script src="music.js"></script><script src="toy.js"></script><script src="game.js"></script></html>
 

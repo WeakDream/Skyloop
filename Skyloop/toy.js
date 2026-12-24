@@ -1,5 +1,5 @@
 // toy.js — Bilibili Toy SDK 适配层(排行榜上报 + App 内安全区适配)
-// 平台自带排行榜 UI:游戏内只负责局末 submitScore 上报一次,不自带榜单界面、不轮询。
+// Toy 提供排行榜数据能力；游戏内自行展示总榜和我的排名，局末提交、按需读取、不轮询。
 // 非平台环境(GitHub Pages/本地)env='off':window.toy 不存在,本机排行榜与 CSS 安全区照常。
 // 签名依据:官方 SDK 文档(toy-js-sdk-abilities.md, 2026-12-23)——
 //   submitScore({board?, score, scoreNote?}) → Promise<{score}>,score 为绝对分、服务端只留历史最高;
@@ -32,10 +32,57 @@ const toySync=(()=>{
   return probe
  }
  // SDK 官方对象签名，单榜使用 board=1。
+ // 总榜与上报同榜位。排行榜游客可读，本人排名需登录；不请求头像或额外身份资料。
+ const RANK_BOARD=1,RANK_PERIOD='all',RANK_LIMIT=10
+ let rankCache=null,rankInFlight=null,rankEpoch=0
+ function rankFailure(error){
+  if(Number(error?.code)===307044)return {status:'busy'}
+  if(error?.type==='not_logged_in')return {status:'login'}
+  if(error?.type==='user_denied')return {status:'denied'}
+  if(error?.type==='unsupported')return {status:'unsupported'}
+  return {status:'error'}
+ }
+ async function readRankMethod(method,params,interpret){
+  const sdk=has()
+  if(!sdk||typeof sdk.isSupport!=='function'||typeof sdk[method]!=='function')return {status:'unsupported'}
+  try{
+   if(await sdk.isSupport(method)!==true)return {status:'unsupported'}
+   return {status:'ok',value:interpret(await sdk[method](params))}
+  }catch(error){return rankFailure(error)}
+ }
+ function rankRows(value){
+  if(!Array.isArray(value))throw new Error('Unexpected rank response')
+  return value.slice(0,RANK_LIMIT).map(row=>{
+   if(!row||!Number.isSafeInteger(row.rank)||row.rank<1||!Number.isSafeInteger(row.score))throw new Error('Invalid rank row')
+   return {rank:row.rank,score:row.score,nickname:typeof row.nickname==='string'&&row.nickname.trim()?row.nickname:'匿名玩家'}
+  })
+ }
+ function ownRank(value){
+  if(!value||typeof value.ranked!=='boolean')throw new Error('Unexpected personal rank response')
+  if(!value.ranked)return {ranked:false}
+  if(!Number.isSafeInteger(value.rank)||value.rank<1||!Number.isSafeInteger(value.score))throw new Error('Invalid personal rank')
+  return {ranked:true,rank:value.rank,score:value.score}
+ }
+ function loadLeaderboard(refresh=false){
+  // 官方榜单有数秒缓存。打开时复用结果，手动刷新也避免在缓存期内密集重复请求。
+  if(rankInFlight)return rankInFlight
+  if(rankCache&&(rankCache.epoch===rankEpoch&&!refresh||Date.now()-rankCache.fetchedAt<3500))
+   return Promise.resolve({...rankCache,cached:true,stale:rankCache.epoch!==rankEpoch})
+  const epoch=rankEpoch
+  rankInFlight=(async()=>{
+   const params={board:RANK_BOARD,period:RANK_PERIOD}
+   const list=await readRankMethod('getRankList',{...params,limit:RANK_LIMIT},rankRows)
+   // 独立读取本人排名；游客不能查询本人排名也不影响公开总榜展示。
+   const mine=list.status==='busy'?{status:'busy'}:await readRankMethod('getMyRank',params,ownRank)
+   rankCache={list,mine,fetchedAt:Date.now(),epoch}
+   return {...rankCache,cached:false,stale:epoch!==rankEpoch}
+  })().finally(()=>{rankInFlight=null})
+  return rankInFlight
+ }
  function submit(n){
   const s=has()
   if(!state.board||!s||typeof s.submitScore!=='function')return Promise.reject(new Error('toy.submitScore unavailable'))
-  try{return Promise.resolve(s.submitScore({board:1,score:n}))}
+  try{return Promise.resolve(s.submitScore({board:RANK_BOARD,score:n}))}
   catch(e){return Promise.reject(e)}
  }
  // 局末防抖上报；只维护待上报的最高分，避免多局成绩相互覆盖。
@@ -55,6 +102,7 @@ const toySync=(()=>{
   state.syncing=true;state.fail=false;setStatus('syncing')
   submit(n).then(result=>{
    reportedBest=Math.max(reportedBest,n,Number.isFinite(result?.score)?result.score:-Infinity)
+   rankEpoch++ // 新成绩提交后标记读取缓存过期，但不自动轮询。
    state.syncing=false;state.fail=false;retries=0
    if(pending!==null&&pending>reportedBest){setStatus('queued');later(800)}
    else{pending=null;setStatus('success')}
@@ -84,7 +132,7 @@ const toySync=(()=>{
  }
  function queueSave(){} // 保留兼容接口；不接云存档。
  function note(){return'保存在当前浏览器 · 按累计积分取前 10 名'}
- return{init,recordRun,queueSave,note,
+ return{init,recordRun,queueSave,note,loadLeaderboard,
   get env(){return state.env},get platformBoard(){return state.board},
   get syncing(){return state.syncing},get fail(){return state.fail},get status(){return state.status}}
 })()

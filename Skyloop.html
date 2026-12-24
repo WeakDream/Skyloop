@@ -1,7 +1,7 @@
 <!doctype html><!-- Three.js license
 The MIT License
 
-Copyright 漏 2010-2023 three.js authors
+Copyright © 2010-2023 three.js authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -126,6 +126,19 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 #boardNote{display:block;margin-top:14px}
 #board .mix{justify-content:space-between}
 #noRuns{text-align:center}
+#toyRankPane[hidden],#localRankPane[hidden],#toyRankStatus[hidden]{display:none}
+#toyRankPane .rank-toolbar{margin-top:12px;align-items:center}
+#toyRankPane .rank-toolbar small{font-size:12px}
+#refreshRank{margin:0;padding:6px 11px;border-width:2px;font-size:12px;border-radius:13px}
+#refreshRank:disabled{opacity:.5;cursor:default}
+#toyMyRank{margin:10px 0;padding:9px 10px;background:#204b5a;color:var(--mint);font-size:14px;border-radius:12px;text-align:center}
+#toyRankPane table{table-layout:fixed}
+#toyRankPane th:first-child,#toyRankPane td:first-child{width:18%}
+#toyRankPane th:last-child,#toyRankPane td:last-child{width:32%}
+#toyRankPane th:nth-child(2),#toyRankPane td:nth-child(2){max-width:none;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#toyRankStatus{text-align:center;font-size:13px;margin:12px 0}
+#toyRankNote{display:block;margin-top:12px;line-height:1.5}
+
 #loss{width:min(360px,92vw);padding:24px 12px!important}
 #scoreTitle{color:#bed5eb;font-size:16px;letter-spacing:2px}
 #rankSyncStatus{display:block;font-size:12px;color:#bed5eb;margin:0 0 8px;min-height:1em}#rankSyncStatus[hidden]{display:none}
@@ -222,9 +235,18 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 </div><button data-board>排行榜</button><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
 <dialog class="panel" id="board" aria-labelledby="boardTitle">
 <div class="row spread"><h2 id="boardTitle">🏆 本机排行榜</h2><button id="closeBoard" autofocus>返回</button></div>
-<table><thead><tr><th>名次</th><th>昵称</th><th>圈数</th><th>连击</th><th>总分</th></tr></thead><tbody id="runList"></tbody></table>
-<p id="noRuns">还没有成绩，完成一局就能上榜。</p>
-<small id="boardNote">保存在当前浏览器 · 按累计积分取前 10 名</small>
+<div id="toyRankPane" hidden>
+ <div class="row spread rank-toolbar"><small>B站总榜 · 前 10 名</small><button id="refreshRank">刷新</button></div>
+ <div id="toyMyRank" aria-live="polite">正在查询我的排名…</div>
+ <table><thead><tr><th>名次</th><th>昵称</th><th>总分</th></tr></thead><tbody id="toyRankList"></tbody></table>
+ <p id="toyRankStatus" aria-live="polite">正在读取平台榜单…</p>
+ <small id="toyRankNote">平台数据可能有数秒延迟，请勿频繁刷新。</small>
+</div>
+<div id="localRankPane">
+ <table><thead><tr><th>名次</th><th>昵称</th><th>圈数</th><th>连击</th><th>总分</th></tr></thead><tbody id="runList"></tbody></table>
+ <p id="noRuns">还没有成绩，完成一局就能上榜。</p>
+ <small id="boardNote">保存在当前浏览器 · 按累计积分取前 10 名</small>
+</div>
 </dialog>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: https://threejs.org/docs/index.html#manual/en/introduction/Installation'),
 /**
@@ -513,7 +535,7 @@ function windmillScore(c){
  }
 }
 </script><script>// toy.js — Bilibili Toy SDK 适配层(排行榜上报 + App 内安全区适配)
-// 平台自带排行榜 UI:游戏内只负责局末 submitScore 上报一次,不自带榜单界面、不轮询。
+// Toy 提供排行榜数据能力；游戏内自行展示总榜和我的排名，局末提交、按需读取、不轮询。
 // 非平台环境(GitHub Pages/本地)env='off':window.toy 不存在,本机排行榜与 CSS 安全区照常。
 // 签名依据:官方 SDK 文档(toy-js-sdk-abilities.md, 2026-12-23)——
 //   submitScore({board?, score, scoreNote?}) → Promise<{score}>,score 为绝对分、服务端只留历史最高;
@@ -546,10 +568,57 @@ const toySync=(()=>{
   return probe
  }
  // SDK 官方对象签名，单榜使用 board=1。
+ // 总榜与上报同榜位。排行榜游客可读，本人排名需登录；不请求头像或额外身份资料。
+ const RANK_BOARD=1,RANK_PERIOD='all',RANK_LIMIT=10
+ let rankCache=null,rankInFlight=null,rankEpoch=0
+ function rankFailure(error){
+  if(Number(error?.code)===307044)return {status:'busy'}
+  if(error?.type==='not_logged_in')return {status:'login'}
+  if(error?.type==='user_denied')return {status:'denied'}
+  if(error?.type==='unsupported')return {status:'unsupported'}
+  return {status:'error'}
+ }
+ async function readRankMethod(method,params,interpret){
+  const sdk=has()
+  if(!sdk||typeof sdk.isSupport!=='function'||typeof sdk[method]!=='function')return {status:'unsupported'}
+  try{
+   if(await sdk.isSupport(method)!==true)return {status:'unsupported'}
+   return {status:'ok',value:interpret(await sdk[method](params))}
+  }catch(error){return rankFailure(error)}
+ }
+ function rankRows(value){
+  if(!Array.isArray(value))throw new Error('Unexpected rank response')
+  return value.slice(0,RANK_LIMIT).map(row=>{
+   if(!row||!Number.isSafeInteger(row.rank)||row.rank<1||!Number.isSafeInteger(row.score))throw new Error('Invalid rank row')
+   return {rank:row.rank,score:row.score,nickname:typeof row.nickname==='string'&&row.nickname.trim()?row.nickname:'匿名玩家'}
+  })
+ }
+ function ownRank(value){
+  if(!value||typeof value.ranked!=='boolean')throw new Error('Unexpected personal rank response')
+  if(!value.ranked)return {ranked:false}
+  if(!Number.isSafeInteger(value.rank)||value.rank<1||!Number.isSafeInteger(value.score))throw new Error('Invalid personal rank')
+  return {ranked:true,rank:value.rank,score:value.score}
+ }
+ function loadLeaderboard(refresh=false){
+  // 官方榜单有数秒缓存。打开时复用结果，手动刷新也避免在缓存期内密集重复请求。
+  if(rankInFlight)return rankInFlight
+  if(rankCache&&(rankCache.epoch===rankEpoch&&!refresh||Date.now()-rankCache.fetchedAt<3500))
+   return Promise.resolve({...rankCache,cached:true,stale:rankCache.epoch!==rankEpoch})
+  const epoch=rankEpoch
+  rankInFlight=(async()=>{
+   const params={board:RANK_BOARD,period:RANK_PERIOD}
+   const list=await readRankMethod('getRankList',{...params,limit:RANK_LIMIT},rankRows)
+   // 独立读取本人排名；游客不能查询本人排名也不影响公开总榜展示。
+   const mine=list.status==='busy'?{status:'busy'}:await readRankMethod('getMyRank',params,ownRank)
+   rankCache={list,mine,fetchedAt:Date.now(),epoch}
+   return {...rankCache,cached:false,stale:epoch!==rankEpoch}
+  })().finally(()=>{rankInFlight=null})
+  return rankInFlight
+ }
  function submit(n){
   const s=has()
   if(!state.board||!s||typeof s.submitScore!=='function')return Promise.reject(new Error('toy.submitScore unavailable'))
-  try{return Promise.resolve(s.submitScore({board:1,score:n}))}
+  try{return Promise.resolve(s.submitScore({board:RANK_BOARD,score:n}))}
   catch(e){return Promise.reject(e)}
  }
  // 局末防抖上报；只维护待上报的最高分，避免多局成绩相互覆盖。
@@ -569,6 +638,7 @@ const toySync=(()=>{
   state.syncing=true;state.fail=false;setStatus('syncing')
   submit(n).then(result=>{
    reportedBest=Math.max(reportedBest,n,Number.isFinite(result?.score)?result.score:-Infinity)
+   rankEpoch++ // 新成绩提交后标记读取缓存过期，但不自动轮询。
    state.syncing=false;state.fail=false;retries=0
    if(pending!==null&&pending>reportedBest){setStatus('queued');later(800)}
    else{pending=null;setStatus('success')}
@@ -598,7 +668,7 @@ const toySync=(()=>{
  }
  function queueSave(){} // 保留兼容接口；不接云存档。
  function note(){return'保存在当前浏览器 · 按累计积分取前 10 名'}
- return{init,recordRun,queueSave,note,
+ return{init,recordRun,queueSave,note,loadLeaderboard,
   get env(){return state.env},get platformBoard(){return state.board},
   get syncing(){return state.syncing},get fail(){return state.fail},get status(){return state.status}}
 })()
@@ -1517,8 +1587,7 @@ try{
  if(Array.isArray(saved.runs))applyRuns(saved.runs)
 }catch{temporary=true}
 toySync.init(({platformBoard,status})=>{
- // 仅当 SDK 的能力检查确认为 true 时隐藏本机榜；异步结果到达后更新。
- for(const b of document.querySelectorAll('[data-board]'))b.style.display=platformBoard?'none':''
+ // Toy 上传也需要自己提供排行榜入口：平台支持提交时，不再隐藏榜单按钮。
  const hint=$('rankSyncStatus')
  const messages={queued:'等待同步至平台排行榜…',syncing:'正在提交平台排行榜…',
   success:'成绩已提交至平台排行榜',unchanged:'本局未超过已确认最高分，平台保留最高成绩',
@@ -1550,11 +1619,67 @@ function renderBoard(){
  $('noRuns').hidden=!!runs.length
  $('boardNote').textContent=temporary?'无法保存，仅本次打开有效':toySync.note()
 }
-for(const trigger of document.querySelectorAll('[data-board]'))trigger.onclick=()=>{
- renderBoard()
- $('board').showModal()
+let rankRequest=0,showingPlatform=false
+const rankMessages={
+ unsupported:'当前环境暂不支持平台榜单，请在正式 Toy 页面打开。',
+ login:'请登录 B站后再查看。',
+ denied:'未同意授权，暂不能查询。',
+ busy:'平台请求繁忙，请稍后手动刷新。',
+ error:'暂时无法获取平台榜单，请稍后刷新。'
 }
+function showRankStatus(text){
+ const status=$('toyRankStatus');status.textContent=text;status.hidden=!text
+}
+function paintToyRank(snapshot){
+ const {list,mine}=snapshot
+ const rows=$('toyRankList');rows.replaceChildren()
+ if(list.status==='ok'){
+  for(const item of list.value){
+   const row=rows.insertRow()
+   for(const value of [item.rank,item.nickname,item.score.toLocaleString('zh-CN')])row.insertCell().textContent=value
+  }
+  showRankStatus(list.value.length?'':(mine.status==='ok'&&mine.value.ranked?'榜单可能尚未同步，请稍后刷新。':'暂无平台入榜成绩。'))
+ }else showRankStatus(rankMessages[list.status]||rankMessages.error)
+ const personal=$('toyMyRank')
+ if(mine.status==='ok')personal.textContent=mine.value.ranked?
+  '我的排名：第 '+mine.value.rank.toLocaleString('zh-CN')+' 名 · 最高分 '+mine.value.score.toLocaleString('zh-CN'):
+  '我的排名：暂未上榜'
+ else personal.textContent=mine.status==='login'?'登录 B站后查看我的排名':('我的排名：'+(rankMessages[mine.status]||rankMessages.error))
+ const time=new Date(snapshot.fetchedAt).toLocaleTimeString('zh-CN',{hour12:false})
+ const awaiting=['queued','syncing','retry'].includes(toySync.status)
+ $('toyRankNote').textContent='B站平台数据 · 最近读取 '+time+'。'+(awaiting||snapshot.stale?'本局成绩可能仍在同步，':'')+'榜单存在数秒延迟，可稍后手动刷新。'
+}
+async function renderToyRank(refresh=false){
+ const id=++rankRequest,button=$('refreshRank')
+ button.disabled=true
+ if(!refresh){
+  $('toyRankList').replaceChildren();$('toyMyRank').textContent='正在查询我的排名…'
+  showRankStatus('正在读取平台榜单…')
+ }else showRankStatus('正在刷新平台榜单…')
+ try{
+  const snapshot=await toySync.loadLeaderboard(refresh)
+  if(id!==rankRequest||!$('board').open||!showingPlatform)return
+  paintToyRank(snapshot)
+ }catch(error){
+  if(id!==rankRequest||!$('board').open||!showingPlatform)return
+  showRankStatus(rankMessages.error)
+  $('toyMyRank').textContent='我的排名：暂时无法查询'
+ }finally{if(id===rankRequest)button.disabled=false}
+}
+function openRankBoard(){
+ // Toy 上传包有明确标记；也兼容实际 SDK 确认支持上报的宿主。
+ showingPlatform=document.documentElement.hasAttribute('data-toy-package')||toySync.platformBoard
+ $('toyRankPane').hidden=!showingPlatform
+ $('localRankPane').hidden=showingPlatform
+ $('boardTitle').textContent=showingPlatform?'🏆 B站排行榜':'🏆 本机排行榜'
+ if(!$('board').open)$('board').showModal()
+ if(showingPlatform)renderToyRank()
+ else renderBoard()
+}
+for(const trigger of document.querySelectorAll('[data-board]'))trigger.onclick=openRankBoard
+$('refreshRank').onclick=()=>renderToyRank(true)
 $('closeBoard').onclick=()=>$('board').close()
+$('board').addEventListener('close',()=>{rankRequest++;showingPlatform=false})
 function begin(){
  if(phase==='lost'){$('loss').close();reset()}
  if(phase==='ready')phase='gather'
