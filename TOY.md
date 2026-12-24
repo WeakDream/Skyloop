@@ -56,7 +56,7 @@ python Skyloop/desktop/toy_pack.py --multi  # 多文件版:index.html + 4 个 js
 - **调用集中**：SDK 签名适配集中在 toy.js 的 `sdkCall` 一处，实测签名不符时只改该文件。
 - **节流防抖**：局末上报走 800ms 防抖，绝不在每帧或高频点击中调用。
 - **307044 退避**：失败按 1s → 2s → 4s 指数退避，退避耗尽后保留待上报分数，下次局末再试。
-- **自由文本检测**：昵称输入在读取/保存前调用 `checkInputSafety({text, scene:'nickname'})`，按 `status==='ok' && passed===true` 放行；不通过回退默认昵称「小兔」并提示，检测不可用/抛错/能力缺失一律不放行。
+- **自由文本检测**：包内不含任何自由文本输入（昵称输入框已移除，本机榜固定昵称「小兔」，音量滑条为固定值域的 range 控件），无需接入 `checkInputSafety`；提交版本时建议开启访问者水印。如后续恢复自定义昵称，需在读取/保存前调用 `checkInputSafety({text, scene:'nickname'})` 并按 `status==='ok' && passed===true` 放行。
 - **CSP/域名**：全部走 Toy SDK，无任何自建外站请求，无需申请「外部服务访问」。
 
 > 注意：`submitScore` 真实签名以 Toy 开发者文档为准，当前按 Promise 风格对接；上架实测时如有出入只需调整 toy.js 顶部适配点。
