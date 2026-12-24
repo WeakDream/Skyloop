@@ -127,6 +127,20 @@ function windmillScore(c){
   }
  }
  return {schedule,cue,fx,
+  forgeBeat(i,delay){
+   const t=c.currentTime+delay
+   if(Number.isInteger(i)){
+    kick(t,.17)
+    voice(t,hz([38,45,43,45][i%4]),.35,.1,'triangle')
+   }
+   drum(t,i<3?1450:3200,.12,.095)
+   bell(t,i<3?69:76,.066,.22)
+  },
+  clang(perfect){
+   const t=c.currentTime
+   for(const ratio of [1,2.36,3.71])voice(t,(perfect?784:587)*ratio,.46,.068/ratio,'sine',.002,fx)
+   voice(t,185,.115,.13,'triangle',.002,fx,73)
+  },
   volume(v){music.gain.setTargetAtTime(v,c.currentTime,.03)},
   mute(off){main.gain.setTargetAtTime(off?0:1,c.currentTime,.012)},
   stomp(k,t=c.currentTime){
