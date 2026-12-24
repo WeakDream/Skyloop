@@ -886,11 +886,9 @@ function applyRuns(list){
 try{
  const saved=JSON.parse(localStorage.getItem(boardKey)||'{}')
  if(Array.isArray(saved.runs))applyRuns(saved.runs)
- if(typeof saved.name==='string'&&saved.name)runnerName=saved.name.slice(0,10)
 }catch{temporary=true}
-toySync.init( // Toy 环境:开局拉云端存档并合并;回调把云端成绩并入本机榜单
- merged=>{if(merged&&merged.runs){applyRuns(merged.runs);renderBoard()}}
-)
+toySync.init() // Toy 环境:平台自带排行榜,游戏内只负责 submitScore 上报
+if(toySync.platformBoard)for(const b of document.querySelectorAll('[data-board]'))b.style.display='none'
 function saveBoard(){
  try{localStorage.setItem(boardKey,JSON.stringify({name:runnerName,runs}));temporary=false}
  catch{temporary=true}
@@ -916,16 +914,8 @@ function renderBoard(){
  $('boardNote').textContent=temporary?'无法保存，仅本次打开有效':toySync.note()
 }
 for(const trigger of document.querySelectorAll('[data-board]'))trigger.onclick=()=>{
- $('nickname').value=runnerName
- $('nameLabel').textContent=lastEntry?'本局及下局昵称':'参赛昵称'
  renderBoard()
  $('board').showModal()
-}
-$('nickname').oninput=()=>{
- runnerName=$('nickname').value.trim()||'小兔'
- if(lastEntry)lastEntry.name=runnerName
- saveBoard();toySync.queueSave() // 昵称修改防抖同步
- renderBoard()
 }
 $('closeBoard').onclick=()=>$('board').close()
 function begin(){

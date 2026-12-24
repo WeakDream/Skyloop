@@ -86,7 +86,6 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 #board td:last-child,#board th:last-child{text-align:right}
 #board tbody tr:nth-child(-n+3) td:first-child{color:var(--gold)}
 #board .current{color:var(--mint);background:#204b5a}
-#nickname{width:52%;color:white;background:#0d233a;padding:7px;border:1px solid #5786a2;border-radius:10px;font:inherit;font-size:16px;user-select:text;touch-action:auto}
 #boardNote{display:block;margin-top:14px}
 #board .mix{justify-content:space-between}
 #noRuns{text-align:center}
@@ -194,7 +193,7 @@ header{top:calc(max(6px,env(safe-area-inset-top)) + 45px)}
 </div><button data-board>排行榜</button><button id="reset">重新开始</button><button id="resume">继续奔跑</button></dialog>
 <dialog class="panel" id="board" aria-labelledby="boardTitle">
 <div class="row spread"><h2 id="boardTitle">🏆 本机排行榜</h2><button id="closeBoard" autofocus>返回</button></div>
-<label class="mix"><span id="nameLabel">参赛昵称</span><input id="nickname" maxlength="10" autocomplete="off" placeholder="小兔"></label>
+
 <table><thead><tr><th>名次</th><th>昵称</th><th>圈数</th><th>连击</th><th>总分</th></tr></thead><tbody id="runList"></tbody></table>
 <p id="noRuns">还没有成绩，完成一局就能上榜。</p>
 <small id="boardNote">保存在当前浏览器 · 按累计积分取前 10 名</small>
