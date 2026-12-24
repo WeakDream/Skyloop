@@ -863,7 +863,6 @@ function applyRuns(list){
 try{
  const saved=JSON.parse(localStorage.getItem(boardKey)||'{}')
  if(Array.isArray(saved.runs))applyRuns(saved.runs)
- if(typeof saved.name==='string'&&saved.name)runnerName=saved.name.slice(0,10)
 }catch{temporary=true}
 toySync.init() // Toy 环境:平台自带排行榜,游戏内只负责 submitScore 上报
 if(toySync.platformBoard)for(const b of document.querySelectorAll('[data-board]'))b.style.display='none'
@@ -892,26 +891,8 @@ function renderBoard(){
  $('boardNote').textContent=temporary?'无法保存，仅本次打开有效':toySync.note()
 }
 for(const trigger of document.querySelectorAll('[data-board]'))trigger.onclick=()=>{
- $('nickname').value=runnerName
- $('nameLabel').textContent=lastEntry?'本局及下局昵称':'参赛昵称'
  renderBoard()
  $('board').showModal()
-}
-$('nickname').oninput=async()=>{
- const text=$('nickname').value.trim()||'小兔'
- // Toy 准入:自由文本(昵称)在读取/保存前过 checkInputSafety,不通过则回退默认昵称
- if(toySync.env==='toy'){
-  const passed=await toySync.safeText(text,'nickname')
-  if(!passed){
-   runnerName='小兔';$('nickname').value='小兔'
-   $('boardNote').textContent='昵称未通过安全检测，已回退为默认昵称'
-   return
-  }
- }
- runnerName=text
- if(lastEntry)lastEntry.name=runnerName
- saveBoard()
- renderBoard()
 }
 $('closeBoard').onclick=()=>$('board').close()
 function begin(){
