@@ -39,7 +39,7 @@ dialog{color:white;text-align:center;width:min(420px,92vw);padding:24px!importan
 @media(pointer:coarse){#modes button{min-width:58px}}
 @media(orientation:landscape) and (max-height:500px){#modes button{min-width:62px}#combo b{font-size:37px}#combo{font-size:16px}.boss small{font-size:11px}}
 header,footer{left:max(2.2%,env(safe-area-inset-left));right:max(2.2%,env(safe-area-inset-right))}
-header{top:max(2%,env(safe-area-inset-top))}footer{bottom:max(12px,env(safe-area-inset-bottom));align-items:center}
+header{top:max(2%,var(--safe-t,0px),env(safe-area-inset-top))}footer{bottom:max(12px,var(--safe-b,0px),env(safe-area-inset-bottom));align-items:center}
 #islands,#stock{padding:7px 11px;gap:6px;font-size:14px;white-space:nowrap}
 #islands{color:var(--gold)}#islands svg,#stock svg{width:25px}
 #stock.empty{color:#ffb08c}#stock.empty svg{opacity:.5}
