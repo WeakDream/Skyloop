@@ -27,32 +27,35 @@ WHITELIST = {'.html', '.htm', '.css', '.js', '.json', '.wasm', '.webmanifest', '
     '.mix', '.hva', '.vxl'}
 
 
-def single_members():
-    """单文件版:仓库根 index.html 即发布版;test 分支工作区没有则现场内联合成。"""
-    p = ROOT / 'index.html'
-    if p.exists():
-        return {'index.html': p.read_bytes()}
+JS_FILES = ('package/build/three.min.js', 'world.js', 'music.js', 'toy.js', 'game.js')
+
+
+def toy_entry():
+    """只给 Toy 包标记预览安全区;普通网页/独立运行版不改变。"""
     s = (SRC / 'index.html').read_text(encoding='utf-8-sig')
+    return s.replace('<html lang', '<html data-toy-package lang', 1)
+
+
+def single_members():
+    """始终从当前源码构建,不复用可能过期的仓库根 index.html。"""
+    s = toy_entry()
     lic = (SRC / 'package' / 'LICENSE').read_text(encoding='utf-8')
-    for name in ('package/build/three.min.js', 'world.js', 'music.js', 'game.js'):
+    for name in JS_FILES:
         code = (SRC / name).read_text(encoding='utf-8-sig')
-        s = s.replace('<script src="%s"></script>' % name,
-                      '<script>' + code.replace('</script>', r'<\/script>') + '</script>')
-    s = s.replace('<html lang', '<!-- Three.js license\n' + lic + '-->\n<html lang')
+        tag = '<script src="%s"></script>' % name
+        if tag not in s:
+            raise ValueError('缺少内联入口: ' + name)
+        s = s.replace(tag, '<script>' + code.replace('</script>', r'<\/script>') + '</script>')
+    s = s.replace('<html data-toy-package', '<!-- Three.js license\n' + lic + '-->\n<html data-toy-package', 1)
     return {'index.html': s.encode('utf8')}
 
 
 def multi_members():
-    """多文件版:扁平铺在包根;无后缀 LICENSE 改名 .txt 以进白名单。"""
-    files = {
-        'index.html': SRC / 'index.html',
-        'world.js': SRC / 'world.js',
-        'music.js': SRC / 'music.js',
-        'game.js': SRC / 'game.js',
-        'package/build/three.min.js': SRC / 'package' / 'build' / 'three.min.js',
-        'LICENSE.txt': SRC / 'package' / 'LICENSE',
-    }
-    return {arc: p.read_bytes() for arc, p in files.items()}
+    """多文件版:保留相对路径,并包含 Toy SDK 适配层。"""
+    files = {name: SRC / name for name in JS_FILES}
+    files['LICENSE.txt'] = SRC / 'package' / 'LICENSE'
+    return {'index.html': toy_entry().encode('utf8'),
+            **{arc: p.read_bytes() for arc, p in files.items()}}
 
 
 def build(members):
@@ -69,6 +72,16 @@ def verify():
         names = [n for n in z.namelist() if not n.endswith('/')]
         if 'index.html' not in names:
             bad.append('包根目录缺少 index.html 入口')
+        if 'index.html' in names:
+            entry = z.read('index.html').decode('utf8')
+            if not re.search(r'<html\s+data-toy-package(?:\s|>)', entry):
+                bad.append('Toy 预览安全区标记缺失')
+            for name in JS_FILES:
+                src = '<script src="%s"></script>' % name
+                if src in entry and name not in names:
+                    bad.append('入口引用的 JS 缺失: ' + name)
+            if '<script src="toy.js"></script>' not in entry and 'const toySync=' not in entry:
+                bad.append('Toy SDK 适配层缺失')
         if len(names) > 2000:
             bad.append('文件数 %d 超过 Toy 建议上限 2000' % len(names))
         for n in names:

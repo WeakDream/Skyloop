@@ -864,8 +864,16 @@ try{
  const saved=JSON.parse(localStorage.getItem(boardKey)||'{}')
  if(Array.isArray(saved.runs))applyRuns(saved.runs)
 }catch{temporary=true}
-toySync.init() // Toy 环境:平台自带排行榜,游戏内只负责 submitScore 上报
-if(toySync.platformBoard)for(const b of document.querySelectorAll('[data-board]'))b.style.display='none'
+toySync.init(({platformBoard,status})=>{
+ // 仅当 SDK 的能力检查确认为 true 时隐藏本机榜；异步结果到达后更新。
+ for(const b of document.querySelectorAll('[data-board]'))b.style.display=platformBoard?'none':''
+ const hint=$('rankSyncStatus')
+ const messages={queued:'等待同步至平台排行榜…',syncing:'正在提交平台排行榜…',
+  success:'成绩已提交至平台排行榜',unchanged:'本局未超过已确认最高分，平台保留最高成绩',
+  retry:'平台繁忙，稍后自动重试…',failed:'平台榜单提交未成功，下局结算再试'}
+ hint.textContent=messages[status]||''
+ hint.hidden=!platformBoard||!hint.textContent
+})
 function saveBoard(){
  try{localStorage.setItem(boardKey,JSON.stringify({name:runnerName,runs}));temporary=false}
  catch{temporary=true}
@@ -877,7 +885,7 @@ function recordRun(){
  runs.sort(compareScores)
  runs.length=Math.min(10,runs.length)
  saveBoard()
- toySync.recordRun(lastEntry) // Toy 环境:防抖上报云存档与排行榜,307044 自动退避
+ toySync.recordRun(lastEntry) // Toy 环境:仅局末上报平台榜单，307044 自动退避
 }
 function renderBoard(){
  const list=$('runList')

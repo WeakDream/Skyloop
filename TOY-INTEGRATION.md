@@ -18,8 +18,8 @@ index.html (单文件版,html.py 内联全部 JS)
 
 | 环境 | window.toy | 行为 |
 |---|---|---|
-| B站 App / Toy 宿主页 | 存在（SDK 注入） | `env='toy'`：submitScore 上报 + SDK safeArea 适配；游戏内榜单按钮隐藏（平台自带榜） |
-| Toy Web 端（浏览器） | 存在 | 同上；容器能力抛 unsupported，被 isSupport 探测挡住，safeArea 走 CSS env() 兜底 |
+| B站 App / Toy 宿主页 | 存在（SDK 注入） | `env='toy'`：submitScore 上报 + SDK safeArea 适配；确认 submitScore 受支持后隐藏游戏内榜单按钮（平台自带榜） |
+| Toy Web 端（浏览器） | 存在 | 同上；容器能力抛 unsupported，被 isSupport 探测挡住，safeArea 走 Toy 预览 CSS 或 SDK 真值兜底 |
 | GitHub Pages / 本地 | 不存在 | `env='off'`：纯本机 localStorage 排行榜，零 SDK 调用 |
 
 ## 2. 排行榜对接（纯平台方案）
@@ -31,20 +31,18 @@ index.html (单文件版,html.py 内联全部 JS)
 ```js
 // 官方签名:submitScore({board?, score, scoreNote?}) → Promise<{score}>
 // board 1~5 含义自定,单榜位传 1;score 为绝对分,服务端只保留该用户历史最高分
-const submit = n => sdkCall('submitScore', [{ board: 1, score: n }])
+const submit = n => window.toy.submitScore({ board: 1, score: n })
 
-function recordRun(entry){          // game.js 局末(recordRun)调用
-  if(state.env!=='toy'||!supported('submitScore'))return
-  scoreQueued = entry.total         // 本局总分
-  if(!state.syncing) later(800)     // 800ms 防抖,合并短时间内的重复触发
-}
+// isSupport 返回 Promise<boolean>，等待 true 后才标记 platformBoard。
+// 局末进入最高分队列:800ms 防抖、单请求并发；成功后只再上报更高的待提交分数。
+// 结算弹窗显示同步状态，排行榜展示仍由 Toy 平台负责。
 ```
 
 ### 调用节奏（官方最佳实践，违反会被限流 307044）
 
 - **按事件提交**：只在局末（结算）提交一次；submitScore 幂等且只增不减，重复提交同分不覆盖但照样消耗额度
 - **不轮询榜单**：榜单列表/我的排名有 3~5 秒服务端缓存，拉一次本地复用；确需刷新交给用户手动触发
-- **307044 退避**：捕获 `error.code === 307044` 后按 1s→2s→4s 指数退避，退避耗尽本次放弃、下次局末自然再报；不写死阈值、不立即原样重试
+- **307044 退避**：捕获 `error.code === 307044` 后按 1s→2s→4s 指数退避，退避耗尽暂缓，保留最高待提交分数并等待下次真实结算触发；不写死阈值、不立即原样重试
 - 分数取值范围 ±1677 万整数，允许 0/负；无需 `scoreNote`（不展示达成说明）
 
 ### 平台侧配置
@@ -69,16 +67,19 @@ function apply(state){
 ```
 
 ```css
-/* index.html:HUD 三重兜底 = max(原设计值, SDK safeArea, CSS env) */
-header{top:max(2%,var(--safe-t,0px),env(safe-area-inset-top))}
-footer{bottom:max(12px,var(--safe-b,0px),env(safe-area-inset-bottom))}
+/* index.html:HUD 使用真实安全区，并给 Toy 包额外的 6px 间隔 */
+header{top:max(2%,calc(var(--safe-t,0px) + var(--hud-safe-gap,0px)),env(safe-area-inset-top,0px))}
+footer{bottom:max(12px,calc(var(--safe-b,0px) + var(--hud-safe-gap,0px)),env(safe-area-inset-bottom,0px))}
 ```
 
 要点：
 
 - `getContainerState`/`onContainerChange` **仅 B站 App 内支持**，Web 端抛 unsupported——用 `isSupport('getContainerState')` 探测后再调用
 - 非平台环境变量为 0，`env()` 值照常生效，行为与旧版完全一致
-- 全屏游戏页面只需要 top/bottom（左右 HUD 已按百分比留白）
+- 对于 Toy 发布后台的手机预览、未就绪或不支持容器能力的客户端，打包器给入口加 `data-toy-package`：竖屏暂预留上边 94px、下边 64px，矮横屏各 48px，另加 6px HUD 间隔；数字是预览体验的兜底，不代替 App SDK 真实值。
+- 后台近方形竖屏（375×429 等，宽高比 ≥ 3:4 且高度 ≤ 600 CSS px）按半屏预览撤销默认上下留白；App SDK 真值仍覆盖默认规则。
+- 真实 App 容器值有效时覆盖对应 CSS 变量（包括 0），也读取左右安全区；普通 GitHub 网页没有包标记，保留原布局。
+- Toy 打包始终从模块化源码重新内联，避免上传陈旧根入口；多文件包也必须带 toy.js。
 
 ## 4. SDK 能力使用边界（本项目）
 
@@ -98,7 +99,7 @@ footer{bottom:max(12px,var(--safe-b,0px),env(safe-area-inset-bottom))}
 
 - [ ] 无 `window.toy`：`env='off'`，recordRun/queueSave 均为空操作，note 返回本机文案
 - [ ] Toy 环境正常路径：`submitScore` 收到 `{board:1, score:<本局总分>}`
-- [ ] 307044：reject 一次后退避 1s 重试成功；连续三次 reject 后本次放弃
+- [ ] 307044：reject 一次后退避 1s 重试成功；初次失败后 3 次退避仍失败则等待下次真实结算
 - [ ] Web 端 Toy：`isSupport('getContainerState')` 为 false → 不碰容器能力，safeArea 走 CSS env()
 
 ## 6. 发布流程速查

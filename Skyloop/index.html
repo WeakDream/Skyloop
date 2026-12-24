@@ -3,7 +3,7 @@
 *{box-sizing:border-box;user-select:none;touch-action:none}body{margin:0;overflow:hidden;background:#46cddd;color:white;font:900 16px "Microsoft YaHei",sans-serif;--ink:#172e49;--gold:#ffdb54;--mint:#6affe0}
 canvas,#fx{position:absolute;inset:0;width:100%;height:100%}#fx{pointer-events:none}
 .hud{position:absolute;inset:0;pointer-events:none}button{cursor:pointer;pointer-events:auto;font:inherit;color:inherit;outline-offset:5px}button:hover{filter:brightness(1.1)}button:active{transform:translateY(3px)}
-.panel,button{background:var(--ink);border:3px solid #fff;border-radius:20px;box-shadow:0 5px 0 #132e4990,0 9px 20px #00476730}header,footer{position:absolute;left:2.2%;right:2.2%;display:flex;align-items:flex-start;justify-content:space-between}header{top:max(3%,var(--safe-t,0px))}footer{bottom:max(3.6%,var(--safe-b,0px));align-items:flex-end}.panel{padding:12px 18px}.row{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.stage{width:260px}.num{font:1000 italic 22px Arial;color:var(--gold)}small{font-size:12px;color:#bed5eb}strong{font-size:19px}#track{background:#081d33;border-radius:12px;height:10px;margin-top:9px;overflow:hidden}#fill{background:linear-gradient(#fff68b,#ffbd26);width:0;height:100%}.middle{position:absolute;left:50%;translate:-50% 0;text-align:center;white-space:nowrap}.boss{padding:8px 16px 9px 10px;gap:12px}.boss svg{width:42px;height:40px}#hits{display:flex;gap:4px;margin-top:5px}#hits i{height:7px;background:#435775;border-radius:3px;flex:1;transform:skew(-15deg)}#hits i.on{background:#ff6771}.tools button{border-radius:50%;width:48px;height:48px;display:grid;place-items:center}.tools svg{width:23px;fill:white}
+.panel,button{background:var(--ink);border:3px solid #fff;border-radius:20px;box-shadow:0 5px 0 #132e4990,0 9px 20px #00476730}header,footer{position:absolute;left:2.2%;right:2.2%;display:flex;align-items:flex-start;justify-content:space-between}footer{align-items:flex-end}.panel{padding:12px 18px}.row{display:flex;align-items:center;gap:10px}.spread{justify-content:space-between}.stage{width:260px}.num{font:1000 italic 22px Arial;color:var(--gold)}small{font-size:12px;color:#bed5eb}strong{font-size:19px}#track{background:#081d33;border-radius:12px;height:10px;margin-top:9px;overflow:hidden}#fill{background:linear-gradient(#fff68b,#ffbd26);width:0;height:100%}.middle{position:absolute;left:50%;translate:-50% 0;text-align:center;white-space:nowrap}.boss{padding:8px 16px 9px 10px;gap:12px}.boss svg{width:42px;height:40px}#hits{display:flex;gap:4px;margin-top:5px}#hits i{height:7px;background:#435775;border-radius:3px;flex:1;transform:skew(-15deg)}#hits i.on{background:#ff6771}.tools button{border-radius:50%;width:48px;height:48px;display:grid;place-items:center}.tools svg{width:23px;fill:white}
 .tip{display:inline-block;background:#102943dc;padding:5px 13px;border-radius:20px;font-size:13px;margin-bottom:9px}
 #combo{position:absolute;left:3%;top:40%;transform:rotate(-8deg);text-shadow:0 4px var(--ink);font:1000 italic 22px Arial;color:white;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill}#combo b{display:block;font-size:68px;color:var(--gold);line-height:1}
 #toast{top:19%;font-size:24px;color:#fff;paint-order:stroke fill;-webkit-text-stroke:6px var(--ink);text-shadow:0 5px var(--ink)}
@@ -30,7 +30,7 @@ dialog{color:white;text-align:center;width:min(420px,92vw);padding:24px!importan
 @media(max-height:610px){
  #modes{padding:2px;border-width:2px;border-radius:12px}
  #modes button{font-size:12px;padding:8px 10px;border-radius:9px}
- footer{bottom:max(1.6%,var(--safe-b,0px))}header{top:max(2%,var(--safe-t,0px))}.tip{font-size:11px;padding:3px 9px;margin-bottom:4px}
+ .tip{font-size:11px;padding:3px 9px;margin-bottom:4px}
 
  .boss{padding:3px 8px}#hits{margin-top:2px}#toast{font-size:15px}
 }
@@ -38,8 +38,22 @@ dialog{color:white;text-align:center;width:min(420px,92vw);padding:24px!importan
 @media(max-height:420px) and (min-width:621px){.stage{width:180px}.stage strong,#score{font-size:12px}.stage #track{margin-top:3px;height:6px}.boss svg{height:30px}.tip{margin-bottom:1px}}
 @media(pointer:coarse){#modes button{min-width:58px}}
 @media(orientation:landscape) and (max-height:500px){#modes button{min-width:62px}#combo b{font-size:37px}#combo{font-size:16px}.boss small{font-size:11px}}
-header,footer{left:max(2.2%,env(safe-area-inset-left));right:max(2.2%,env(safe-area-inset-right))}
-header{top:max(2%,var(--safe-t,0px),env(safe-area-inset-top))}footer{bottom:max(12px,var(--safe-b,0px),env(safe-area-inset-bottom));align-items:center}
+/* Toy 后台手机预览没有 App 容器 SDK:只有 Toy 上传包先按截图预留安全区。
+   SDK 返回有效真实值时,HTML 行内 CSS 变量覆盖这些默认值(包括真实的 0)。 */
+html[data-toy-package]{--hud-safe-gap:6px}
+@media(orientation:portrait),(max-width:525px){
+ html[data-toy-package]{--safe-t:94px;--safe-b:64px}
+}
+@media(orientation:landscape) and (max-height:500px){
+ html[data-toy-package]{--safe-t:48px;--safe-b:48px}
+}
+/* 后台半屏预览：原生上下栏已位于游戏视口之外。仅近方形竖屏撤销 CSS 兜底，
+   真实 SDK 行内值仍最高优先。 */
+@media(orientation:portrait) and (min-aspect-ratio:3/4) and (max-height:600px){
+ html[data-toy-package]{--safe-t:0px;--safe-b:0px}
+}
+header,footer{left:max(2.2%,var(--safe-l,0px),env(safe-area-inset-left,0px));right:max(2.2%,var(--safe-r,0px),env(safe-area-inset-right,0px))}
+header{top:max(2%,calc(var(--safe-t,0px) + var(--hud-safe-gap,0px)),env(safe-area-inset-top,0px))}footer{bottom:max(12px,calc(var(--safe-b,0px) + var(--hud-safe-gap,0px)),env(safe-area-inset-bottom,0px));align-items:center}
 #islands,#stock{padding:7px 11px;gap:6px;font-size:14px;white-space:nowrap}
 #islands{color:var(--gold)}#islands svg,#stock svg{width:25px}
 #stock.empty{color:#ffb08c}#stock.empty svg{opacity:.5}
@@ -63,7 +77,7 @@ header{top:max(2%,var(--safe-t,0px),env(safe-area-inset-top))}footer{bottom:max(
  .stage .row{gap:2px}#score small{font-size:10px}
 }
 @media(max-width:360px){#isle{display:none}.stage{width:132px}}
-@media(max-height:350px){footer{bottom:max(8px,var(--safe-b,0px))}#modes button{padding-block:6px}}
+@media(max-height:350px){footer{bottom:max(8px,calc(var(--safe-b,0px) + var(--hud-safe-gap,0px)),env(safe-area-inset-bottom,0px))}#modes button{padding-block:6px}}
 #startRun{position:absolute;left:50%;translate:-50% 0;display:flex;align-items:center;gap:14px;padding:6px 18px 6px 7px;background:linear-gradient(#b4ffe0,#57eabf);color:#122d42;font-size:18px;letter-spacing:2px;border-radius:32px;border:3px solid #15334a;box-shadow:inset 0 2px #deffed,0 3px #15334a,0 6px 12px #11476244}
 #startRun svg{width:32px}#startRun svg:last-child{width:24px}
 #startRun[hidden],#tip[hidden]{display:none}
@@ -91,6 +105,7 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 #noRuns{text-align:center}
 #loss{width:min(360px,92vw);padding:24px 12px!important}
 #scoreTitle{color:#bed5eb;font-size:16px;letter-spacing:2px}
+#rankSyncStatus{display:block;font-size:12px;color:#bed5eb;margin:0 0 8px;min-height:1em}#rankSyncStatus[hidden]{display:none}
 #result{font:900 clamp(32px,10vw,50px)/1.2 Arial,sans-serif;color:var(--gold);margin:8px 0 18px;overflow-wrap:anywhere}
 #retry{background:var(--gold);color:var(--ink)}
 .instructions p{display:flex;gap:12px;margin:12px 0;font-size:14px;line-height:1.6}
@@ -132,6 +147,7 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
 <dialog class="panel" id="loss" aria-labelledby="scoreTitle">
 <h2 id="scoreTitle">本局总分</h2>
 <div id="result"></div>
+<small id="rankSyncStatus" aria-live="polite" hidden></small>
 <button data-board>排行榜</button><button id="retry" autofocus>再来一局</button>
 </dialog>
 <dialog class="panel" id="menu"><h2>跃环疾驰</h2><label class="mix">背景音乐<input id="musicLevel" type="range" min="0" max="100" value="65"><output id="musicPercent">65%</output></label><div class="instructions">
