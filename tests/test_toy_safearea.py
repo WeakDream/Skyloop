@@ -129,6 +129,17 @@ def run():
         page=open_page(None,width=375,height=429)
         near(layout(page)['top'],429*.02,'half portrait top')
         near(layout(page)['bottom'],12,'half portrait bottom')
+        boxes=page.evaluate("""() => {
+          const box=s=>document.querySelector(s).getBoundingClientRect();
+          return {audio:box('#audio').width,total:parseFloat(getComputedStyle(document.querySelector('#totalScore')).fontSize),
+                  stageRight:box('.stage').right,toolsLeft:box('.tools').left,bossTop:box('.boss').top,
+                  headerBottom:box('header').bottom,boardRight:box('#openBoard').right,modesLeft:box('#modes').left};
+        }""")
+        near(boxes['audio'],42,'half touch button')
+        near(boxes['total'],20,'half total font')
+        assert boxes['stageRight']+1 <= boxes['toolsLeft']
+        assert boxes['bossTop'] >= boxes['headerBottom']+2
+        assert boxes['boardRight']+2 <= boxes['modesLeft']
         print('PASS: 半屏顶部和底部原生栏已在游戏视口之外')
         page.close()
 
