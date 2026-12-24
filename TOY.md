@@ -46,14 +46,23 @@ python Skyloop/desktop/toy_pack.py --multi  # 多文件版:index.html + 4 个 js
 - [x] CSP：零外部资源，无需申请「外部服务访问」
 - [x] 桌面宽窄屏 + 移动端视口已适配：响应式布局 + safe-area 留白 + 触屏 pointer 事件 + `user-scalable=no` 防双击缩放
 
-## 4. 接入 Toy SDK 时的增量规则（当前未接入，留作后续）
+## 4. Toy SDK 接入：云存档与排行榜（2026-12-24 已实现，随 test 分支迭代）
 
-如果后续要做云存档（localStorage → setCloudStorage）、排行榜（submitScore）或站内跳转：
+实现位于 `Skyloop/toy.js`（适配层，随 html.py 一并内联进单文件版），规则落地情况：
 
-- 所有 SDK 调用前先 `window.toy?.isSupport('xxx')` 能力检测，外部浏览器环境兜底降级到 localStorage。
-- `setCloudStorage` / `submitScore` 节流防抖：不得在每帧渲染或高频点击中调用；对 `error.code === 307044` 做退避重试并提示用户。
-- 榜单查询有数秒级缓存，禁止高频轮询。
-- 站内跳转统一 `toy.navigate`，继续禁止 `window.open` / `<a target="_blank">`。
+- **能力检测**：所有调用前先 `window.toy` 存在性 + `isSupport(ability)` 判断；非 Toy 环境（GitHub Pages / 本地）`toySync.env === 'off'`，行为与旧版完全一致（纯 localStorage）。
+- **调用集中**：SDK 签名适配集中在 toy.js 的 `sdkCall` 一处，实测签名不符时只改该文件。
+- **节流防抖**：改昵称/局末上报走 1.5s 防抖队列合并，绝不在每帧或高频点击中调用。
+- **307044 退避**：失败按 1s → 2s → 4s 指数退避，超限后降为 30s 慢重试；其他错误有限重试后停止，等待下次玩家操作触发。
+- **读改写同步**：写云端前先 `getCloudStorage` 拉取并按时间戳取最新昵称、成绩并集去重合并（保留前 10），避免覆盖其他设备的成绩。
+- **排行榜**：局末 `submitScore(总分)` 上报；本机榜单 UI 复用现有 board 弹窗，云端合并结果经回调刷新。
+- **CSP/域名**：全部走 Toy SDK，无任何自建外站请求，无需申请「外部服务访问」。
+
+> 注意：SDK 真实签名（`setCloudStorage`/`getCloudStorage`/`submitScore` 的参数与返回值）以 Toy 开发者文档为准，当前按 Promise 风格对接；上架实测时如有出入只需调整 toy.js 顶部适配点。
+
+### 站内跳转（如后续需要）
+
+- 统一调用 `toy.navigate`，继续禁止 `window.open` / `<a target="_blank">`（打包自检会扫）。
 
 ## 5. 维护约定
 
