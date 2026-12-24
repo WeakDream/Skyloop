@@ -134,46 +134,46 @@ dialog{max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
  .stage .longProgress .num,.stage .longProgress #score{font-size:10px}
  .longProgress #goalScore{font-size:9px}
 }
-/* Toy 半屏：沿用已确认的上下安全区与定位，仅提高 HUD 密度下的可读性、触控尺寸。
-   限定同一近方形竖屏条件；全屏、普通网页、横屏不受影响。 */
+/* Toy 半屏：文字略微增大，收紧内边距，避免 HUD 抢占赛道。
+   仅限定同一近方形竖屏条件；上下定位、全屏、普通网页及横屏不受影响。 */
 @media(orientation:portrait) and (min-aspect-ratio:3/4) and (max-height:600px){
- html[data-toy-package] .stage{width:min(51vw,196px);padding:6px 9px}
- html[data-toy-package] .totalLine{line-height:19px;margin-bottom:3px}
- html[data-toy-package] .totalLine small{font-size:12px}
- html[data-toy-package] #totalScore{font-size:20px}
- html[data-toy-package] #totalScore.longTotal{font-size:16px}
- html[data-toy-package] .progressLine{line-height:17px;gap:3px}
- html[data-toy-package] .stage strong,html[data-toy-package] .stage #score{font-size:14px}
- html[data-toy-package] .stage .num{font-size:15px}
- html[data-toy-package] #goalScore{font-size:11px}
- html[data-toy-package] .stage #track{margin-top:4px;height:6px}
- html[data-toy-package] .stage .longProgress .num,html[data-toy-package] .stage .longProgress #score{font-size:12px}
- html[data-toy-package] .longProgress #goalScore{font-size:10px}
+ html[data-toy-package] .stage{width:min(50vw,188px);padding:4px 8px}
+ html[data-toy-package] .totalLine{line-height:17px;margin-bottom:2px}
+ html[data-toy-package] .totalLine small{font-size:11px}
+ html[data-toy-package] #totalScore{font-size:18px}
+ html[data-toy-package] #totalScore.longTotal{font-size:15px}
+ html[data-toy-package] .progressLine{line-height:16px;gap:2px}
+ html[data-toy-package] .stage strong,html[data-toy-package] .stage #score{font-size:13px}
+ html[data-toy-package] .stage .num{font-size:14px}
+ html[data-toy-package] #goalScore{font-size:10px}
+ html[data-toy-package] .stage #track{margin-top:3px;height:5px}
+ html[data-toy-package] .stage .longProgress .num,html[data-toy-package] .stage .longProgress #score{font-size:11px}
+ html[data-toy-package] .longProgress #goalScore{font-size:9px}
  html[data-toy-package] .tools{gap:5px}
- html[data-toy-package] .tools button{width:42px;height:42px}
- html[data-toy-package] .tools button svg{width:24px}
- html[data-toy-package] #islands{padding:7px;min-height:42px;font-size:14px;gap:4px}
- html[data-toy-package] #islands svg{width:23px}
- html[data-toy-package] .boss{top:calc(100% + 4px);padding:6px 10px;gap:6px}
- html[data-toy-package] .boss svg{width:30px;height:34px}
- html[data-toy-package] .runner{padding-right:8px;font-size:14px}
- html[data-toy-package] #speed,html[data-toy-package] #bossName{font-size:20px}
- html[data-toy-package] .boss small{font-size:12px}
- html[data-toy-package] #openBoard{font-size:15px;padding:9px 14px;min-height:44px}
- html[data-toy-package] #stock{font-size:14px;min-height:40px;padding:7px;gap:4px}
- html[data-toy-package] #stock svg{width:23px}
- html[data-toy-package] #modes{padding:4px;gap:3px}
- html[data-toy-package] #modes button{font-size:14px;padding:9px 11px;min-height:36px;min-width:56px}
- html[data-toy-package] #startRun{font-size:18px;min-height:44px;padding:6px 16px 6px 7px;gap:10px}
- html[data-toy-package] #startRun svg{width:30px}
- html[data-toy-package] #startRun svg:last-child{width:24px}
- html[data-toy-package] #tip{font-size:14px;padding:7px 12px}
+ html[data-toy-package] .tools button{width:38px;height:38px}
+ html[data-toy-package] .tools button svg{width:23px}
+ html[data-toy-package] #islands{padding:6px;min-height:38px;font-size:13px;gap:4px}
+ html[data-toy-package] #islands svg{width:22px}
+ html[data-toy-package] .boss{top:calc(100% + 3px);padding:4px 8px;gap:5px}
+ html[data-toy-package] .boss svg{width:28px;height:30px}
+ html[data-toy-package] .runner{padding-right:7px;font-size:13px}
+ html[data-toy-package] #speed,html[data-toy-package] #bossName{font-size:18px}
+ html[data-toy-package] .boss small{font-size:11px}
+ html[data-toy-package] #openBoard{font-size:14.5px;padding:9px 13px;min-height:42px}
+ html[data-toy-package] #stock{font-size:13px;min-height:38px;padding:6px;gap:4px}
+ html[data-toy-package] #stock svg{width:22px}
+ html[data-toy-package] #modes{padding:3px;gap:3px}
+ html[data-toy-package] #modes button{font-size:13px;padding:8px 10px;min-height:34px;min-width:56px}
+ html[data-toy-package] #startRun{font-size:17px;min-height:42px;padding:5px 14px 5px 7px;gap:10px}
+ html[data-toy-package] #startRun svg{width:28px}
+ html[data-toy-package] #startRun svg:last-child{width:22px}
+ html[data-toy-package] #tip{font-size:13px;padding:6px 10px}
 }
 @media(orientation:portrait) and (min-aspect-ratio:3/4) and (max-height:600px) and (max-width:340px){
  html[data-toy-package] .stage{width:min(46vw,151px);padding-inline:7px}
- html[data-toy-package] .stage strong,html[data-toy-package] .stage #score{font-size:13px}
- html[data-toy-package] .tools button{width:38px;height:38px}
- html[data-toy-package] #islands{padding:5px;min-height:38px;font-size:13px}
+ html[data-toy-package] .stage strong,html[data-toy-package] .stage #score{font-size:12px}
+ html[data-toy-package] .tools button{width:36px;height:36px}
+ html[data-toy-package] #islands{padding:5px;min-height:36px;font-size:12px}
  html[data-toy-package] #islands svg{width:20px}
 }
 </style>
